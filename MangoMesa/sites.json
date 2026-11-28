@@ -1,12 +1,12 @@
 {
-	"generatedAt": "2026-11-28T13:09:36.236Z",
+	"generatedAt": "2026-11-28T21:18:16.503Z",
 	"acceleratedDirs": ["Octave", "S26-1_202609"],
 	"entries": [
 		{
 			"name": "Static-Contract",
 			"pages": "absent",
 			"accelerated": false,
-			"pushedAt": "2026-11-28T11:51:02Z",
+			"pushedAt": "2026-11-28T20:08:20Z",
 			"status": null,
 			"description": "apt-style contract for static distribution",
 			"language": "Python",
@@ -19,7 +19,7 @@
 			"name": "isui.ren-heart",
 			"pages": "ready",
 			"accelerated": false,
-			"pushedAt": "2026-11-28T09:27:08Z",
+			"pushedAt": "2026-11-28T13:10:11Z",
 			"status": "built",
 			"description": "isui.ren 的站点心脏：EdgeOne Pages 静态源、边缘中间件与跨仓部署链",
 			"language": "Python",
