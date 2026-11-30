@@ -1,5 +1,5 @@
 {
-  "symbols_bubbled": 27613,
+  "symbols_bubbled": 27590,
   "symbols_uncovered": 0,
   "uncovered": [],
   "symbols_missing_entries": 1797,
@@ -16,8 +16,8 @@
     },
     {
       "label": "C",
-      "count": 920,
-      "pages": 77
+      "count": 919,
+      "pages": 76
     },
     {
       "label": "n",
@@ -220,14 +220,14 @@
       "pages": 18
     },
     {
-      "label": "m",
-      "count": 125,
-      "pages": 33
-    },
-    {
       "label": "V",
       "count": 125,
       "pages": 20
+    },
+    {
+      "label": "m",
+      "count": 124,
+      "pages": 32
     },
     {
       "label": "a_{11}",
@@ -490,11 +490,6 @@
       "pages": 13
     },
     {
-      "label": "\\overline{S}_D",
-      "count": 55,
-      "pages": 7
-    },
-    {
       "label": "\\dot U_1",
       "count": 54,
       "pages": 10
@@ -503,6 +498,11 @@
       "label": "Q_{n+1}",
       "count": 54,
       "pages": 7
+    },
+    {
+      "label": "\\overline{S}_D",
+      "count": 54,
+      "pages": 6
     },
     {
       "label": "Y_1",
@@ -540,11 +540,6 @@
       "pages": 9
     },
     {
-      "label": "\\overline{R}_D",
-      "count": 49,
-      "pages": 7
-    },
-    {
       "label": "x^2",
       "count": 48,
       "pages": 11
@@ -553,6 +548,11 @@
       "label": "Y_2",
       "count": 48,
       "pages": 8
+    },
+    {
+      "label": "\\overline{R}_D",
+      "count": 48,
+      "pages": 6
     },
     {
       "label": "b_1",
@@ -2260,11 +2260,6 @@
       "pages": 3
     },
     {
-      "label": "\\oplus",
-      "count": 11,
-      "pages": 7
-    },
-    {
       "label": "Q_{2,n}",
       "count": 11,
       "pages": 1
@@ -2435,9 +2430,9 @@
       "pages": 6
     },
     {
-      "label": "\\odot",
+      "label": "\\oplus",
       "count": 10,
-      "pages": 7
+      "pages": 6
     },
     {
       "label": "\\uparrow_5",
@@ -2628,6 +2623,11 @@
       "label": "u_{id1}",
       "count": 9,
       "pages": 2
+    },
+    {
+      "label": "\\odot",
+      "count": 9,
+      "pages": 6
     },
     {
       "label": "R_{F2}",
@@ -9370,13 +9370,6 @@
       "gaps": 0
     },
     {
-      "page": "课程总览/电力大数据与人工智能/教材解析/index.md",
-      "html": "课程总览/电力大数据与人工智能/教材解析/index.html",
-      "anchors": 0,
-      "uncovered": 0,
-      "gaps": 0
-    },
-    {
       "page": "课程总览/电力大数据与人工智能/课堂笔记/index.md",
       "html": "课程总览/电力大数据与人工智能/课堂笔记/index.html",
       "anchors": 0,
@@ -9606,13 +9599,6 @@
       "anchors": 272,
       "uncovered": 0,
       "gaps": 37
-    },
-    {
-      "page": "课程总览/电路原理/教材解析/index.md",
-      "html": "课程总览/电路原理/教材解析/index.html",
-      "anchors": 1,
-      "uncovered": 0,
-      "gaps": 0
     },
     {
       "page": "符号总览/电路原理.md",
@@ -9914,13 +9900,6 @@
       "anchors": 78,
       "uncovered": 0,
       "gaps": 24
-    },
-    {
-      "page": "课程总览/电子技术/教材解析/index.md",
-      "html": "课程总览/电子技术/教材解析/index.html",
-      "anchors": 22,
-      "uncovered": 0,
-      "gaps": 6
     },
     {
       "page": "符号总览/电子技术.md",
