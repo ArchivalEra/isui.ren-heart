@@ -18,12 +18,9 @@ engine + contract:
     { "checks": [
       { "kind": "http", "url": "http://127.0.0.1:8761/",
         "expect_status": 200,
-        "expect_headers": {"Cross-Origin-Opener-Policy": "same-origin"},
-        "why": "acceptance baseline: must be alive and carry the COI header" },
-      { "kind": "docker", "container": "o113",
-        "state": "running", "why": "build lane" },
-      { "kind": "port-free", "port": 8868,
-        "why": "experiment-exclusive port -- occupied => probe misjudges" } ] }
+        "expect_headers": {"Cross-Origin-Opener-Policy": "same-origin"} },
+      { "kind": "docker", "container": "o113", "state": "running" },
+      { "kind": "port-free", "port": 8868 } ] }
 
 Both kinds of assertion are needed: "must be alive" (http / docker) and
 "must be free" (port-free). Output obeys the **stdout bare-value contract**:
@@ -35,12 +32,11 @@ default 2 seconds): connect against a dead port waits until the end of
 time -- that is the probe's own failure mode and must be decoupled from
 the thing being probed (the same lesson as "probes stay off the boot path").
 
-**Not wired into pre-commit** (the issue says so): it checks **things that
-die**, the wrong frequency for a commit hook, and it would slow every
-commit. So this file is **not** a `check_*.py` -- the discovery roster
-(`for g in zreflect/check_*.py`) never scans it, and pre-commit doesn't
-run it; `gates-selftest.sh` names it once to prove it can go red (same
-plugin pattern as einfacht-env.sh). Run by hand before work starts:
+**Not wired into pre-commit**: it checks **things that die**, the wrong
+frequency for a commit hook, and it would slow every commit. So it declares
+`GATE = meta(..., runs_at="start-of-work")` -- discovered by `registry.gates()`
+and executed via `registry.py --run start-of-work` (never excluded via filename
+globbing), or run by hand before work starts:
 
     python3 zreflect/doctor.py
 
@@ -55,7 +51,7 @@ contract can't hold things that die).
 probing, no content validation (content is governed by existing gates /
 acceptance); "which services must be alive, which ports must be exclusive"
 is **policy**, configured per repo (spec data). Zero-value guards: empty
-list / missing kind / missing why / unknown kind => all reported (an unknown
+list / missing kind / unknown kind => all reported (an unknown
 criterion = silent pass).
 
 Usage (run directly, cwd=repo root):
@@ -116,15 +112,25 @@ def _port_free_verdict(connect_succeeded):
 
 # ---- Real transports (thin layer; the selftest never runs them, the selftest must be network- and docker-free) ----
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 def _http_probe(check, timeout):
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
         req = urllib.request.Request(check["url"], method="GET")
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            ok, why = _http_verdict(
+        with opener.open(req, timeout=timeout) as resp:
+            return _http_verdict(
                 resp.status,
                 {k.lower(): v for k, v in resp.headers.items()},
                 check)
-            return ok, why
+    except urllib.error.HTTPError as e:
+        return _http_verdict(
+            e.code,
+            {k.lower(): v for k, v in (e.headers.items() if e.headers else ())},
+            check)
     # URLError is a subclass of OSError; no need to list it separately.
     except (OSError, ValueError) as e:
         return False, M("doctor.get_failed", error=e)
@@ -142,15 +148,37 @@ def _docker_probe(check, timeout):
     return _docker_verdict(r.stdout)
 
 
-def _port_free_probe(check, timeout):
+def _can_bind_exclusive(host, port):
+    if os.name != "nt":
+        return False
+    fam = socket.AF_INET6 if ":" in host else socket.AF_INET
     try:
-        socket.create_connection(("127.0.0.1", check["port"]),
-                                 timeout=timeout).close()
-    except ConnectionRefusedError:
-        return True, ""                       # connection refused = free
-    except OSError as e:
-        return False, M("doctor.probe_inconclusive", error=e)
-    return _port_free_verdict(True)
+        with socket.socket(fam, socket.SOCK_STREAM) as s:
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            s.bind((host, port))
+        return True
+    except OSError:
+        return False
+
+
+def _port_free_probe(check, timeout):
+    last_err: OSError | None = None
+    for host in ("127.0.0.1", "::1"):
+        try:
+            socket.create_connection((host, check["port"]), timeout=timeout).close()
+            return _port_free_verdict(True)
+        except ConnectionRefusedError:
+            continue
+        except TimeoutError as e:
+            if _can_bind_exclusive(host, check["port"]):
+                continue
+            last_err = e
+        except OSError as e:
+            last_err = e
+    if last_err is not None:
+        return False, M("doctor.probe_inconclusive", error=last_err)
+    return True, ""
 
 
 _PROBES = {"http": _http_probe, "docker": _docker_probe,
@@ -167,8 +195,9 @@ def label(check):
 # ---- Spec validation (pure functions: zero-value guards + shape criteria) ----
 
 def _http_shape_problems(c):
-    """Field criteria for an http check (missing url / non-int expect_status / expect_headers shape)."""
-    if not str(c.get("url") or "").strip():
+    """Field criteria for an http check (missing/bad-scheme url / non-int expect_status / expect_headers shape)."""
+    url = str(c.get("url") or "").strip()
+    if not url or not url.startswith(("http://", "https://")):
         return [M("doctor.http_missing_url", check=label(c))]
     es = c.get("expect_status")
     if es is not None and (isinstance(es, bool) or not isinstance(es, int)):
@@ -246,6 +275,33 @@ def _timeout():
     return float(raw)
 
 
+PROBE_STATES = ("ok", "unknown", "inferred", "pending", "failed")
+_UNKNOWN_HINTS = ("timed out", "timeout", "connection refused", "econnrefused", "urlerror", "name or service not known", "unknown:")
+
+
+def classify_probe_result(ok, detail):
+    """Classify a probe `(ok, detail)` into `ok | unknown | inferred | pending | failed`."""
+    low = str(detail or "").strip().lower()
+    if ok:
+        return "inferred" if low.startswith("inferred:") else "ok"
+    if any(h in low for h in _UNKNOWN_HINTS):
+        return "unknown"
+    if low.startswith(("pending:", "starting")):
+        return "pending"
+    return "failed"
+
+
+def probe_report(checks, probe=None, timeout=None):
+    """Return `[(label, state, detail)]` across all checks without collapsing unreachable to failed."""
+    probe = probe or _dispatch
+    t = _timeout() if timeout is None else timeout
+    rows = []
+    for c in checks:
+        ok, detail = probe(c, t)
+        rows.append((label(c), classify_probe_result(ok, detail), detail))
+    return rows
+
+
 def down_labels(checks, probe=None, timeout=None):
     """Returns the list of DOWN labels (empty = all alive). Every probe carries
     a timeout (timeout=None => read the knob / default)."""
@@ -290,6 +346,15 @@ def _load_checks(argv):
     return (spec.get("checks") if isinstance(spec, dict) else None), None
 
 
+def _run_probe_mode(checks):
+    rows = probe_report(checks)
+    for lbl, st, det in rows:
+        print(f"doctor.probe(label={lbl!r}, state={st!r}, detail={det!r})")
+    if any(st in ("failed", "pending") for _l, st, _d in rows):
+        return 1
+    return 2 if any(st == "unknown" for _l, st, _d in rows) else 0
+
+
 def run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     bad = _timeout_problem()
@@ -304,6 +369,8 @@ def run(argv=None):
         for x in probs:
             print("  · " + x, file=sys.stderr)
         return 2
+    if "--probe" in argv:
+        return _run_probe_mode(checks)
     downs = down_labels(checks)
     if downs:
         print(i18n.emit("down", ", ".join(downs)))
@@ -407,7 +474,7 @@ def _cases_http(fx):
     ]
 
 
-def _cases_docker(fx):
+def _cases_docker():
     """See `_cases()`: this group has 4 cases."""
     return [
     ("doctor.docker_verdict_ok",
@@ -427,7 +494,7 @@ def _cases_docker(fx):
     ]
 
 
-def _cases_port(fx):
+def _cases_port():
     """See `_cases()`: this group has 3 cases."""
     return [
     ("doctor.port_free_verdict_ok",
@@ -458,6 +525,16 @@ def _cases_misc(fx):
      == "docker:o113"),
     ("★ doctor.timeout_passed_to_every_probe",
      lambda: timeout_threaded()),
+    ("★ doctor.probe_states_distinguished",
+     lambda: [s for _l, s, _d in probe_report(
+         [good[0], good[1], good[0], good[1]],
+         probe=lambda c, _t: (
+             (True, "inferred: cached") if c is good[0]
+             else (False, "timed out after 2s")
+         ),
+     )] == ["inferred", "unknown", "inferred", "unknown"]
+     and classify_probe_result(False, "pending: warming up") == "pending"
+     and classify_probe_result(False, "HTTP 500") == "failed"),
     ]
 
 
@@ -467,8 +544,8 @@ def _cases():
     return (
     _cases_spec(fx)
     + _cases_http(fx)
-    + _cases_docker(fx)
-    + _cases_port(fx)
+    + _cases_docker()
+    + _cases_port()
     + _cases_misc(fx)
     )
 

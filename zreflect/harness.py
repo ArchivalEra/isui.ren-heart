@@ -16,7 +16,7 @@ is the other way around: **registration is discovered**, not remembered
 ## Four sections of duty
 
     gates        discover and run every gate → must be able to red + must emit a machine summary line
-    plugins      pluggable plugins (those in reflect-hooks/*.sh carrying the selftest marker + named specials)
+    plugins      pluggable plugins (those in reflect-local/*.sh carrying the selftest marker + named specials)
     modules      platform modules' selftests (set difference: gates' selftests already ran in the gates section)
     configurable cross-repo configurability (renamed fixture all green + gates named under default names must red)
 
@@ -45,8 +45,7 @@ from i18n import M  # noqa: E402
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Machine summary line: the criterion lives in `machine.is_summary()` (single
-# source of truth). A byte-identical regex used to live here too -- three
-# copies would drift (there is another one in reflect-hooks/gate.py).
+# source of truth).
 
 # Selftest advertisement marker: present = this file claims it can be proven
 # via `--selftest`.
@@ -77,16 +76,56 @@ def _tail(text, n=5):
     return [all_lines[0], all_lines[1], "...", *all_lines[-(n - 2):]]
 
 
+FIXTURE_RENAMES = {
+    "FACTS.json": "LEDGER.json",
+    "STATE.md": "NOTES.md",
+    "questions": "cases",
+    "README.md": "R1.md",
+    "README.zh.md": "R2.md",
+    "README.de.md": "R3.md",
+    "HISTORY.md": "PAST.md",
+}
+RENAMED_DEFAULTS = tuple(FIXTURE_RENAMES)
+
+
 def _has_summary(text):
     import i18n  # noqa: PLC0415
-    return any(i18n.is_summary(ln) for ln in (text or "").splitlines())
+    for ln in (text or "").splitlines():
+        s = ln.strip()
+        if i18n.is_summary(s):
+            parts = s.split()
+            if int(parts[1]) >= 1 and int(parts[4]) == 0:
+                return True
+    return False
+
+
+def _knob_default_set(kind, dflt):
+    if kind == "list":
+        return {x.strip() for x in dflt.split(",")}
+    return {dflt} if dflt else set()
+
+
+def _touches_renamed(g):
+    import knobs  # noqa: PLC0415
+    renamed = set(RENAMED_DEFAULTS)
+    for k in g["knobs"]:
+        kind, dflt, _ = knobs.REGISTRY.get(k, ("", "", ""))
+        if _knob_default_set(kind, dflt) & renamed:
+            return True
+    return False
+
+
+def red_need(gs):
+    """Return basenames of gates that must fail under default filenames when renamed."""
+    return sorted(os.path.basename(g["file"]) for g in gs
+                  if g["name_dependent"] and _touches_renamed(g))
 
 
 def _derive_listing(repo):
     """Derive the gate listing from `registry.gates` (in-process, discovered)."""
     import registry  # noqa: PLC0415
-    gs, _ = registry.gates(os.path.join(repo, "zreflect"))
-    return [g["file"] for g in gs]
+    gs, missing = registry.gates(os.path.join(repo, "zreflect"))
+    return [g["file"] for g in gs], missing
 
 
 def _ok_msg(path, out):
@@ -95,23 +134,22 @@ def _ok_msg(path, out):
     return str(M("harness.gate_ok", file=path, summary=summary))
 
 
-def _check_one_gate(repo, rel):
-    """Run one gate's selftest. Returns `(passed?, list of output lines)`."""
-    g = os.path.join(repo, rel)
-    if not os.path.isfile(g):
+def _run_selftest_target(repo, rel, *, cmd=None, check_advert=False, env=None):
+    """Run one gate/plugin/module selftest; return `(passed?, lines)`."""
+    f = os.path.join(repo, rel)
+    if not os.path.isfile(f):
         return False, [str(M("harness.missing_file", file=rel))]
-    try:
-        text = open(g, encoding="utf-8", errors="replace").read()
-    except OSError:
-        text = ""
-    if not ADVERT.search(text):
-        return False, [str(M("harness.no_selftest_entry", file=rel))]
-    env = dict(os.environ)
-    env["GATE_REPO"] = repo
-    rc, out = _run([sys.executable, g, "--selftest"], cwd=repo, env=env)
+    if check_advert:
+        try:
+            text = open(f, encoding="utf-8", errors="replace").read()
+        except OSError:
+            text = ""
+        if not ADVERT.search(text):
+            return False, [str(M("harness.no_selftest_entry", file=rel))]
+    argv = cmd or [sys.executable, f, "--selftest"]
+    rc, out = _run(argv, cwd=repo, env=env)
     if rc != 0:
-        return False, ([str(M("harness.selftest_failed", file=rel))]
-                       + ["      " + ln for ln in _tail(out)])
+        return False, [str(M("harness.selftest_failed", file=rel))] + ["      " + ln for ln in _tail(out)]
     if not _has_summary(out):
         return False, [str(M("harness.no_machine_summary", file=rel))]
     return True, [_ok_msg(rel, out)]
@@ -123,11 +161,19 @@ def run_gates(repo, listing=None):
     `listing` is injectable (selftest uses a fake listing, no dependence on
     the real repo); None => derived from `registry`.
     """
-    listing = _derive_listing(repo) if listing is None else listing
+    missing_decl: list[str] = []
+    if listing is None:
+        listing, missing_decl = _derive_listing(repo)
     n = bad = 0
     lines = []
-    for rel in listing:
-        passed, out = _check_one_gate(repo, rel)
+    for rel in missing_decl:
+        lines.append(str(M("registry.missing_declaration", files=rel)))
+        bad += 1
+    import concurrent.futures  # noqa: PLC0415
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4, max(1, len(listing)))) as pool:
+        env = {**os.environ, "GATE_REPO": repo}
+        results = list(pool.map(lambda r: _run_selftest_target(repo, r, check_advert=True, env=env), listing))
+    for passed, out in results:
         lines += out
         n += 1
         if not passed:
@@ -145,12 +191,15 @@ def run_gates(repo, listing=None):
 
 def run_plugins(repo):
     """Pluggable plugins + named specials (roster derived from registry). Returns `(ok, lines)`."""
+    import knobs  # noqa: PLC0415
     import registry  # noqa: PLC0415
-    names = registry.plugins(os.path.join(repo, "reflect-hooks"))
+    names = registry.plugins(os.path.join(repo, knobs.get("REFLECT_LOCAL_DIR") or "reflect-local"))
     lines = []
     bad = 0
     for p in names:
-        ok, out_lines = _one_plugin(repo, p)
+        f = os.path.join(repo, p)
+        cmd = ["sh", f, "--selftest"] if p.endswith(".sh") else [sys.executable, f, "--selftest"]
+        ok, out_lines = _run_selftest_target(repo, p, cmd=cmd)
         lines += out_lines
         bad += 0 if ok else 1
     if not names:
@@ -159,48 +208,33 @@ def run_plugins(repo):
     return bad == 0, lines
 
 
-def _one_plugin(repo, p):
-    """Run one plugin's selftest, return `(passed?, output lines)`. Each of the four failure modes is its own tier."""
-    f = os.path.join(repo, p)
-    if not os.path.isfile(f):
-        return False, [str(M("harness.missing_file", file=p))]
-    cmd = ["sh", f, "--selftest"] if p.endswith(".sh") else \
-          [sys.executable, f, "--selftest"]
-    rc, out = _run(cmd, cwd=repo)
-    if rc != 0:
-        return False, ([str(M("harness.selftest_failed", file=p))]
-                       + ["      " + ln for ln in _tail(out)])
-    if not _has_summary(out):
-        return False, [str(M("harness.no_machine_summary", file=p))]
-    return True, [_ok_msg(p, out)]
+_LANG_INVARIANT_MODULES = frozenset({"facts.py", "trust.py"})
 
 
-def run_modules(repo):
+def run_modules(repo, *, lang_smoke=False):
     """Platform modules' selftests (set difference: gates' selftests already ran in `run_gates`)."""
     import registry  # noqa: PLC0415
     z = os.path.join(repo, "zreflect")
-    mods, _ = registry.selftest_modules(z)
+    _, undeclared = registry.modules(z)
+    if undeclared:
+        return False, [str(M("registry.undeclared_module", files=", ".join(undeclared)))]
+    mods, missing = registry.selftest_modules(z)
+    if missing:
+        return False, [str(M("harness.no_selftest_entry", file=m)) for m in missing]
     gs, _ = registry.gates(z)
     gates = {g["file"] for g in gs}
     lines = []
     n = bad = 0
-    for m in mods:
-        if m in gates:
-            continue                      # a gate's selftest belongs to the gates section
+    import concurrent.futures  # noqa: PLC0415
+    targets = [m for m in mods if m not in gates
+               and (not lang_smoke or os.path.basename(m) not in _LANG_INVARIANT_MODULES)]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4, max(1, len(targets)))) as pool:
+        results = list(pool.map(lambda m: _run_selftest_target(repo, m), targets))
+    for ok, mod_lines in results:
         n += 1
-        f = os.path.join(repo, m)
-        rc, out = _run([sys.executable, f, "--selftest"], cwd=repo)
-        if rc != 0:
-            lines.append(str(M("harness.selftest_failed", file=m)))
-            for ln in _tail(out):
-                lines.append("      " + ln)
+        lines += mod_lines
+        if not ok:
             bad += 1
-            continue
-        if not _has_summary(out):
-            lines.append(str(M("harness.no_machine_summary", file=m)))
-            bad += 1
-            continue
-        lines.append(_ok_msg(m, out))
     if n == 0:
         lines.append(str(M("harness.no_modules_found")))
         return False, lines
@@ -223,9 +257,8 @@ def _configurable_fixture(repo, tmp, registry):
     Returns `(env, gates)` -- `env` is the environment with renamed knobs,
     `gates` is the list to run.
     """
-    fr = getattr(registry, "FIXTURE_RENAMES", {})
-    fx_facts = fr.get("FACTS.json", "LEDGER.json")
-    fx_doc = fr.get("STATE.md", "NOTES.md")
+    fx_facts = FIXTURE_RENAMES["FACTS.json"]
+    fx_doc = FIXTURE_RENAMES["STATE.md"]
 
     open(os.path.join(tmp, "a.py"), "w", encoding="utf-8").write("x = 1\n")
     # Machine block markers must be **placed by hand once first** (block not
@@ -237,8 +270,7 @@ def _configurable_fixture(repo, tmp, registry):
     open(os.path.join(tmp, "AGENTS.md"), "w", encoding="utf-8").write(
         "# AGENTS\n\nsee `zreflect/doc.py` (`doc.RULES`); state: `%s`.\n\n"
         "```bash\npython3 zreflect/registry.py --run commit\n```\n" % fx_doc)
-    open(os.path.join(tmp, "RETRACT.json"), "w", encoding="utf-8").write('{"schema":1,"retractions":[]}\n')
-    fx_hist = fr.get("HISTORY.md", "PAST.md")
+    fx_hist = FIXTURE_RENAMES["HISTORY.md"]
     open(os.path.join(tmp, fx_hist), "w", encoding="utf-8").write(
         "# PAST\n\n> how we got here; deliberately off every scan surface.\n")
     os.makedirs(os.path.join(tmp, "cases"), exist_ok=True)
@@ -250,7 +282,8 @@ def _configurable_fixture(repo, tmp, registry):
 
     env = dict(os.environ)
     env["GATE_REPO"] = tmp
-    env.update({"REFLECT_FACTS": fx_facts, "REFLECT_DOC": fx_doc})
+    env.update({"REFLECT_FACTS": fx_facts, "REFLECT_DOC": fx_doc,
+                "REFLECT_MEASURE_MODULE": "measure_example"})
     _run([sys.executable, os.path.join(repo, "zreflect", "facts.py")], cwd=repo, env=env)
     _run([sys.executable, os.path.join(repo, "zreflect", "facts.py"),
           "--render-doc", fx_doc], cwd=repo, env=env)
@@ -258,42 +291,57 @@ def _configurable_fixture(repo, tmp, registry):
     gs, _ = registry.gates(os.path.join(repo, "zreflect"))
     gates = [g["file"] for g in gs]
     env.update({"REFLECT_DOCS": "%s,AGENTS.md" % fx_doc,
-                "REFLECT_RETRACTIONS": "RETRACT.json",
                 "REFLECT_QUESTIONS": "cases",
                 "REFLECT_HISTORY": fx_hist,
                 "REFLECT_READMES": "R1.md,R2.md,R3.md"})
     return env, gates
 
 
+def _core_must_run(repo):
+    import registry  # noqa: PLC0415
+    gs, _ = registry.gates(os.path.join(repo, "zreflect"))
+    return frozenset(os.path.basename(g["file"]) for g in gs if not g.get("off_reason"))
+
+
 def _renamed_all_green(repo, gates, env):
-    """After renaming, every single gate must be green. Returns `(ok_count, [(rel, detail)])`."""
+    """After renaming, every single gate must be green (and core gates not OFF). Returns `(ok_count, [(rel, detail)])`."""
+    import concurrent.futures  # noqa: PLC0415
     bad = []
-    for rel in gates:
-        rc, out = _run([sys.executable, os.path.join(repo, rel)], cwd=repo, env=env)
-        if rc != 0:
-            bad.append((rel, " | ".join(_tail(out, 2)) or ("rc=%d" % rc)))
+    core = _core_must_run(repo)
+
+    def _one(rel):
+        return rel, *_run([sys.executable, os.path.join(repo, rel)], cwd=repo, env=env)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4, max(1, len(gates)))) as pool:
+        for rel, rc, out in pool.map(_one, gates):
+            if rc != 0:
+                bad.append((rel, " | ".join(_tail(out, 2)) or ("rc=%d" % rc)))
+            elif os.path.basename(rel) in core and (out or "").lstrip().startswith("OFF:"):
+                bad.append((rel, "unexpected OFF in configurable fixture"))
     return len(gates) - len(bad), bad
 
 
 def _default_names_go_red(repo, gates, tmp):
-    """Under default names, the gates named by `--red-need` **must go red**. Returns `(ok, the ones that didn't)`.
+    """Under default names, the runnable name-dependent gates **must go red**. Returns `(ok, the ones that didn't)`.
 
     ⚠️ The environment must be **clean**: give it only `GATE_REPO`, no renamed
     knobs -- the fixture's `env` still runs renamed, and this criterion cannot
     hold.
     """
+    import concurrent.futures  # noqa: PLC0415
     clean = {k: v for k, v in os.environ.items() if not k.startswith("REFLECT_")}
     clean["GATE_REPO"] = tmp
     red = set()
-    for rel in gates:
-        rc, _o = _run([sys.executable, os.path.join(repo, rel)], cwd=repo,
-                      env=clean)
-        if rc != 0:
-            red.add(os.path.basename(rel))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4, max(1, len(gates)))) as pool:
+        for rel, (rc, _o) in zip(gates, pool.map(
+            lambda r: _run([sys.executable, os.path.join(repo, r)], cwd=repo, env=clean), gates
+        ), strict=True):
+            if rc != 0:
+                red.add(os.path.basename(rel))
     import registry  # noqa: PLC0415
     gs, _ = registry.gates(os.path.join(repo, "zreflect"))
-    red_need = registry.red_need(gs)
-    return red_need, [b for b in red_need if b not in red]
+    need = red_need(gs)
+    return need, [b for b in need if b not in red]
 
 
 def _configurable_impl(repo, tmp, registry):
@@ -308,13 +356,19 @@ def _configurable_impl(repo, tmp, registry):
     if not gates:
         lines.append(str(M("harness.no_gates_in_fixture")))
         return False, lines
+    gs, _ = registry.gates(os.path.join(repo, "zreflect"))
+    wrong_nd = [g["file"] for g in gs if g["name_dependent"] and not _touches_renamed(g)]
+    for wf in wrong_nd:
+        lines.append(str(M("registry.name_dependent_wrong", file=wf)))
+    if wrong_nd:
+        return False, lines
 
     ok, bad = _renamed_all_green(repo, gates, env)
     for rel, detail in bad:
         lines.append(str(M("harness.rename_failed", file=rel, detail=detail)))
 
-    red_need, not_red = _default_names_go_red(repo, gates, tmp)
-    if not red_need:
+    needed_red, not_red = _default_names_go_red(repo, gates, tmp)
+    if not needed_red:
         lines.append(str(M("harness.empty_red_list")))
         return False, lines
     for b in not_red:
@@ -327,7 +381,7 @@ def _configurable_impl(repo, tmp, registry):
         return False, lines
     lines.append(str(M("harness.configurable_ok",
                        ok=ok, total=len(gates),
-                       red=", ".join(red_need))))
+                       red=", ".join(needed_red))))
     return True, lines
 
 
@@ -366,9 +420,9 @@ ZERO_LANG_PROBES: tuple = (
     #     the language would make `--check` never converge) => permanent CJK
     #     leak report.
     #
-    # `registry --red-need` is a pure filename list: zero configuration
+    # `registry --all-runnable` is a pure filename list: zero configuration
     # dependency, zero natural language.
-    ("zreflect/registry.py", ["--red-need"]),
+    ("zreflect/registry.py", ["--all-runnable"]),
     ("zreflect/knobs.py", ["--list"]),
 )
 
@@ -389,6 +443,7 @@ def run_zero_language(repo):
     bad = 0
     env = {k: v for k, v in os.environ.items()
            if not k.startswith("REFLECT_")}
+    env["REFLECT_LANG"] = ""
     env["GATE_REPO"] = repo
     for rel, extra in ZERO_LANG_PROBES:
         path = os.path.join(repo, rel)
@@ -416,7 +471,7 @@ def run_zero_language(repo):
 
 
 def _section(heading, runner):
-    """Run one section, print it, return that section's rc (0 = pass)."""
+    """PINNED: section dispatcher receives static harness.section_* literal."""
     print(str(M(heading)))
     ok, *_, lines = runner()
     for ln in lines:
@@ -424,20 +479,40 @@ def _section(heading, runner):
     return 0 if ok else 1
 
 
+def _run_affected_gates(repo):
+    import impact  # noqa: PLC0415
+    import registry  # noqa: PLC0415
+    gs, _ = registry.gates(os.path.join(repo, "zreflect"))
+    plan = impact.affected_plan(impact.git_changed_files(repo), gs)
+    print(str(M("registry.affected_plan", selected=len(plan["selected"]),
+                total=plan["total"], reason=plan["reason"])))
+    if not plan["selected"]:
+        print(str(M("registry.affected_none")))
+        return 0, False
+    listing = [g["file"] for g in plan["selected"]]
+    rc = _section("harness.heading", lambda: run_gates(repo, listing=listing))
+    return rc, bool(plan["full_fallback"])
+
+
 def main(argv):
     repo = HERE
     if "--selftest" in argv:
         return _selftest()
-    rc = _section("harness.heading", lambda: run_gates(repo))
-    rc = rc or _section("harness.plugins_heading",
-                        lambda: run_plugins(repo))
-    rc = rc or _section("harness.modules_heading",
-                        lambda: run_modules(repo))
-    rc = rc or _section("harness.configurable_heading",
-                        lambda: run_configurable(repo))
+    if "--lang-smoke" in argv:
+        rc = _section("harness.heading", lambda: run_gates(repo))
+        rc = rc or _section("harness.plugins_heading", lambda: run_plugins(repo))
+        return rc or _section("harness.modules_heading", lambda: run_modules(repo, lang_smoke=True))
+    if "--affected" in argv:
+        rc, full = _run_affected_gates(repo)
+        if not full:
+            return rc
+    else:
+        rc = _section("harness.heading", lambda: run_gates(repo))
+    rc = rc or _section("harness.plugins_heading", lambda: run_plugins(repo))
+    rc = rc or _section("harness.modules_heading", lambda: run_modules(repo))
+    rc = rc or _section("harness.configurable_heading", lambda: run_configurable(repo))
     # Last section: **end-to-end zero language** (must be zero Chinese with no pack installed).
-    return rc or _section("harness.zero_lang_heading",
-                          lambda: run_zero_language(repo))
+    return rc or _section("harness.zero_lang_heading", lambda: run_zero_language(repo))
 
 
 # -- selftest -----------------------------------------------------------------
@@ -488,7 +563,58 @@ def _cases():
          lambda: not _fixture({}, listing=[])[0]),
         # The summary-line criterion itself has teeth (criterion lives in machine.is_summary)
         ("★ harness.summary_shape_can_red", lambda: _summary_shape_ok()),
+        ("★ harness.undeclared_module_reported_cleanly", _undeclared_module_ok),
+        ("★ harness.affected_uses_impact_plan", lambda: _affected_plan_wired_ok()),
+        ("★ harness.name_dependent_wrong",
+         lambda: not _touches_renamed({"knobs": ("REFLECT_AB",)})
+         and _touches_renamed({"knobs": ("REFLECT_FACTS",)})),
     ]
+
+
+def _affected_plan_wired_ok():
+    import contextlib  # noqa: PLC0415
+    import io  # noqa: PLC0415
+    from unittest.mock import patch  # noqa: PLC0415
+
+    import impact  # noqa: PLC0415
+    import registry  # noqa: PLC0415
+
+    g_list = [{"file": "zreflect/check_lint.py", "knobs": (), "scopes": ("*.py",)}]
+    ok_tuple: tuple[bool, int, int, list[str]] = (True, 1, 0, [])
+    mod = sys.modules[__name__]
+    with (patch.object(registry, "gates", return_value=(g_list, [])),
+          patch.object(impact, "git_changed_files", return_value=["app.py"]),
+          patch.object(mod, "run_gates", return_value=ok_tuple) as rg,
+          patch.object(mod, "run_modules", return_value=ok_tuple) as rm,
+          contextlib.redirect_stdout(io.StringIO())):
+        rc_sel = main(["--affected"])
+    sel_ok = (rc_sel == 0 and rg.call_count == 1
+              and rg.call_args.kwargs.get("listing") == ["zreflect/check_lint.py"]
+              and rm.call_count == 0)
+    with (patch.object(registry, "gates", return_value=(g_list, [])),
+          patch.object(impact, "git_changed_files", return_value=["zreflect/gate.py"]),
+          patch.object(mod, "run_gates", return_value=ok_tuple) as rg2,
+          patch.object(mod, "run_plugins", return_value=ok_tuple) as rp2,
+          patch.object(mod, "run_modules", return_value=ok_tuple) as rm2,
+          patch.object(mod, "run_configurable", return_value=ok_tuple) as rc2,
+          patch.object(mod, "run_zero_language", return_value=ok_tuple) as rz2,
+          contextlib.redirect_stdout(io.StringIO())):
+        rc_fb = main(["--affected"])
+    fb_ok = (rc_fb == 0 and rg2.call_count == 1 and rp2.call_count == 1
+             and rm2.call_count == 1 and rc2.call_count == 1 and rz2.call_count == 1)
+    return sel_ok and fb_ok
+
+
+def _undeclared_module_ok():
+    import tempfile  # noqa: PLC0415
+    d = tempfile.mkdtemp()
+    try:
+        os.makedirs(os.path.join(d, "zreflect"))
+        open(os.path.join(d, "zreflect", "stray.py"), "w", encoding="utf-8").write("x = 1\n")
+        ok, lines = run_modules(d)
+        return not ok and any("stray.py" in ln for ln in lines)
+    finally:
+        shutil.rmtree(d, True)
 
 
 def _summary_shape_ok():

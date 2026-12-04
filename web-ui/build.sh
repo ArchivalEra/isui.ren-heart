@@ -1,27 +1,63 @@
 #!/usr/bin/env bash
-# 一键构建 isui.ren/heart（Rust 动画 wasm + Preact UI）→ web-ui/dist/
-# 纯 CSR：产物可直接部署 EdgeOne Makers / CF Pages（零服务端开销）
+# Build isui.ren/heart (pure Rust WASM + Preact UI) -> web-ui/dist/
+# Pure CSR static output strictly constrained under 1 MiB (gzip -9 & zstd).
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
 
-echo "==> 1/3 cargo build (wasm32 release) — 动画核心"
-cd "$ROOT/web-rust"
-cargo build --target wasm32-unknown-unknown --release
+echo "==> 1/4 build pure WASM -> web-ui/src/wasm/heart.wasm"
+"$ROOT/web-rust/build.sh"
 
-echo "==> 2/3 wasm-bindgen → web-ui/src/wasm"
-rm -rf ../web-ui/src/wasm
-wasm-bindgen --target web --out-dir ../web-ui/src/wasm target/wasm32-unknown-unknown/release/isui_ren_heart.wasm
-if command -v wasm-opt >/dev/null 2>&1; then
-  echo "    wasm-opt -Oz"
-  wasm-opt -Oz ../web-ui/src/wasm/isui_ren_heart_bg.wasm -o ../web-ui/src/wasm/isui_ren_heart_bg.wasm
-fi
-
-echo "==> 3/3 vite build (Preact UI)"
+echo "==> 2/4 vite build (Preact UI)"
 cd "$ROOT/web-ui"
-[ -d node_modules ] || npm install --registry=https://registry.npmmirror.com
+[ -d node_modules ] || npm ci --no-audit --no-fund
 npm run build
 
-echo "==> 产物:"
-ls -la dist/
-echo "完成: dist/ 可一键部署"
+echo "==> 3/4 emit & verify AGPL-3.0 / Static-Contract l2 licenses bundle"
+node scripts/emit-rights.mjs
+L2_TOOL="/mnt/hdd/zcode-projects/Static-Contract/tools/check-license-l2.py"
+if [ -f "$L2_TOOL" ]; then
+  python3 "$L2_TOOL" --base dist
+fi
+
+echo "==> 4/4 verify < 1 MiB compressed bundle cap"
+python3 - <<'PY'
+import gzip
+import pathlib
+import shutil
+import subprocess
+import sys
+
+dist = pathlib.Path("dist")
+files = sorted(p for p in dist.rglob("*") if p.is_file())
+raw_total = 0
+gzip_total = 0
+tar_chunks = []
+
+for f in files:
+    data = f.read_bytes()
+    raw_total += len(data)
+    gzip_total += len(gzip.compress(data, compresslevel=9))
+    tar_chunks.append(data)
+
+zstd_bin = shutil.which("zstd")
+if zstd_bin:
+    proc = subprocess.run(
+        [zstd_bin, "-19", "-c", "-"],
+        input=b"".join(tar_chunks),
+        capture_output=True,
+        check=True,
+    )
+    zstd_total = len(proc.stdout)
+else:
+    zstd_total = gzip_total
+
+cap = 1048576
+print(
+    f"dist files={len(files)} raw={raw_total}B "
+    f"gzip9={gzip_total}B zstd={zstd_total}B (cap={cap}B)"
+)
+if gzip_total >= cap or zstd_total >= cap:
+    print("ERROR: compressed dist/ bundle exceeds 1 MiB cap", file=sys.stderr)
+    sys.exit(1)
+PY

@@ -127,9 +127,7 @@ def _ip_is_unsafe(ip):
         is_private = ip.version == 6 and (ip.packed[0] & 0xFE) == 0xFC  # fc00::/7 ULA
     if is_private:
         return True
-    if ip.version == 4 and ip in ipaddress.ip_network("100.64.0.0/10"):
-        return True  # CGNAT 共享地址段，旧版 ipaddress 视其为 global，必须手动排除
-    return False
+    return bool(ip.version == 4 and ip in ipaddress.ip_network("100.64.0.0/10"))
 
 
 def _resolve_and_check(host):
@@ -142,7 +140,7 @@ def _resolve_and_check(host):
     except socket.gaierror:
         raise ProxyError(400, "dns resolution failed") from None
     ips = []
-    for family, _st, _pr, _cn, sockaddr in infos:
+    for _family, _st, _pr, _cn, sockaddr in infos:
         raw = sockaddr[0]
         if "%" in raw:                      # IPv6 scope zone，剥掉
             raw = raw.split("%", 1)[0]
@@ -156,6 +154,29 @@ def _resolve_and_check(host):
     if not ips:
         raise ProxyError(400, "no usable address for host")
     return ips
+
+
+def _parse_port(parsed, scheme):
+    try:
+        port = parsed.port
+    except ValueError:
+        raise ProxyError(400, "invalid port") from None
+    if port is not None and port not in (80, 443):
+        raise ProxyError(400, "port must be 80 or 443")
+    return port if port is not None else (443 if scheme == "https" else 80)
+
+
+def _normalize_host(parsed):
+    host = parsed.hostname
+    if not host:
+        raise ProxyError(400, "hostname is required")
+    try:
+        host = host.encode("idna").decode("ascii")  # IDN → punycode
+    except (UnicodeError, ValueError):
+        raise ProxyError(400, "invalid hostname") from None
+    if not re.fullmatch(r"[A-Za-z0-9.\-:]+", host):  # 域名或 IPv6 字面量
+        raise ProxyError(400, "invalid hostname")
+    return host
 
 
 def _validate_url(raw):
@@ -179,25 +200,8 @@ def _validate_url(raw):
         raise ProxyError(400, "scheme must be http or https")
     if p.username is not None or p.password is not None:
         raise ProxyError(400, "url must not contain userinfo (user:pass@)")
-    try:
-        port = p.port
-    except ValueError:
-        raise ProxyError(400, "invalid port") from None
-    if port is not None and port not in (80, 443):
-        raise ProxyError(400, "port must be 80 or 443")
-    if port is None:
-        port = 443 if scheme == "https" else 80
-
-    host = p.hostname
-    if not host:
-        raise ProxyError(400, "hostname is required")
-    try:
-        host = host.encode("idna").decode("ascii")  # IDN → punycode
-    except (UnicodeError, ValueError):
-        raise ProxyError(400, "invalid hostname") from None
-    if not re.fullmatch(r"[A-Za-z0-9.\-:]+", host):  # 域名或 IPv6 字面量
-        raise ProxyError(400, "invalid hostname")
-
+    port = _parse_port(p, scheme)
+    host = _normalize_host(p)
     ips = _resolve_and_check(host)          # WARNING: SSRF：逐 IP 校验
     return scheme, host, port, ips
 
@@ -275,7 +279,7 @@ def _fetch(url, max_bytes):
         raise FetchError(str(e) or e.__class__.__name__) from None
     try:
         data = resp.read(max_bytes + 1)
-    except (OSError, ssl.SSLError) as e:
+    except (OSError, ssl.SSLError):
         raise FetchError("read timeout/interrupted") from None
     if len(data) > max_bytes:
         raise FetchError(f"response exceeds {max_bytes} bytes limit")
@@ -302,48 +306,49 @@ def _ext_of(content_type, final_url):
     return "bin"
 
 
+def _try_fetch_image(url):
+    try:
+        data, ct, final = _fetch(url, FAVICON_MAX_BYTES)
+    except FetchError:
+        return None
+    if not _looks_like_image(ct, final):
+        return None
+    return data, ct, final
+
+
+def _try_page_icon(base):
+    page = f"{base}/"
+    try:
+        html, _ct, _final = _fetch(page, PAGE_MAX_BYTES)
+    except FetchError:
+        return None
+    if isinstance(html, bytes):
+        html = html.decode("utf-8", errors="replace")
+    icon_url = _find_icon_href(html, page)
+    return _try_fetch_image(icon_url) if icon_url else None
+
+
 def _fetch_favicon(scheme, host):
     """浏览器式抓取顺序：favicon.ico → 主页 link rel=icon。
 
     协议：优先按用户给的 scheme（裸域名默认 https）；scheme 为 https 时，若该步骤
     失败再补试一次 http（有的旧站只提供 http）。
     """
-    base = f"{scheme}://{host}"
+    bases = [f"{scheme}://{host}"]
+    if scheme == "https":
+        bases.append(f"http://{host}")
 
     # a. /favicon.ico
-    candidates = [f"{base}/favicon.ico"]
-    if scheme == "https":
-        candidates.append(f"http://{host}/favicon.ico")
-    for url in candidates:
-        try:
-            data, ct, final = _fetch(url, FAVICON_MAX_BYTES)
-        except FetchError:
-            continue
-        if not _looks_like_image(ct, final):
-            continue
-        return data, ct, final
+    for base in bases:
+        hit = _try_fetch_image(f"{base}/favicon.ico")
+        if hit is not None:
+            return hit
 
     # b. 主页 <link rel="icon" href=...>
-    pages = [f"{base}/"]
-    if scheme == "https":
-        pages.append(f"http://{host}/")
-    for page in pages:
-        try:
-            html, _ct, _final = _fetch(page, PAGE_MAX_BYTES)
-        except FetchError:
-            continue
-        if isinstance(html, bytes):           # 主页是字节流，先解码成 str
-            html = html.decode("utf-8", errors="replace")
-        icon_url = _find_icon_href(html, page)
-        if not icon_url:
-            continue
-        try:
-            data, ct, final = _fetch(icon_url, FAVICON_MAX_BYTES)
-        except FetchError:
-            continue
-        if not _looks_like_image(ct, final):
-            continue
-        return data, ct, final
+    for base in bases:
+        hit = _try_page_icon(base)
+        if hit is not None:
+            return hit
 
     raise FetchError("no favicon found")
 

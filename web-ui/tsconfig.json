@@ -6,6 +6,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "strict": true,
+    "types": ["vite/client"],
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,

@@ -48,28 +48,25 @@ Selftest: --selftest (runner-injected; never touches real docker).
 from __future__ import annotations
 
 import os
+import shlex
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import doc  # noqa: E402
 import gate  # noqa: E402
 from gate import main_selftest_or, meta, repo  # noqa: E402
 from i18n import M, Message  # noqa: E402
 
 
 def _run(cmd):
-    try:
-        p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60,
-                           encoding="utf-8", errors="replace")
-        return p.returncode, p.stdout.strip()
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return -1, str(e)
+    rc, out = gate.run_cmd(cmd)
+    return (-1 if rc is None else rc), out.strip()
 
 
 def _required_field_problems(p):
-    """A pin entry missing a required field (name / worktree) => report (the
-    family rule that why/name are mandatory)."""
+    """A pin entry missing a required field (name / worktree) => report."""
     return [M("pins.pin_missing_field", field=f, entry=p)
             for f in ("name", "worktree") if not p.get(f)]
 
@@ -81,7 +78,8 @@ def _head_problems(p, root, run):
     if not os.path.isdir(wt):
         return [M("pins.worktree_missing", name=p["name"],
                   path=p["worktree"])], None
-    rc, head = run("git -C %s rev-parse HEAD" % wt)
+    wt_arg = shlex.quote(wt.replace("\\", "/") if os.name == "nt" else wt)
+    rc, head = run("git -C %s rev-parse HEAD" % wt_arg)
     if rc != 0:
         return [M("pins.head_unreadable", name=p["name"])], None
     return [], head
@@ -94,35 +92,43 @@ def _tree_pin_problems(p, head, run):
     """
     problems: list[Message] = []
     skips: list[Message] = []
+    if p.get("optional"):
+        problems.append(M("gate.optional_forbidden", name=p["name"]))
     rc, out = run(p["stamp_read"])
     if rc != 0 or not out:
-        skips.append(M("pins.stamp_unreadable", name=p["name"]))
+        problems.append(M("pins.stamp_unreadable", name=p["name"]))
         return problems, skips
     parts = out.split()
-    if len(parts) < 3:
+    if len(parts) < 4:
         problems.append(M("pins.stamp_malformed", name=p["name"], actual=out[:40]))
         return problems, skips
     if parts[2] != head:
         problems.append(M("pins.commit_mismatch", name=p["name"],
                           declared=parts[2][:12], actual=head[:12]))
-    if len(parts) > 3 and parts[3] not in ("0", ""):
+    if parts[3] != "0":
         problems.append(M("pins.dirty", name=p["name"], count=parts[3]))
     return problems, skips
 
 
 def _version_pin_problems(p, run):
     """kind=version: the first line of the command output must contain
-    expect_version. Returns (problems, skips)."""
+    expect_version (token-bounded). Returns (problems, skips)."""
+    import re  # noqa: PLC0415
     problems: list[Message] = []
     skips: list[Message] = []
+    if p.get("optional"):
+        problems.append(M("gate.optional_forbidden", name=p["name"]))
     rc, out = run(p.get("version_read", ""))
     first = out.splitlines()[0] if out else ""
     if rc != 0 or not first:
-        skips.append(M("pins.version_unreadable", name=p["name"]))
+        problems.append(M("pins.version_unreadable", name=p["name"]))
         return problems, skips
-    if p.get("expect_version") and p["expect_version"] not in first:
+    expect = p.get("expect_version")
+    if not expect:
+        problems.append(M("pins.pin_missing_field", field="expect_version", entry=p))
+    elif not re.search(r"(?<![0-9A-Za-z.])%s(?![0-9A-Za-z.])" % re.escape(expect), first):
         problems.append(M("pins.version_drift", name=p["name"],
-                          declared=p["expect_version"], actual=first[:48]))
+                          declared=expect, actual=first[:48]))
     return problems, skips
 
 
@@ -151,6 +157,9 @@ def _pin_problems(p, root, run):
     return problems + tree_probs, skips + tree_skips
 
 
+_PINS_JSON = "pins.json"
+
+
 def check(spec, run=_run, root=None):
     """Pure logic (the selftest injects `run`). Returns (problems, skips).
 
@@ -158,10 +167,12 @@ def check(spec, run=_run, root=None):
     under check; the selftest passes a fixture directory).
     """
     root = repo() if root is None else root
-    pins = spec.get("pins") or []
-    if not pins:
+    if not isinstance(spec, dict):
+        return [M("pins.spec_broken", name=_PINS_JSON, error="spec must be an object")], []
+    pins = spec.get("pins")
+    if not isinstance(pins, list) or not pins:
         return [M("pins.empty")], []
-    problems, skips = gate.exec_position_problems(spec, "pins.json"), []
+    problems, skips = doc.exec_fields_problems(spec, "pins", ("version_read", "stamp_read"), _PINS_JSON), []
     for p in pins:
         probs, sks = _pin_problems(p, root, run)
         problems += probs
@@ -227,10 +238,6 @@ def _cases():
     fx = _fixture()
     d = fx["d"]
     return [
-        ("pins.resolve_spec",
-         lambda: gate.resolve_spec(["--spec", "x.json"], "K.json", "pins.json") == ("x.json", True)
-         and gate.resolve_spec([], "K.json", "pins.json") == ("K.json", True)
-         and gate.resolve_spec([], "", "pins.json") == ("pins.json", False)),
         # (1) compliant input: nothing reported
         ("pins.ok", lambda: check(fx["ok"], run=_run, root=d) == ([], [])),
         # (2) what must be reported is reported
@@ -244,8 +251,11 @@ def _cases():
          lambda: [p.code for p in check(fx["version_drift"], run=_run,
                                         root=d)[0]] == ["pins.version_drift"]),
         ("\u2605 pins.stamp_unreadable",
-         lambda: [p.code for p in check(fx["skip"], run=_run, root=d)[1]]
+         lambda: [p.code for p in check(fx["skip"], run=_run, root=d)[0]]
          == ["pins.stamp_unreadable"]),
+        ("\u2605 pins.optional_forbidden",
+         lambda: "gate.optional_forbidden" in [p.code for p in check(
+             {"pins": [{**fx["skip"]["pins"][0], "optional": True}]}, run=_run, root=d)[0]]),
         ("\u2605 pins.worktree_missing",
          lambda: [p.code for p in check(
              {"pins": [{"name": "x", "kind": "tree", "worktree": "nope",

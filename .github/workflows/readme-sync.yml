@@ -1,0 +1,32 @@
+# Trilingual README sync gate — enforces same-batch updates across README.md, README.zh.md, README.de.md.
+name: readme-sync
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  trio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          check-latest: true
+
+      - name: Check trilingual README batch
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          zero=0000000000000000000000000000000000000000
+          if [ "${BEFORE:-$zero}" != "$zero" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git diff --name-only "$BEFORE" "$AFTER"
+          else
+            git log --name-only --pretty=format: "$AFTER"
+          fi | sed '/^[[:space:]]*$/d' | sort -u \
+            | python3 zreflect/check_readme_sync.py --changed -

@@ -15,14 +15,34 @@ import knobs  # noqa: E402
 from gate import fatal, finish, main_selftest_or, meta, repo  # noqa: E402
 from i18n import CJK_LO, LINE_BREAKS, M, han  # noqa: E402
 
-DEFAULT_ROOTS = ("zreflect", "reflect-hooks")
+DEFAULT_ROOTS = ("zreflect", "reflect-local")
 KNOB = "REFLECT_I18N_ROOT"
 PINNED_MARK = "PINNED:"
+PROSE_MARKS = ("\u2605", "\u00b7", "\u2139", "\u26a0", "\ufe0f",
+               "\u2192", "\u2190", "\u2194", "\u2026", "\u00a7")
+# PINNED: Criterion vocabulary markers exempted from ASCII-prose check.
+PROSE_EXEMPT = (
+    "历史|退役|留档|曾经的|当年的|当时的|之前那份|此前|当时|收口前",
+    "|已翻案|更正|是错的|误读|推翻|曾写|已作废|不再成立",
+    'heading.startswith("## 附")',
+    "sha|hash|校验|指纹",
+    "for sep in (" + chr(0x3002),
+)
 cjk = han
+
+
+def non_ascii_prose(text):
+    """Return `[(char, offset)]` for non-ASCII chars excluding protocol `PROSE_MARKS`."""
+    return [(c, i) for i, c in enumerate(text or "")
+            if ord(c) > 127 and c not in PROSE_MARKS]
+
+
+def prose_exempt(line):
+    """Return True if source `line` is an exempted protocol/regex line for prose checks."""
+    return any(mark in line for mark in PROSE_EXEMPT)
 
 _EXEMPT_CALLS = ("meta", "module_meta", "Rule", "compile",
                  "startswith", "endswith", "match", "search", "fullmatch", "find")
-_CODE_RE = re.compile(r'M\("([a-z][a-z0-9_.]+)"')
 _SEM_RE = re.compile(r'_Semantic\("([a-z][a-z0-9_.]+)"')
 _SELFTEST_CODE_PREFIXES = ("probe.", "gate.off.body")
 _PH = re.compile(r"%\(([A-Za-z_][A-Za-z0-9_]*)\)"
@@ -39,7 +59,7 @@ def _declares_pinned(doc):
         cut = reason.find(sep)
         if cut != -1:
             reason = reason[:cut]
-    return len(reason.strip()) >= 8
+    return len(reason.strip()) >= 20
 
 
 def _pinned_by_comment(src, node):
@@ -49,7 +69,7 @@ def _pinned_by_comment(src, node):
         line = lines[i].strip()
         if not line.startswith("#"):
             break
-        if PINNED_MARK in line:
+        if _declares_pinned(line):
             return True
         i -= 1
     return False
@@ -69,16 +89,12 @@ def _docstring_both(tree):
     for node in ast.walk(tree):
         if not isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             continue
-        d = ast.get_docstring(node, clean=False)
-        if not d:
+        if not node.body:
             continue
-        for n in ast.walk(node):
-            if isinstance(n, ast.Constant) and n.value == d:
-                nodes.add(id(n))
-                break
         stmt = node.body[0]
-        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant):
+        if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str):
             first = stmt.value
+            nodes.add(id(first))
             lines.update(range(first.lineno, (first.end_lineno or first.lineno) + 1))
     return nodes, lines
 
@@ -98,7 +114,8 @@ def _exempt_call_args(tree):
         if isinstance(node, ast.Call):
             fn = getattr(node.func, "id", "") or getattr(node.func, "attr", "")
             if fn in _EXEMPT_CALLS:
-                out |= _branch_constants(node)
+                for arg in list(node.args) + [kw.value for kw in node.keywords]:
+                    out |= _branch_constants(arg)
     return out
 
 
@@ -120,35 +137,42 @@ def _exempt_ids(tree, name, src):
     return out
 
 
-def _bare_text_problems(name, tree, src):
+def _bare_text_problems(name, tree, src, doc_nodes=None, fixture_lines=None):
+    if not cjk(src) and not any(e in src for e in ("\\u", "\\U", "\\N")):
+        return []
     out = []
-    doc_nodes, _ = _docstring_both(tree)
+    if doc_nodes is None:
+        doc_nodes, _ = _docstring_both(tree)
     msg_consts = _msg_consts(tree)
     exempt = _exempt_ids(tree, name, src)
+    if fixture_lines is None:
+        fixture_lines = _fixture_scope_lines(tree)
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Constant) and isinstance(node.value, str)):
             continue
         v = node.value
         if not cjk(v) or id(node) in doc_nodes or id(node) in msg_consts or id(node) in exempt:
             continue
-        if re.match(r"^\s*(★\s*)?[a-z_][a-z0-9_]*(\.[a-z0-9_.]+)+", v):
+        if (node.lineno in fixture_lines
+                and re.match(r"^\s*(?:★\s*)?[a-z_][a-z0-9_]*(?:\.[a-z0-9_.]+)+", v)):
             continue
         out.append(M("i18n_cover.bare_text", file=name, lineno=node.lineno, text=v[:40]))
     return out
 
 
-def _non_literal_code_problems(name, tree):
-    computed = (ast.IfExp, ast.BinOp, ast.JoinedStr, ast.Call, ast.Subscript)
+def _non_literal_code_problems(name, tree, fixture_lines=None, pinned_lines=None):
+    fl = _fixture_scope_lines(tree) if fixture_lines is None else fixture_lines
+    pl = _pinned_lines(tree) if pinned_lines is None else pinned_lines
+    exempt = fl | pl
     out = []
     for node in ast.walk(tree):
-        if not _is_msg_call(node) or not node.args:
+        if not _is_msg_call(node) or not node.args or node.lineno in exempt:
             continue
         first = node.args[0]
         if isinstance(first, ast.Constant) and isinstance(first.value, str):
             continue
-        if isinstance(first, computed):
-            out.append(M("i18n_cover.code_not_literal", file=name,
-                         lineno=node.lineno, kind=type(first).__name__))
+        out.append(M("i18n_cover.code_not_literal", file=name,
+                     lineno=node.lineno, kind=type(first).__name__))
     return out
 
 
@@ -184,19 +208,22 @@ def _pinned_lines(tree):
     spans: set[int] = set()
     for node in ast.walk(tree):
         if (isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-                and PINNED_MARK in (ast.get_docstring(node) or "")):
+                and _declares_pinned(ast.get_docstring(node, clean=False))):
             spans.update(range(node.lineno, (node.end_lineno or node.lineno) + 1))
     return spans
 
 
-def _plain_english_problems(name, src, tree):
-    _, doc_lines = _docstring_both(tree)
-    exempt_lines = _fixture_scope_lines(tree) | _pinned_lines(tree) | doc_lines
+def _plain_english_problems(name, src, tree, doc_lines=None, fixture_lines=None, pinned_lines=None):
+    if doc_lines is None:
+        _, doc_lines = _docstring_both(tree)
+    fl = _fixture_scope_lines(tree) if fixture_lines is None else fixture_lines
+    pl = _pinned_lines(tree) if pinned_lines is None else pinned_lines
+    exempt_lines = fl | pl | doc_lines
     out = []
     for lineno, line in enumerate(src.splitlines(), 1):
-        if lineno in exempt_lines or i18n.prose_exempt(line):
+        if lineno in exempt_lines or line.isascii() or prose_exempt(line):
             continue
-        hits = i18n.non_ascii_prose(line)
+        hits = non_ascii_prose(line)
         if hits:
             out.append(M("i18n_cover.non_ascii_prose", file=name, lineno=lineno,
                          chars="".join(sorted({c for c, _ in hits})),
@@ -204,7 +231,9 @@ def _plain_english_problems(name, src, tree):
     return out
 
 
-def _fixture_literal_problems(name, tree):
+def _fixture_literal_problems(name, tree, src=None):
+    if src is not None and not cjk(src) and not any(e in src for e in ("\\u", "\\U", "\\N")):
+        return []
     bodies = _cases_scope(tree)
     if not bodies:
         return []
@@ -220,11 +249,21 @@ def _fixture_literal_problems(name, tree):
             and cjk(n.value) and id(n) not in exempt]
 
 
-def problems(paths):
-    """Audit `[(name, src)]` for bare natural language, non-literal `M()`, and non-ASCII prose."""
+def _extract_codes(tree, src):
+    codes = {
+        node.args[0].value for node in ast.walk(tree)
+        if _is_msg_call(node) and node.args
+        and isinstance(node.args[0], ast.Constant)
+        and isinstance(node.args[0].value, str)
+    }
+    codes |= set(_SEM_RE.findall(src))
+    return {c for c in codes if not any(c.startswith(p) for p in _SELFTEST_CODE_PREFIXES)}
+
+
+def _audit_paths(paths):
     if not paths:
-        return [M("i18n_cover.empty_scan")]
-    out = []
+        return [M("i18n_cover.empty_scan")], set()
+    out, codes = [], set()
     for name, _src in paths:
         if any(b in name for b in LINE_BREAKS):
             out.append(M("i18n_cover.filename_has_line_break",
@@ -235,31 +274,30 @@ def problems(paths):
         except SyntaxError as e:
             out.append(M("i18n_cover.parse_error", file=name, error=e))
             continue
-        out += _bare_text_problems(name, tree, src)
-        out += _fixture_literal_problems(name, tree)
-        out += _non_literal_code_problems(name, tree)
-        out += _plain_english_problems(name, src, tree)
-    return out
+        doc_nodes, doc_lines = _docstring_both(tree)
+        fix_lines = _fixture_scope_lines(tree)
+        pin_lines = _pinned_lines(tree)
+        out += _bare_text_problems(name, tree, src, doc_nodes=doc_nodes, fixture_lines=fix_lines)
+        out += _fixture_literal_problems(name, tree, src=src)
+        out += _non_literal_code_problems(name, tree, fixture_lines=fix_lines, pinned_lines=pin_lines)
+        out += _plain_english_problems(name, src, tree, doc_lines=doc_lines, fixture_lines=fix_lines, pinned_lines=pin_lines)
+        codes |= _extract_codes(tree, src)
+    return out, codes
+
+
+def problems(paths):
+    """Audit `[(name, src)]` for bare natural language, non-literal `M()`, and non-ASCII prose."""
+    return _audit_paths(paths)[0]
 
 
 def used_codes(paths=None):
     """Collect literal `M(...)` and `_Semantic(...)` codes emitted by suite sources."""
     if paths is None:
-        paths = gate.py_sources(gate.zdir())
-    out = set()
-    for _name, src in paths:
-        try:
-            tree = ast.parse(src)
-        except SyntaxError:
-            continue
-        text = src
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)):
-                doc = ast.get_docstring(node, clean=False)
-                if doc:
-                    text = text.replace(doc, "")
-        out |= set(_CODE_RE.findall(text)) | set(_SEM_RE.findall(text))
-    return {c for c in out if not any(c.startswith(p) for p in _SELFTEST_CODE_PREFIXES)}
+        paths = list(gate.py_sources(gate.zdir()))
+        hooks_dir = os.path.join(gate.tool_repo(), "reflect-local")
+        if os.path.isdir(hooks_dir):
+            paths += list(gate.py_sources(hooks_dir))
+    return _audit_paths(paths)[1]
 
 
 def _load_tables(langs, load):
@@ -272,6 +310,14 @@ def _load_tables(langs, load):
     return tables, None
 
 
+def _filter_served(langs, served, count):
+    missing_srv = [l for l in served if l not in langs]
+    if missing_srv:
+        return None, [M("knobs.pack_missing_code", lang=l, count=count, codes="*")
+                      for l in sorted(missing_srv)]
+    return [l for l in langs if l in served], None
+
+
 def pack_coverage_problems(codes=None, loader=None, discovery=None):
     """Ensure every code used by core source exists in every served/installed pack."""
     load = loader if loader is not None else i18n.load_pack
@@ -280,21 +326,18 @@ def pack_coverage_problems(codes=None, loader=None, discovery=None):
         langs = list((discovery or i18n.installed_langs)())
     except i18n.PacksUnreadable as e:
         return [M("knobs.pack_unreadable", lang="*", error=e)]
-    served = knobs.served_langs()
+    served = () if discovery is not None else knobs.served_langs()
     if served:
-        missing_srv = [l for l in served if l not in langs]
-        if missing_srv:
-            return [M("knobs.pack_missing_code", lang=l, count=len(codes) or 1, codes="*")
-                    for l in sorted(missing_srv)]
-        langs = [l for l in langs if l in served]
+        langs, err = _filter_served(langs, served, len(codes) or 1)
+        if err is not None:
+            return err
     if not codes or not langs:
         return []
+    tables, load_err = _load_tables(sorted(langs), load)
+    if load_err is not None:
+        return load_err
     out = []
-    for lang in sorted(langs):
-        try:
-            table = load(lang)
-        except Exception as e:                           # noqa: BLE001
-            return [M("knobs.pack_unreadable", lang=lang, error=e)]
+    for lang, table in tables.items():
         missing = sorted(codes - set(table))
         if missing:
             out.append(M("knobs.pack_missing_code", lang=lang,
@@ -302,18 +345,26 @@ def pack_coverage_problems(codes=None, loader=None, discovery=None):
     return out
 
 
+def _resolve_pack_langs(discovery):
+    langs = list((discovery or i18n.installed_langs)())
+    served = () if discovery is not None else knobs.served_langs()
+    if not served:
+        return langs, None
+    missing = [l for l in served if l not in langs]
+    if missing:
+        return [], [M("knobs.pack_unreadable", lang=missing[0], error="missing")]
+    return list(served), None
+
+
 def pack_sync_problems(loader=None, discovery=None):
     """Verify installed language packs agree on key sets, percent formatting, and placeholders."""
     load = loader if loader is not None else i18n.load_pack
     try:
-        langs = list((discovery or i18n.installed_langs)())
+        langs, served_err = _resolve_pack_langs(discovery)
     except i18n.PacksUnreadable as e:
         return [M("knobs.pack_unreadable", lang="*", error=e)]
-    served = knobs.served_langs()
-    if served:
-        present = [l for l in served if l in langs]
-        if present:
-            langs = present
+    if served_err:
+        return served_err
     tables, err = _load_tables(langs, load)
     if err or not tables:
         return err or []
@@ -323,11 +374,16 @@ def pack_sync_problems(loader=None, discovery=None):
     ref = tables[ref_lang]
     out = []
     for lang in sorted(tables):
+        out += [M("knobs.pack_empty_value", lang=lang, key=c)
+                for c, v in sorted(tables[lang].items())
+                if isinstance(v, str) and not v.strip()]
         out += [M("knobs.pack_brace_template", lang=lang, key=c, text=v[:60])
                 for c, v in sorted(tables[lang].items())
                 if isinstance(v, str) and _BRACE_RE.search(v)]
         if lang != ref_lang:
             out += _diff_packs(lang, ref_lang, ref, tables[lang])
+        if lang != "en" and "en" in tables and tables[lang] == tables["en"]:
+            out.append(M("knobs.pack_untranslated", lang=lang))
     return out
 
 
@@ -357,16 +413,16 @@ def run(argv=None):
     paths = []
     for root in roots:
         d = repo(root) if configured else os.path.abspath(os.path.join(gate.tool_repo(), root))
-        found = gate.scanned_sources(d, configured=bool(configured))
+        found = gate.py_sources(d)
         if not found and configured:
             return fatal(M("i18n_cover.scan_empty_dir", root=root))
         paths.extend(found)
     if not paths:
         return fatal(M("i18n_cover.scan_empty_dir", root=", ".join(roots)))
-    probs = problems(paths)
+    probs, codes = _audit_paths(paths)
     if not configured:
         probs += pack_sync_problems()
-        probs += pack_coverage_problems(used_codes(gate.py_sources(gate.zdir())))
+        probs += pack_coverage_problems(codes)
     return finish(M("i18n_cover.title"), probs, M("i18n_cover.ok", files=len(paths)))
 
 
@@ -404,6 +460,20 @@ def _packs_match_their_language():
     return checked >= 1
 
 
+def _real_packs_in_sync_ok():
+    if not i18n.installed_langs():
+        return True
+    saved = os.environ.get("REFLECT_LANGS")
+    os.environ["REFLECT_LANGS"] = ""
+    try:
+        return pack_sync_problems() == [] and pack_coverage_problems() == []
+    finally:
+        if saved is None:
+            os.environ.pop("REFLECT_LANGS", None)
+        else:
+            os.environ["REFLECT_LANGS"] = saved
+
+
 def _cases():
     s = "".join(chr(CJK_LO + i) for i in range(4))
     pinned_fn = 'def r(w):\n    """PINNED: %s pinned, exact."""\n    return "%s"\n' % (s * 3, s[:2])
@@ -436,9 +506,7 @@ def _cases():
          lambda: [p.code for p in problems([("evil\nOFF: x.py", "x = 1\n")])]
          == ["i18n_cover.filename_has_line_break"]),
         ("★ i18n_cover.empty_scan", lambda: problems([]) != []),
-        ("knobs.real_packs_in_sync",
-         lambda: not i18n.installed_langs() or (
-             pack_sync_problems() == [] and pack_coverage_problems() == [])),
+        ("knobs.real_packs_in_sync", _real_packs_in_sync_ok),
         ("★ knobs.pack_missing_keys",
          lambda: [p.code for p in pack_sync_problems(
              discovery=lambda: ("zh", "en"),
@@ -454,6 +522,22 @@ def _cases():
              codes={"a.b", "c.d"}, discovery=lambda: ("zh", "en"),
              loader=lambda l: ({"a.b": "x", "c.d": "y"} if l == "en" else {"a.b": "x"}))]
          == ["knobs.pack_missing_code"]),
+        ("★ knobs.pack_empty_value",
+         lambda: [p.code for p in pack_sync_problems(
+             discovery=lambda: ("zh", "en"),
+             loader=lambda l: {"zh": {"a": ""}, "en": {"a": "x"}}[l])]
+         == ["knobs.pack_empty_value"]),
+        ("★ i18n_cover.pinned_too_short",
+         lambda: not _declares_pinned("PINNED: short")
+         and not _pinned_by_comment("# PINNED: short\nX = 1\n", ast.parse("# PINNED: short\nX = 1\n").body[0])),
+        ("★ i18n_cover.var_code_and_dotted_cjk_rejected",
+         lambda: [p.code for p in _non_literal_code_problems("a.py", ast.parse("M(var)"))] == ["i18n_cover.code_not_literal"]
+         and [p.code for p in _bare_text_problems(
+             "a.py", ast.parse('X = "a.b %s"\n' % s), 'X = "a.b %s"\n' % s)] == ["i18n_cover.bare_text"]),
+        ("★ knobs.pack_untranslated_rejected",
+         lambda: [p.code for p in pack_sync_problems(
+             discovery=lambda: ("de", "en"),
+             loader=lambda _l: {"a": "english only"})] == ["knobs.pack_untranslated"]),
     ]
 
 

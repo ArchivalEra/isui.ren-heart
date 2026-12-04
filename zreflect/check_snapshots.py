@@ -151,20 +151,48 @@ def _module_global_mutations(tree, module):
     return out
 
 
-def _mutated_globals(trees):
-    """Index the `(module, name)` pairs that others assign at runtime.
+_MUTATING_METHODS = frozenset({
+    "append", "extend", "insert", "pop", "clear", "update",
+    "setdefault", "add", "remove", "discard", "sort", "reverse",
+})
 
-    Returns a set built from two shapes: cross-module attribute assignment
-    (`gate.GATE_REPO = ...`, including `import X as Y` aliases) and a module's
-    own `global NAME` reassignments. A name assigned once and never rewritten
-    is absent: for a data table, copy and reference are indistinguishable.
-    Lookups are O(1); the index is built once for all candidate names.
-    """
+
+def _root_target(node, module, aliases):
+    cur = node
+    while isinstance(cur, ast.Subscript):
+        cur = cur.value
+    if isinstance(cur, ast.Attribute) and isinstance(cur.value, ast.Name):
+        return (aliases.get(cur.value.id, cur.value.id), cur.attr)
+    if isinstance(cur, ast.Name):
+        return (module, cur.id)
+    return None
+
+
+def _inplace_mutations(tree, module, aliases):
+    """Shape 3: `DICT[k] = v`, `del DICT[k]`, or `LIST.append(...)` / `.update(...)`."""
+    out = set()
+    for node in ast.walk(tree):
+        targets = node.targets if isinstance(node, ast.Delete) else _assign_targets(node)
+        for t in targets:
+            pair = _root_target(t, module, aliases) if isinstance(t, ast.Subscript) else None
+            if pair is not None:
+                out.add(pair)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            pair = (_root_target(node.func.value, module, aliases)
+                    if node.func.attr in _MUTATING_METHODS else None)
+            if pair is not None:
+                out.add(pair)
+    return out
+
+
+def _mutated_globals(trees):
+    """Index the `(module, name)` pairs that others assign or mutate in-place at runtime."""
     aliases = _import_aliases(trees)
     out = set()
     for module, tree in trees.items():
         out |= _attribute_mutations(tree, aliases)
         out |= _module_global_mutations(tree, module)
+        out |= _inplace_mutations(tree, module, aliases)
     return out
 
 
@@ -211,7 +239,7 @@ def _calls_outside_lambda(node):
     is itself a Call -- walking only children misses it (measured: derived
     detection completely dead).
     """
-    out = []
+    out: list[ast.Call] = []
     def walk(n):
         if isinstance(n, ast.Call):
             out.append(n)
@@ -323,6 +351,110 @@ def _loaded_names(tree):
             if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
 
 
+def _env_imports(tree):
+    env_names, getenv_names = set(), set()
+    for stmt in tree.body:
+        if isinstance(stmt, ast.ImportFrom) and stmt.module == "os":
+            for alias in stmt.names:
+                asname = alias.asname or alias.name
+                if alias.name == "environ":
+                    env_names.add(asname)
+                elif alias.name == "getenv":
+                    getenv_names.add(asname)
+    return env_names, getenv_names
+
+
+def _is_env_target(tgt, env_names):
+    return ((isinstance(tgt, ast.Attribute) and tgt.attr == "environ"
+             and isinstance(tgt.value, ast.Name) and tgt.value.id == "os")
+            or (isinstance(tgt, ast.Name) and tgt.id in env_names))
+
+
+def _environ_read_key(node, env_names=(), getenv_names=()):
+    """Return `REFLECT_*` key if AST node reads `os.environ` / `getenv` / `.pop()`."""
+    key_node, is_env = None, False
+    if isinstance(node, ast.Call):
+        fn = node.func
+        key_node = node.args[0] if node.args else None
+        if isinstance(fn, ast.Name) and fn.id in getenv_names:
+            is_env = True
+        elif isinstance(fn, ast.Attribute) and fn.attr == "getenv":
+            is_env = isinstance(fn.value, ast.Name) and fn.value.id == "os"
+        elif isinstance(fn, ast.Attribute) and fn.attr in ("get", "pop"):
+            is_env = _is_env_target(fn.value, env_names)
+    elif isinstance(node, ast.Subscript):
+        key_node = node.slice
+        is_env = _is_env_target(node.value, env_names)
+    if (is_env and isinstance(key_node, ast.Constant)
+            and isinstance(key_node.value, str) and key_node.value.startswith("REFLECT_")):
+        return key_node.value
+    return None
+
+
+def _cases_called_names(tree):
+    funcs = {s.name: s for s in tree.body if isinstance(s, ast.FunctionDef)}
+    seeds = [n for n in funcs if n == "_cases" or n.startswith(("_cases_", "_case_", "test_"))]
+    seen = set(seeds)
+    stack = list(seeds)
+    while stack:
+        fn = funcs.get(stack.pop())
+        if fn is None:
+            continue
+        for node in ast.walk(fn):
+            if isinstance(node, ast.Name) and node.id in funcs and node.id not in seen:
+                seen.add(node.id)
+                stack.append(node.id)
+    return seen
+
+
+def _is_test_node(stmt, called_in_cases=()):
+    """Exempt test/selftest functions referenced by `_cases` and `__main__` blocks."""
+    if isinstance(stmt, ast.FunctionDef):
+        return (stmt.name == "_cases"
+                or stmt.name.startswith(("_cases_", "_case_", "test_"))
+                or stmt.name in called_in_cases)
+    return (isinstance(stmt, ast.If) and isinstance(stmt.test, ast.Compare)
+            and isinstance(stmt.test.left, ast.Name) and stmt.test.left.id == "__name__")
+
+
+def _tree_environ_problems(rel, tree):
+    base = os.path.basename(rel)
+    if base in ("knobs", "knobs.py", "harness", "harness.py"):
+        return []
+    env_names, getenv_names = _env_imports(tree)
+    called_in_cases = _cases_called_names(tree)
+    out = []
+    for stmt in tree.body:
+        if _is_test_node(stmt, called_in_cases):
+            continue
+        for node in ast.walk(stmt):
+            key = _environ_read_key(node, env_names, getenv_names)
+            if key:
+                out.append(M("knobs.inline_default_literal", file=rel,
+                             lineno=getattr(node, "lineno", 0),
+                             literal="os.environ", knob=key))
+    return out
+
+
+def direct_environ_problems(sources):
+    """Report non-knobs production sources reading `REFLECT_*` directly via `os.environ`."""
+    out = []
+    for rel, text in sources:
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        out += _tree_environ_problems(rel, tree)
+    return out
+
+
+def _direct_environ_problems(ix):
+    out = []
+    for mod, tree in sorted(ix["trees"].items()):
+        out += _tree_environ_problems(ix["rels"].get(mod, mod + ".py"), tree)
+    return out
+
+
 def _index(sources):
     """Build the index: ASTs / module-level assigns / names reassigned elsewhere / loaded names / call graph / reader sets.
 
@@ -332,7 +464,13 @@ def _index(sources):
     single module (or a single `(src_mod, name)` pair), never on the caller.
     """
     trees = {}
+    rels = {}
     for mod, src in sources.items():
+        if isinstance(src, tuple):
+            rel, src = src
+        else:
+            rel = mod + ".py"
+        rels[mod] = rel
         try:
             trees[mod] = ast.parse(src)
         except SyntaxError:
@@ -343,6 +481,7 @@ def _index(sources):
                if (m, n) in mutated}
     return {
         "trees": trees,
+        "rels": rels,
         "assigned": assigned,
         "mutable": mutable,
         "loaded": {mod: _loaded_names(tree) for mod, tree in trees.items()},
@@ -372,51 +511,51 @@ def _derived_hits(ix, mod, tree, src_mod, names):
 
 def _derived_copy_problems(ix):
     """2. **Derived snapshots**: the module top level stores "an expression containing a mutable global" as a constant (freezes just like an import)."""
-    out = []
+    out: list[str] = []
     for mod, tree in sorted(ix["trees"].items()):
         for src_mod, names in sorted(ix["assigned"].items()):
             out += _derived_hits(ix, mod, tree, src_mod, names)
     return out
 
 
+def _import_source_module(node):
+    if not node.module:
+        return None
+    return node.module.split(".")[-1] if node.level > 0 else node.module
+
+
 def _mutable_copy_problems(ix):
     """1. **Value snapshots**: `from <local module> import ALL_CAPS` where that global is reassigned elsewhere => the copy stays frozen at import time."""
-    out = []
+    out: list[str] = []
     for mod, tree in sorted(ix["trees"].items()):
         for node in ast.walk(tree):
             if not isinstance(node, ast.ImportFrom):
                 continue
-            for name in _frozen_imports(ix, mod, node):
+            src_mod = _import_source_module(node)
+            for name in _frozen_imports(ix, mod, node, src_mod):
                 out.append(M("snapshot.mutable_copy",
                              file=mod + ".py", imported=name,
-                             source=node.module))
+                             source=src_mod))
     return out
 
 
-def _frozen_imports(ix, mod, node):
-    """Which names in this `from <src> import ...` are **value snapshots** (the copy freezes).
-
-    The five guards are all "not worth reporting" exits, each for a different
-    reason -- crammed at the call site they become 5 consecutive `continue`s
-    (complexity 11). Extracted into a named function, the call site is one line.
-    """
-    src_mod = node.module
-    if src_mod not in ix["trees"]:
-        return []                       # not in the scan surface => not a local sibling module
-    if src_mod not in ix["assigned"]:
-        return []                       # source module outside the scan surface => do not guess
+def _frozen_imports(ix, mod, node, src_mod=None):
+    """Which names in this `from <src> import ...` are **value snapshots** (the copy freezes)."""
+    src_mod = _import_source_module(node) if src_mod is None else src_mod
+    if src_mod not in ix["trees"] or src_mod not in ix["assigned"]:
+        return []
     loaded = ix["loaded"][mod]
-    out = []
+    out: list[str] = []
     for alias in node.names:
+        if alias.name == "*":
+            out.extend(n for n in sorted(ix["assigned"][src_mod])
+                       if (src_mod, n) in ix["mutable"])
+            continue
         name = alias.name
-        if name != name.upper():
-            continue                    # functions / classes / lowercase names are not "value snapshots"
-        if name not in ix["assigned"][src_mod]:
-            continue                    # the source module has no such module-level name
-        if (src_mod, name) not in ix["mutable"]:
-            continue                    # nobody reassigns it => the copy is safe
+        if name not in ix["assigned"][src_mod] or (src_mod, name) not in ix["mutable"]:
+            continue
         if (alias.asname or name) not in loaded:
-            continue                    # dead import; not reported
+            continue
         out.append(name)
     return out
 
@@ -438,11 +577,12 @@ def problems(paths=None, sources=None):
             return [M("snapshot.empty_scan")]
         sources = {}
         for name, src in paths:
-            sources[name[:-3] if name.endswith(".py") else name] = src
+            mod = name[:-3] if name.endswith(".py") else name
+            sources[mod] = (name, src)
     if not sources:
         return [M("snapshot.empty_scan")]
     ix = _index(sources)
-    return _derived_copy_problems(ix) + _mutable_copy_problems(ix)
+    return _derived_copy_problems(ix) + _mutable_copy_problems(ix) + _direct_environ_problems(ix)
 
 
 def run(argv=None):
@@ -452,10 +592,15 @@ def run(argv=None):
         else os.path.join(gate.GATE_REPO, configured)
     if not os.path.isdir(root):
         return fatal(M("snapshot.scan_empty_dir", root=root))
-    paths = gate.scanned_sources(root, configured=bool(configured))
+    paths = gate.py_sources(root)
     if not paths:
         return fatal(M("snapshot.scan_empty_dir", root=root))
-    return finish(M("snapshot.title"), problems(paths),
+    probs = problems(paths)
+    if not configured:
+        local_dir = os.path.join(gate.tool_repo(), knobs.get("REFLECT_LOCAL_DIR"))
+        if os.path.isdir(local_dir):
+            probs += direct_environ_problems(gate.py_sources(local_dir))
+    return finish(M("snapshot.title"), probs,
                   M("snapshot.ok", files=len(paths)))
 
 
@@ -496,6 +641,7 @@ def _fixtures():
 
 def _cases_value_copy(fx):
     """Value copies: constants/attribute reads pass; mutable global imports fail."""
+    mut_code = "snapshot.mutable_copy"
     return [
         ("snapshot.constant_copy_is_fine",
          lambda: problems(sources={"gate": fx["good"],
@@ -506,7 +652,7 @@ def _cases_value_copy(fx):
         ("\u2605 snapshot.mutable_copy",
          lambda: [p.code for p in problems(
              sources={"gate": fx["bad_gate"], "check_x": fx["bad_user"]})
-         ] == ["snapshot.mutable_copy"]),
+         ] == [mut_code]),
         ("snapshot.dead_import_not_reported",
          lambda: problems(sources={
              "gate": fx["bad_gate"],
@@ -514,27 +660,40 @@ def _cases_value_copy(fx):
         ("\u2605 snapshot.mutable_copy_via_alias",
          lambda: [p.code for p in problems(sources={
              "gate": ALIAS_GATE, "usr": ALIAS_USER, "victim": ALIAS_VICTIM})
-         ] == ["snapshot.mutable_copy"]),
+         ] == [mut_code]),
         ("\u2605 snapshot.source_from_any_module",
          lambda: [p.code for p in problems(sources={
              "check_zzz": CHECK_AS_SOURCE, "victim": CHECK_AS_VICTIM})
-         ] == ["snapshot.mutable_copy"]),
+         ] == [mut_code]),
+        ("\u2605 snapshot.inplace_dict_and_list_mutations",
+         lambda: [p.code for p in problems(sources={
+             "cfg": "CACHE = {}\nITEMS = []\ndef f():\n    CACHE['k'] = 1\n    ITEMS.append(2)\n",
+             "u1": "from cfg import CACHE\nprint(CACHE)\n",
+             "u2": "from cfg import ITEMS\nprint(ITEMS)\n",
+         })] == [mut_code, mut_code]),
+        ("\u2605 snapshot.star_and_relative_imports",
+         lambda: [p.code for p in problems(sources={
+             "gate": fx["bad_gate"],
+             "u_star": "from gate import *\n",
+             "u_rel": "from .gate import GATE_REPO\nprint(GATE_REPO)\n",
+         })] == [mut_code, mut_code]),
     ]
 
 
 def _cases_derived():
     """Derived snapshots: top-level calls reading mutable globals."""
+    deriv_code = "snapshot.derived_copy"
     return [
         ("\u2605 snapshot.derived_copy",
          lambda: [p.code for p in problems(sources={
              "gate": GATE_WITH_REPO,
              "facts": "OUT = repo('L.json')\nprint(OUT)\n"})
-         ] == ["snapshot.derived_copy"]),
+         ] == [deriv_code]),
         ("\u2605 snapshot.derived_copy_annotated",
          lambda: [p.code for p in problems(sources={
              "gate": GATE_WITH_REPO,
              "facts": "OUT: str = repo('L.json')\nprint(OUT)\n"})
-         ] == ["snapshot.derived_copy"]),
+         ] == [deriv_code]),
     ]
 
 
@@ -562,7 +721,14 @@ def _cases():
     strings made up nearly a third, interleaved with assertions).
     """
     return (_cases_value_copy(_fixtures()) + _cases_derived()
-            + [("\u2605 snapshot.empty_scan",
+            + [("\u2605 snapshot.direct_environ_bypass_caught",
+                lambda: [p.code for p in direct_environ_problems(
+                    [("zreflect/bad.py", 'import os\nX = os.environ.get("REFLECT_FACTS")\n')])]
+                == ["knobs.inline_default_literal"]
+                and [p.code for p in direct_environ_problems(
+                    [("zreflect/bad2.py", 'from os import environ, getenv\ndef sneaky_ok():\n    return environ.pop("REFLECT_FACTS", None) or getenv("REFLECT_DOC")\n')])]
+                == ["knobs.inline_default_literal", "knobs.inline_default_literal"]),
+               ("\u2605 snapshot.empty_scan",
                 lambda: problems(sources={}) != []),
                ("★ snapshot.default_root_is_cwd_free",
                 lambda: _default_root_case())])
@@ -570,7 +736,7 @@ def _cases():
 
 GATE = meta("module-level snapshot gate",
             "a mutable global imported across modules is a value copy (stale snapshot): switch to importing the module and reading the attribute",
-            knobs=("REFLECT_SNAPSHOT_ROOT",))
+            knobs=("REFLECT_SNAPSHOT_ROOT",), scopes=("*.py",))
 
 if __name__ == "__main__":
     sys.exit(main_selftest_or(sys.argv[1:],

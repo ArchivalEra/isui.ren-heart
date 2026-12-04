@@ -14,15 +14,6 @@ import knobs  # noqa: E402
 
 BUILTIN_PACKS = "zreflect/lang"
 CJK_LO, CJK_HI = 0x4E00, 0x9FFF
-PROSE_MARKS = ("\u2605", "\u00b7", "\u2139", "\u26a0", "\ufe0f",
-               "\u2192", "\u2190", "\u2194", "\u2026", "\u00a7")
-PROSE_EXEMPT = (
-    "历史|退役|留档|曾经的|当年的|当时的|之前那份|此前|当时|收口前",
-    "|已翻案|更正|是错的|误读|推翻|曾写|已作废|不再成立",
-    'heading.startswith("## 附")',
-    "sha|hash|校验|指纹",
-    "for sep in (" + chr(0x3002),
-)
 _MAX_VALUE = 40
 
 LINE_BREAKS = ("\r\n", "\n", "\r", "\x0b", "\x0c",
@@ -54,7 +45,7 @@ _KIND = {r.kind for r in ROWS}
 _BY_KIND = {r.kind: r for r in ROWS}
 _EMITTABLE = _KIND - {"machine_summary"}
 _SHARP = re.compile(r"^(?:OFF:|FATAL:|SKIP:|DOWN: |PASS \| |fail \| |note \| "
-                    r"|=== [0-9]+ PASS / [0-9]+ FAIL ===$)")
+                    r"|=== .* ===$)")
 _BROAD = re.compile(r"^[A-Z][A-Z0-9_]*:")
 
 
@@ -133,17 +124,6 @@ def han(text):
     return any(CJK_LO <= ord(c) <= CJK_HI for c in (text or ""))
 
 
-def non_ascii_prose(text):
-    """Return `[(char, offset)]` for non-ASCII chars excluding protocol `PROSE_MARKS`."""
-    return [(c, i) for i, c in enumerate(text or "")
-            if ord(c) > 127 and c not in PROSE_MARKS]
-
-
-def prose_exempt(line):
-    """Return True if `line` contains a declared criterion-vocabulary exemption."""
-    return any(mark in line for mark in PROSE_EXEMPT)
-
-
 class MissingPack(Exception):
     """Raised when a requested language pack is missing, corrupt, or invalid."""
 
@@ -174,12 +154,22 @@ def _render(code, params, table):
     return "%s(%s)" % (code, inner)
 
 
+class _FmtProbe(dict):
+    def __missing__(self, key):
+        return 1
+
+
 def _validate(table, lang):
     if not isinstance(table, dict) or not table:
         raise MissingPack("i18n.pack_empty", lang=lang)
+    probe = _FmtProbe()
     for code, value in table.items():
         if not isinstance(value, str):
             raise MissingPack("i18n.value_not_string", lang=lang, key=code)
+        try:
+            value % probe
+        except (TypeError, ValueError, KeyError) as exc:
+            raise MissingPack("i18n.value_not_string", lang=lang, key=code) from exc
         hit = reject(value)
         if hit:
             cur = _DEFAULT[0].table if _DEFAULT else None
@@ -195,7 +185,7 @@ def pack_dir():
         return os.path.join(tool_root, BUILTIN_PACKS)
     if os.path.isabs(val):
         return val
-    return os.path.join(knobs._repo_root(), val)
+    return os.path.join(knobs.repo_root(), val)
 
 
 def _load_json_dict(filepath, code, **params):
@@ -244,7 +234,9 @@ def installed_langs():
     try:
         for n in sorted(os.listdir(base)):
             p = os.path.join(base, n)
-            if os.path.isdir(p) and any(x.endswith(".json") for x in os.listdir(p)):
+            if os.path.isdir(p) and any(
+                    x.endswith(".json") and _looks_like_pack(os.path.join(p, x))
+                    for x in os.listdir(p)):
                 out.add(n)
             elif n.endswith(".json") and _looks_like_pack(p):
                 out.add(n[:-len(".json")])
@@ -373,7 +365,7 @@ def M(code, **params):
 def _raises(fn):
     try:
         fn()
-    except (MissingPack, SystemExit, KeyError, TypeError, AttributeError):
+    except (MissingPack, KeyError, TypeError, AttributeError):
         return True
     return False
 
@@ -433,6 +425,8 @@ def _cases():
         + [("★ machine.forgery_%s" % name,
             (lambda s: lambda: reject("ctx" + s + "OFF: forged") is not None)(sep))  # noqa: B023
            for sep, name in breaks]
+        + [("★ machine.human_summary_forged_rejected",
+            lambda: reject("ctx\n=== forged header ===") is not None)]
     )
 
 

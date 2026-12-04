@@ -10,9 +10,6 @@ on:
 permissions:
   contents: read
 
-# Local equivalent of GitHub Code Quality for the heart source repository
-# (branch main-wip pushes to origin/main). Runs the gates already owned here:
-# Einfacht zreflect suite, Rust animation core, and front-end type checks.
 jobs:
   assess:
     name: Assess isui.ren-heart source
@@ -21,11 +18,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
+          check-latest: true
 
       - name: Set up Rust (wasm target)
         uses: dtolnay/rust-toolchain@stable
@@ -37,8 +37,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install ruff (suite static gate)
-        run: pip install 'ruff==0.17.3'
+      - name: Install Trust v2 & lint dependencies
+        run: python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
 
       - name: Run checks
         id: checks
@@ -46,27 +46,53 @@ jobs:
         run: |
           set +e
           : > results.tsv
-          record() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> results.tsv; }
+          any_fail=0
+          record() {
+            printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> results.tsv
+            if [ "$3" -ne 0 ]; then
+              any_fail=1
+              cat "$4"
+            fi
+          }
 
-          bash -c 'set -a; . ./Einfacht.env 2>/dev/null || . ./reflect-hooks/Einfacht.env 2>/dev/null; set +a; python3 zreflect/registry.py --run commit' > /tmp/gates.log 2>&1
-          record 'zreflect-commit-gates' 'registry.py --run commit' "$?"
+          python3 zreflect/trust.py --verify-seal > /tmp/seal.log 2>&1
+          record 'zreflect-seal' 'trust.py --verify-seal' "$?" /tmp/seal.log
 
-          bash -c 'set -a; . ./Einfacht.env 2>/dev/null || . ./reflect-hooks/Einfacht.env 2>/dev/null; set +a; python3 zreflect/harness.py' > /tmp/harness.log 2>&1
-          record 'harness-selftest' 'zreflect/harness.py' "$?"
+          python3 zreflect/registry.py --run commit --all > /tmp/gates-commit.log 2>&1
+          record 'zreflect-commit-gates' 'registry.py --run commit --all' "$?" /tmp/gates-commit.log
 
-          (cd web-rust && cargo check --target wasm32-unknown-unknown) > /tmp/cargo-check.log 2>&1
-          record 'rust-wasm-check' 'cargo check --target wasm32-unknown-unknown' "$?"
+          python3 zreflect/registry.py --run start-of-work --all > /tmp/gates-sow.log 2>&1
+          record 'zreflect-sow-gates' 'registry.py --run start-of-work --all' "$?" /tmp/gates-sow.log
+
+          python3 zreflect/harness.py > /tmp/harness.log 2>&1
+          record 'harness-selftest' 'zreflect/harness.py' "$?" /tmp/harness.log
+
+          python3 -m ruff check . > /tmp/ruff.log 2>&1
+          record 'ruff-check' 'ruff check .' "$?" /tmp/ruff.log
+
+          python3 -c "import glob,os,subprocess,sys; os.environ['MYPYPATH']='zreflect'; files=sorted(glob.glob('zreflect/*.py'))+sorted(glob.glob('reflect-local/*.py')); sys.exit(subprocess.run([sys.executable,'-m','mypy']+files+['--check-untyped-defs','--ignore-missing-imports','--no-error-summary']).returncode)" > /tmp/mypy.log 2>&1
+          record 'mypy-check' 'mypy zreflect reflect-local' "$?" /tmp/mypy.log
+
+          (cd web-rust && cargo clippy --all-targets -- -D warnings) > /tmp/cargo-clippy-native.log 2>&1
+          record 'rust-clippy-native' 'cargo clippy --all-targets -- -D warnings' "$?" /tmp/cargo-clippy-native.log
+
+          (cd web-rust && cargo clippy --target wasm32-unknown-unknown -- -D warnings) > /tmp/cargo-clippy-wasm.log 2>&1
+          record 'rust-clippy-wasm' 'cargo clippy --target wasm32-unknown-unknown -- -D warnings' "$?" /tmp/cargo-clippy-wasm.log
 
           (cd web-rust && CARGO_BUILD_JOBS=2 cargo test) > /tmp/cargo-test.log 2>&1
-          record 'rust-tests' 'cargo test' "$?"
+          record 'rust-tests' 'cargo test' "$?" /tmp/cargo-test.log
+
+          node --check site-root/middleware.js > /tmp/js-syntax.log 2>&1
+          record 'edge-js-syntax' 'node --check site-root/middleware.js' "$?" /tmp/js-syntax.log
 
           if [ -f web-ui/package.json ]; then
             (cd web-ui && npm ci --no-audit --no-fund) > /tmp/npm.log 2>&1
             (cd web-ui && npx tsc --noEmit) > /tmp/webui-tsc.log 2>&1
-            record 'web-ui-typescript' 'tsc --noEmit' "$?"
+            record 'web-ui-typescript' 'tsc --noEmit' "$?" /tmp/webui-tsc.log
           fi
 
           cat results.tsv
+          exit "$any_fail"
 
       - name: Publish summary
         if: always()
@@ -81,14 +107,11 @@ jobs:
           if [ -f results.tsv ]; then
             while IFS=$'\t' read -r n c rc; do
               badge=$([ "$rc" = "0" ] && echo PASS || echo "FAIL (rc=$rc)")
-              printf '| %s | \`%s\` | %s |\n' "$n" "$c" "$badge" >> "$GITHUB_STEP_SUMMARY"
+              printf '| %s | `%s` | %s |\n' "$n" "$c" "$badge" >> "$GITHUB_STEP_SUMMARY"
             done < results.tsv
           else
             echo "| (no results) | — | — |" >> "$GITHUB_STEP_SUMMARY"
           fi
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Note: deploy branch carries its own test.yml; this workflow assesses the source branch." >> "$GITHUB_STEP_SUMMARY"
-          echo "Baseline: web-ui tsc has pre-existing errors (missing generated wasm binding + implicit any); this workflow reports them, it does not introduce them." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload logs
         if: always()

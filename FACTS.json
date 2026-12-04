@@ -1,55 +1,63 @@
 {
  "schema": 1,
- "generated": "2026-11-19T08:14:57+0800",
- "_why": "facts.ledger_why",
+ "generated": "2026-12-04T15:57:06+0800",
+ "_why": "事实台账：每条 = 一个测出来的值 + 复跑命令 + 出处。别手改，跑 zreflect/facts.py。",
  "facts": {
   "middleware_lines": {
-   "value": 902,
+   "value": 947,
    "cmd": "wc -l < site-root/middleware.js",
    "source": "site-root/middleware.js",
-   "measured_at": "2026-11-19T08:14:57+0800",
-   "first_seen": "2026-11-17",
-   "note": "边缘中间件行数（反代 / 缓存 / COOP-COEP 全部契约在这个文件里）"
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-12-03",
+   "note": "middleware.js line count (reverse proxy / cache / COOP-COEP / mp-ticket contracts)"
   },
   "middleware_routes": {
    "value": 5,
    "cmd": "grep -cE 'url\\.pathname[[:space:]]*===?[[:space:]]*\"' site-root/middleware.js",
    "source": "site-root/middleware.js",
-   "measured_at": "2026-11-19T08:14:57+0800",
-   "first_seen": "2026-11-02",
-   "note": "按 pathname 精确匹配的路由分支数（每个都是对外承诺的一个端点）"
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-12-03",
+   "note": "pathname-exact route branches in middleware.js"
   },
   "site_root_files": {
    "value": 5,
-   "cmd": "find site-root -maxdepth 1 -type f ! -name '.*' | wc -l",
+   "cmd": "test -d site-root && find site-root -maxdepth 1 -type f ! -name '.*' | wc -l",
    "source": "site-root/",
-   "measured_at": "2026-11-19T08:14:57+0800",
+   "measured_at": "2026-12-04T15:57:06+0800",
    "first_seen": "2026-11-04",
-   "note": "站点根级文件数（index/404/logo/edgeone.json 等，EdgeOne 直出）"
+   "note": "site-root top-level files (404/logo/edgeone.json/middleware.js)"
   },
   "edge_functions": {
-   "value": 2,
-   "cmd": "find site-root/edge-functions -name '*.js' 2>/dev/null | wc -l",
+   "value": 3,
+   "cmd": "test -d site-root/edge-functions && find site-root/edge-functions -name '*.js' | wc -l",
    "source": "site-root/edge-functions/",
-   "measured_at": "2026-11-19T08:14:57+0800",
-   "first_seen": "2026-10-31",
-   "note": "边缘函数文件数（独立于 middleware 的函数端点）"
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-11-29",
+   "note": "edge function files separate from middleware.js"
   },
   "rust_sources": {
-   "value": 15,
-   "cmd": "find web-rust -name '*.rs' -not -path '*/target/*' | wc -l",
-   "source": "web-rust/",
-   "measured_at": "2026-11-19T08:14:57+0800",
-   "first_seen": "2026-10-31",
-   "note": "Rust 源码文件数（wasm 动画引擎）"
+   "value": 11,
+   "cmd": "test -d web-rust/src && find web-rust/src -name '*.rs' | wc -l",
+   "source": "web-rust/src/",
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-12-03",
+   "note": "Rust source files (pure C-ABI 3D Monument Valley WebGL2 engine)"
+  },
+  "webui_sources": {
+   "value": 13,
+   "cmd": "test -d web-ui/src && find web-ui/src -type f \\( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \\) | wc -l",
+   "source": "web-ui/src/",
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-12-04",
+   "note": "web-ui TypeScript/TSX/CSS source files"
   },
   "core_seal": {
-   "value": "a8af8cbac91847ab82d5b946ef679e45f151680affd2a1847009b9de161d9656",
-   "cmd": "python3 zreflect/registry.py --verify-seal",
+   "value": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
+   "cmd": "python3 zreflect/trust.py --verify-seal",
    "source": "seal",
-   "measured_at": "2026-11-19T08:14:57+0800",
-   "first_seen": "2026-11-19",
-   "note": "facts.note.core_seal"
+   "measured_at": "2026-12-04T15:57:06+0800",
+   "first_seen": "2026-12-04",
+   "note": "共享核心双层 SHA-256 Merkle 根（由 trust.py --verify-seal 复跑验证）"
   }
  }
 }

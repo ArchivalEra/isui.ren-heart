@@ -48,22 +48,14 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import doc  # noqa: E402
 import knobs  # noqa: E402
-from facts import (  # noqa: E402
-    CITE_RE,
-    DATED_RECORD,
-    age_days,
-    facts_of,
-    living_lines,
-    load_or_fatal,
-    value_of,
-)
+from doc import CITE_RE, DATED_RECORD, living_lines  # noqa: E402
+from facts import age_days, facts_of, load_or_fatal, value_of  # noqa: E402
 from gate import fatal, finish, guard_nonempty, main_selftest_or, meta, repo  # noqa: E402
 from i18n import M, Message  # noqa: E402
 
-# **Resolved via the knob helper**: the parse lives in `knobs.history_secs()`
-# (single origin shared with `check_retractions`).
-HIST_SECS = knobs.history_secs()
+_ = doc  # noqa: F841 (explicit doc usage)
 
 
 def _retired():
@@ -71,21 +63,30 @@ def _retired():
     raw = knobs.raw("REFLECT_RETIRED")
     if not raw:
         return ()
-    return tuple(s for s in raw.split(",") if s)
+    return tuple(s.strip() for s in raw.split(",") if s.strip())
+
+
+def _stale_days_status():
+    """Return `(float_days_or_None, bad_raw_or_None)` for `REFLECT_STALE_DAYS`."""
+    import math  # noqa: PLC0415
+    raw = (knobs.raw("REFLECT_STALE_DAYS") or "").strip()
+    if not raw:
+        return None, None
+    try:
+        v = float(raw)
+    except ValueError:
+        return None, raw
+    if not math.isfinite(v) or v < 0:
+        return None, raw
+    return v, None
 
 
 def _stale_days():
     """Age-check alert threshold (`REFLECT_STALE_DAYS`); unset/bad => None."""
-    raw = (knobs.raw("REFLECT_STALE_DAYS") or "").strip()
-    if not raw:
-        return None
-    try:
-        return float(raw)
-    except ValueError:
-        return None
+    return _stale_days_status()[0]
 
-SHA_NEAR = re.compile(r"sha|hash|校验|指纹", re.I)
-SHA_TOKEN = re.compile(r"(?<![0-9a-f`])([0-9a-f]{8,64})(?![0-9a-f`])")
+SHA_NEAR = re.compile(r"sha|hash|commit|digest|checksum|校验|指纹", re.I)
+SHA_TOKEN = re.compile(r"(?<![0-9A-Fa-f`])([0-9A-Fa-f]{8,64})(?![0-9A-Fa-f`])")
 
 
 def _sha_facts(f):
@@ -110,58 +111,46 @@ def _has_dated_record(line):
     return bool(DATED_RECORD.search(line))
 
 
-def _has_ledger_citation(line):
-    """`[[key]]` is a re-playable citation of a ledger fact (`CITE_RE`)."""
-    return bool(CITE_RE.search(line))
+def _has_ledger_citation(line, f=None):
+    """`[[key]]` is a re-playable citation of an existing ledger fact (`CITE_RE`)."""
+    keys = CITE_RE.findall(line)
+    if not keys:
+        return False
+    return True if f is None else any(k in f for k in keys)
 
 
-def _is_sourced(line):
-    """Does this line carry **explicit, verifiable** provenance?
-
-    A bare "history" marker is a **hint**, not evidence: it means "not reconciled
-    against today", not an exemption. To exempt a historical assertion, register
-    it in `retractions.json` / `REFLECT_RETIRED`, or give a delivery-name/sha
-    citation. The two accepted forms are judged by `_has_dated_record` and
-    `_has_ledger_citation`.
-    """
-    return _has_dated_record(line) or _has_ledger_citation(line)
+def _is_sourced(line, f=None):
+    """Does this line carry **explicit, verifiable** provenance?"""
+    return _has_dated_record(line) or _has_ledger_citation(line, f)
 
 
 def _sha_assertion_problems(f, docs, hist):
-    """R1: hex strings near sha / hash words in living state need verifiable
-    provenance.
-
-    Three homes (ledger fact / verifiable provenance); none => report. Zero
-    sha-class facts in the ledger => a separate "measure it into the ledger
-    first" report (empty is not a pass).
-    """
+    """R1: hex strings near sha / hash words in living state need verifiable provenance."""
     out = []
     shas = _sha_facts(f)
     for name, body in sorted(docs.items()):
         for lineno, line, is_living in living_lines(body, hist):
-            out += _sha_line_problems(name, lineno, line, is_living, shas)
+            out += _sha_line_problems(name, lineno, line, is_living, shas, f)
     return out
 
 
-def _sha_line_problems(name, lineno, line, is_living, shas):
-    """Per-line sha provenance verdict: not living / not near a sha word /
-    already sourced => no report.
-
-    With zero shas in the ledger, report "measure it into the ledger first"
-    first (empty is not a pass); with a ledger present but a string matching
-    no known sha (including prefix relations) => report unsourced.
-    """
-    if not is_living or not SHA_NEAR.search(line) or _is_sourced(line):
+def _sha_line_problems(name, lineno, line, is_living, shas, f=None):
+    """Per-line sha provenance verdict (per-token, no whole-line exemption)."""
+    if not is_living or not SHA_NEAR.search(line):
         return []
-    toks = SHA_TOKEN.findall(line)
+    cleaned = DATED_RECORD.sub(" ", line)
+    toks = SHA_TOKEN.findall(cleaned)
     if not toks:
         return []
     if not shas:
         return [M("stale.sha_no_facts", name=name, lineno=lineno)]
+    cited = {str(value_of(f[k])).lower() for k in CITE_RE.findall(line)
+             if f and k in f and isinstance(value_of(f[k]), str)}
     return [M("stale.sha_unsourced", name=name, lineno=lineno, actual=tok[:16])
             for tok in toks
-            if not any(tok == s or s.startswith(tok) or tok.startswith(s[:len(tok)])
-                       for s in shas)]
+            if tok.lower() not in cited
+            and not any(tok.lower() == s or s.startswith(tok.lower()) or tok.lower().startswith(s[:len(tok)])
+                        for s in shas)]
 
 
 def _stale_age_problems(f, sd):
@@ -198,17 +187,21 @@ def _retired_name_problems(docs, hist, retired):
     out = []
     for name, body in sorted(docs.items()):
         for lineno, line, is_living in living_lines(body, hist):
-            if not is_living or _is_sourced(line):
+            if not is_living:
                 continue
+            cleaned = DATED_RECORD.sub(" ", line)
             for w in retired:
                 if re.search(r"(?<![0-9A-Za-z_-])%s(?![0-9A-Za-z_.-])" % re.escape(w),
-                             line, re.I):
+                             cleaned, re.I):
                     out.append(M("stale.retired_name", name=name, lineno=lineno,
                                  entry=w))
     return out
 
 
-def problems(ledger, docs, retired=None, hist_secs=None, stale_days=None):
+_UNSET = object()
+
+
+def problems(ledger, docs, retired=_UNSET, hist_secs=None, stale_days=_UNSET):
     """Return the problem list (pure function: the selftest depends on that).
     `ledger` = the loaded ledger; `docs` = {file name: body}.
 
@@ -228,14 +221,12 @@ def _problem_layers(f, docs, hist_secs, stale_days, retired):
     """The three criterion layers in report order: R1 sha provenance, age check,
     R2 retired names. One layer = one function, concatenated.
 
-    `hist_secs=None` => `HIST_SECS` (the selftest passes it explicitly);
-    `stale_days=None` => `_stale_days()` (unset => age rule off); `retired=None`
-    => `_retired()` (unset => retired-name rule off; `RETIRED is None` lets
-    `run` tell "declared off" apart from an empty list).
+    `hist_secs=None` => `knobs.history_secs()`; `stale_days=None` => off (`_UNSET` => `_stale_days()`);
+    `retired=()` => off (`_UNSET` => `_retired()`).
     """
-    hist = HIST_SECS if hist_secs is None else hist_secs
-    sd = _stale_days() if stale_days is None else stale_days
-    retired_names = _retired() if retired is None else retired
+    hist = knobs.history_secs() if hist_secs is None else hist_secs
+    sd = _stale_days() if stale_days is _UNSET else stale_days
+    retired_names = _retired() if retired is _UNSET else retired
     return (_sha_assertion_problems(f, docs, hist)
             + _stale_age_problems(f, sd)
             + _retired_name_problems(docs, hist, retired_names))
@@ -252,15 +243,11 @@ def _load_docs(names):
     return docs
 
 
-def scanned_docs():
-    """The **list of files** this gate scans (`knobs.docs_names()`, the single
-    source of truth). Returns a list of names, not a {name: body} dict.
-    """
-    return knobs.docs_names()
-
-
 def run(argv):
-    docs = _load_docs(scanned_docs())
+    days, bad_days = _stale_days_status()
+    if bad_days is not None:
+        return fatal(M("stale.bad_days", value=bad_days))
+    docs = _load_docs(knobs.docs_names())
     rc = guard_nonempty("check_stale", docs, M("stale.scanned_docs"))
     if rc:
         return rc
@@ -272,15 +259,12 @@ def run(argv):
     if not probs:
         if not retired:
             print(M("stale.retired_rule_off"), file=sys.stderr)
-        if _stale_days() is None:
+        if days is None:
             print(M("stale.age_rule_off"), file=sys.stderr)
-    rc = finish(M("stale.title"), probs,
-                M("stale.ok", count=len(docs),
-                  declared=M("stale.retired_none") if not retired
-                  else M("stale.retired_count", count=len(retired))))
-    if rc == 1 and "--list" in argv:
-        return 0                      # --list lists only, never changes, always 0 (manual patrol mode)
-    return rc
+    return finish(M("stale.title"), probs,
+                  M("stale.ok", count=len(docs),
+                    declared=M("stale.retired_none") if not retired
+                    else M("stale.retired_count", count=len(retired))))
 
 
 def _cases_fixture():
@@ -302,31 +286,43 @@ def _cases_sha(fx):
     led_sha, led_plain, bare = fx["led_sha"], fx["led_plain"], fx["bare"]
     return [
     ("stale.sourced_history_sha",
-     lambda: problems(led_plain, {"A.md": "old sha abcdef01 (retracted, see `abc1234`)\n"})
+     lambda: problems(led_plain, {"A.md": "old sha `abc1234` (retracted)\n"},
+                      stale_days=None, retired=())
      == []),
+    ("★ stale.dated_record_does_not_exempt_other_sha",
+     lambda: [p.code for p in problems(
+         led_sha, {"A.md": "deployed sha DEADBEEF00 -20260101\n"},
+         stale_days=None, retired=())] == ["stale.sha_unsourced"]),
     # (2) Reverse criterion (issue #25): a historical marker is **no longer**
     # a get-out-of-jail card
     ("★ stale.sha_no_facts·history_mark",
      lambda: [p.code for p in problems(
-         led_plain, {"A.md": "deployed sha256 history is 8287589ebdb53b4c\n"})]
+         led_plain, {"A.md": "deployed sha256 history is 8287589ebdb53b4c\n"},
+         stale_days=None, retired=())]
      == ["stale.sha_no_facts"]),
     ("stale.cite_anchor",
-     lambda: problems(led_sha, {"A.md": "old sha256 [[site_sha]] retracted\n"}) == []),
+     lambda: problems(led_sha, {"A.md": "old sha256 [[site_sha]] retracted\n"},
+                      stale_days=None, retired=()) == []),
     ("stale.no_sha_assertion",
-     lambda: problems(led_plain, {"A.md": "a fine day\n"}) == []),
+     lambda: problems(led_plain, {"A.md": "a fine day\n"},
+                      stale_days=None, retired=()) == []),
     ("stale.declared_history_section",
-     lambda: problems(led_plain, {"A.md": "## 5 history\n" + bare}, hist_secs=("5",))
+     lambda: problems(led_plain, {"A.md": "## 5 history\n" + bare}, hist_secs=("5",),
+                      stale_days=None, retired=())
      == []),
     # (2) What must be reported gets reported
     ("★ stale.sha_unsourced",
-     lambda: [p.code for p in problems(led_sha, {"A.md": bare})]
+     lambda: [p.code for p in problems(led_sha, {"A.md": bare},
+                                       stale_days=None, retired=())]
      == ["stale.sha_unsourced"]),
     ("★ stale.sha_no_facts",
-     lambda: [p.code for p in problems(led_plain, {"A.md": bare})]
+     lambda: [p.code for p in problems(led_plain, {"A.md": bare},
+                                       stale_days=None, retired=())]
      == ["stale.sha_no_facts"]),
     ("★ stale.sha_no_facts·undeclared_section",
      lambda: [p.code for p in problems(
-         led_plain, {"A.md": "## 5 history\n" + bare}, hist_secs=(""))
+         led_plain, {"A.md": "## 5 history\n" + bare}, hist_secs=(""),
+         stale_days=None, retired=())
      ] == ["stale.sha_no_facts"]),
     ]
 
@@ -337,17 +333,19 @@ def _cases_retired(fx):
     return [
     ("stale.retired_unconfigured",
      lambda: problems(led_plain, {"A.md": "still using the old component\n"},
-                      retired=()) == []),
+                      stale_days=None, retired=()) == []),
     ("stale.retired_reference",
      lambda: problems(led_plain, {"A.md": "see NOTES-osmesa.md and the osmesa-branch\n"},
-                      retired=("osmesa",)) == []),
+                      stale_days=None, retired=("osmesa",)) == []),
     ("★ stale.retired_name",
      lambda: [p.code for p in problems(
-         led_plain, {"A.md": "backend still uses osmesa\n"}, retired=("osmesa",))]
+         led_plain, {"A.md": "backend still uses osmesa\n"},
+         stale_days=None, retired=("osmesa",))]
      == ["stale.retired_name"]),
     ("★ stale.retired_name·unnumbered_section",
      lambda: [p.code for p in problems(
-         led_plain, {"A.md": "## FAQ\nstill using osmesa\n"}, retired=("osmesa",))]
+         led_plain, {"A.md": "## FAQ\nstill using osmesa\n"},
+         stale_days=None, retired=("osmesa",))]
      == ["stale.retired_name"]),
     ]
 
@@ -358,15 +356,15 @@ def _cases_age(fx):
     return [
     # (2) Age check (issue #3 item 2)
     ("stale.age_fresh",
-     lambda: problems(led_fresh, {"A.md": "x\n"}, stale_days=30) == []),
+     lambda: problems(led_fresh, {"A.md": "x\n"}, stale_days=30, retired=()) == []),
     ("stale.age_rule_off",
-     lambda: problems(led_old, {"A.md": "x\n"}, stale_days=None) == []),
+     lambda: problems(led_old, {"A.md": "x\n"}, stale_days=None, retired=()) == []),
     ("★ stale.too_old",
      lambda: [p.code for p in problems(
-         led_old, {"A.md": "x\n"}, stale_days=30)] == ["stale.too_old"]),
+         led_old, {"A.md": "x\n"}, stale_days=30, retired=())] == ["stale.too_old"]),
     ("★ stale.measured_at_missing",
      lambda: [p.code for p in problems(
-         led_plain, {"A.md": "x\n"}, stale_days=30)]
+         led_plain, {"A.md": "x\n"}, stale_days=30, retired=())]
      == ["stale.measured_at_missing"]),
     ]
 
@@ -378,13 +376,16 @@ def _cases_empty(fx):
     # (1) Normal case: no report
     ("stale.ok",
      lambda: problems(led_sha,
-                      {"A.md": "deployed sha256 %s... (truncated)\n" % ("a" * 16)}) == []),
+                      {"A.md": "deployed sha256 %s... (truncated)\n" % ("a" * 16)},
+                      hist_secs=(), stale_days=None, retired=()) == []),
     # (3) Empty input must be reported
     ("★ stale.ledger_empty",
-     lambda: [p.code for p in problems({"facts": {}}, {"A.md": "x\n"})]
+     lambda: [p.code for p in problems({"facts": {}}, {"A.md": "x\n"},
+                                       hist_secs=(), stale_days=None, retired=())]
      == ["stale.ledger_empty"]),
     ("★ stale.no_docs",
-     lambda: [p.code for p in problems(led_plain, {})] == ["stale.no_docs"]),
+     lambda: [p.code for p in problems(led_plain, {},
+                                       hist_secs=(), stale_days=None, retired=())] == ["stale.no_docs"]),
     ]
 
 
@@ -403,7 +404,7 @@ def _cases():
 GATE = meta("Stale-assertion gate", "sha provenance / retired names / age check",
             knobs=("REFLECT_DOCS", "REFLECT_FACTS", "REFLECT_HISTORY_SECS",
                    "REFLECT_RETIRED", "REFLECT_STALE_DAYS"),
-            name_dependent=True)
+            name_dependent=True, scopes=("*",))
 
 if __name__ == "__main__":
     sys.exit(main_selftest_or(sys.argv[1:], "check_stale", _cases, run))

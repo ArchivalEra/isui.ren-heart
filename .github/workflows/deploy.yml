@@ -40,19 +40,6 @@ jobs:
           node-version: 26
           check-latest: true
 
-      - name: Install wasm-bindgen (prebuilt release)
-        run: |
-          # Cargo.toml 是宽松版本（"0.2"）——cargo install --version 匹配失败
-          # （deploy failed 真凶）——改从 Cargo.lock 读精确版本 + 官方预编译
-          # release 二进制直下（秒级——不用 cargo install 编译 10 分钟）
-          cd web-rust
-          VERSION=$(grep -A1 'name = "wasm-bindgen"' Cargo.lock | grep '^version' | grep -oP '"\K[0-9.]+')
-          echo "wasm-bindgen-cli: $VERSION"
-          curl -sL "https://github.com/rustwasm/wasm-bindgen/releases/download/${VERSION}/wasm-bindgen-${VERSION}-x86_64-unknown-linux-musl.tar.gz" -o wb.tar.gz
-          tar xzf wb.tar.gz
-          mv "wasm-bindgen-${VERSION}-x86_64-unknown-linux-musl/wasm-bindgen" ~/.cargo/bin/
-          wasm-bindgen --version
-
       - name: Build wasm + frontend
         run: |
           cd web-ui
@@ -98,7 +85,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           # deploy 是多仓共用的平面：heart 只拥有根目录（heart/ + 站点根文件），
-          # 其余 slot（Bahnhof / Blog / MangoMesa / repo / Mijo）由各自的仓写。
+          # 其余 slot（Blog / MangoMesa / repo / Mijo）由各自的仓写；旧 Bahnhof/ 已退休并入 heart/。
           #
           # 历史教训（这段就是为此重写的）：旧实现 `checkout --orphan deploy`
           # + `--force` 每次重建整个分支，靠 PRESERVE_SLOTS 抢救别的 slot ——

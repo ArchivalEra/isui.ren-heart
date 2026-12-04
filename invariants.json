@@ -1,0 +1,130 @@
+{
+  "_why": [
+    "Declarative grep-level invariants for isui.ren-heart configuration, edge rules, and retired surfaces.",
+    "Replay: python3 zreflect/check_invariants.py"
+  ],
+  "checks": [
+    {
+      "path": "knobs.json",
+      "must_contain": [
+        "\"REFLECT_MEASURE_MODULE\": \"measure_deploy\"",
+        "\"REFLECT_FACTS\": \"FACTS.json\"",
+        "\"REFLECT_HISTORY\": \"HISTORY\"",
+        "\"REFLECT_HISTORY_MODE\": \"folder\"",
+        "\"REFLECT_SECRETS\": \"secrets.json\"",
+        "\"REFLECT_INVARIANTS\": \"invariants.json\""
+      ],
+      "must_not_contain": [
+        "CONTEXT.md",
+        "docs"
+      ],
+      "why": "Four-carrier layout must enforce folder-mode HISTORY and eliminate loose prose docs."
+    },
+    {
+      "path": "AGENTS.md",
+      "must_not_contain": [
+        "reflect-hooks/",
+        "Einfacht.env",
+        "gates-selftest.sh",
+        "zreflect/measure_deploy.py",
+        "CONTEXT.md"
+      ],
+      "why": "Retired hook/env/selftest-shell/CONTEXT names must not reappear in AGENTS.md."
+    },
+    {
+      "path": "site-root/middleware.js",
+      "must_contain": [
+        "Cross-Origin-Opener-Policy",
+        "Cross-Origin-Embedder-Policy",
+        "\"/api/mp-ticket\"",
+        "\"/api/activity\"",
+        "\"/api/geo\"",
+        "\"/Bahnhof/:path*\"",
+        "\"#directory\"",
+        "https://archivalera.github.io/Octave-UI/"
+      ],
+      "must_not_contain": [
+        "[/Mm][Ii][Jj][Oo]"
+      ],
+      "why": "EdgeOne matcher forbids regex character classes; COOP/COEP, /api/mp-ticket, /api/activity, and Octave proxy must stay intact."
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "must_contain": [
+        "ArchivalEra/Mijo",
+        "git pull --rebase origin deploy"
+      ],
+      "must_not_contain": [
+        "git push --force",
+        "git push -f"
+      ],
+      "why": "deploy branch obeys single-writer incremental rebase-then-push discipline; never force-push over sibling slots."
+    },
+    {
+      "path": "web-ui/vite.config.ts",
+      "must_contain": [
+        "base: \"/heart/\""
+      ],
+      "why": "App must stay mounted under /heart/ so site root remains reserved for redirects and 404.html."
+    },
+    {
+      "path": "web-ui/build.sh",
+      "must_contain": [
+        "1048576",
+        "gzip",
+        "zstd"
+      ],
+      "why": "Built /heart dist bundle must verify strict < 1 MiB cap under both gzip -9 and zstd."
+    },
+    {
+      "path": "web-rust/Cargo.toml",
+      "must_contain": [
+        "license = \"AGPL-3.0-only\""
+      ],
+      "must_not_contain": [
+        "wasm-bindgen",
+        "web-sys"
+      ],
+      "why": "WASM engine stays zero-dependency pure C-ABI Rust under AGPL-3.0-only."
+    },
+    {
+      "path": "web-ui/package.json",
+      "must_contain": [
+        "\"license\": \"AGPL-3.0-only\""
+      ],
+      "why": "Frontend package metadata must declare AGPL-3.0-only."
+    },
+    {
+      "path": "web-ui/src/Heart.tsx",
+      "must_contain": [
+        "AGPL-3.0",
+        "https://github.com/ArchivalEra/isui.ren-heart"
+      ],
+      "must_not_contain": [
+        "heart-logo",
+        "logo.svg"
+      ],
+      "why": "AGPL-3.0 section 13 requires a prominent corresponding-source and license notice, while center logo/tayori marks must stay removed."
+    },
+    {
+      "path": "web-ui/index.html",
+      "must_not_contain": [
+        "logo.svg"
+      ],
+      "why": "Center black emblem and tayori icon links are retired from /heart."
+    },
+    {
+      "path": "web-ui/public/config.json",
+      "must_contain": [
+        "/MangoMesa/",
+        "/repo/Octave/",
+        "/Mijo/"
+      ],
+      "must_not_contain": [
+        "tayori",
+        "https://isui.ren/Bahnhof"
+      ],
+      "why": "Unified /heart directory absorbs Bahnhof station destinations and retires tayori and /Bahnhof links."
+    }
+  ]
+}

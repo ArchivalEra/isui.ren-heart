@@ -1,30 +1,20 @@
 [package]
 name = "isui-ren-heart"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
+license = "AGPL-3.0-only"
+repository = "https://github.com/ArchivalEra/isui.ren-heart"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[dependencies]
-wasm-bindgen = "0.2"
-web-sys = { version = "0.3", features = [
-    "CanvasRenderingContext2d",
-    "Document",
-    "Element",
-    "HtmlCanvasElement",
-    "HtmlElement",
-    "DomRect",
-    "Node",
-    "Window",
-    "Performance",
-] }
-js-sys = "0.3"
-rand = "0.8"
-getrandom = { version = "0.2", features = ["js"] }
-console_error_panic_hook = "0.1"
+[dev-dependencies]
+petgraph = "0.8"
+lyon_algorithms = { path = "/mnt/hdd/ref-monument-valley/lyon/crates/algorithms" }
 
 [profile.release]
-opt-level = 3
+opt-level = "z"
 lto = true
 codegen-units = 1
+panic = "abort"
+strip = true

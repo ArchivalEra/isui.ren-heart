@@ -39,10 +39,12 @@ it. So CI (`.github/workflows/readme-sync.yml`) runs **the same criterion**:
 the local hook is the first pain, CI is the commitment's front line.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import knobs  # noqa: E402
 from gate import (  # noqa: E402
     fatal,
     finish,
@@ -54,46 +56,54 @@ from gate import (  # noqa: E402
 from i18n import M, Message  # noqa: E402
 
 
-def lang_names():
-    """The trilingual README list -- delegates to `knobs.readme_names()` (the
-    single source of truth).
+def _structure_sig(body):
+    """Count top-level `#`, `##` headings and ``` fences for cross-language parity."""
+    return (
+        len(re.findall(r"^#\s+", body, re.M)),
+        len(re.findall(r"^##\s+", body, re.M)),
+        len(re.findall(r"^```", body, re.M)),
+    )
 
-    Empty `REFLECT_READMES` is a deliberate "no README group" and yields `()`;
-    unset yields the registry default. Both criteria here report an empty list.
-    """
-    import knobs  # noqa: PLC0415
-    return tuple(knobs.readme_names())
+
+def _parity_problems(files, langs):
+    if len(langs) <= 1 or langs[0] not in files:
+        return []
+    want = _structure_sig(files[langs[0]] or "")
+    out = []
+    for name in langs[1:]:
+        if name not in files:
+            continue
+        got = _structure_sig(files[name] or "")
+        if got != want:
+            out.append(M("readme.structure_mismatch", name=name, expected=langs[0],
+                         got="%d/%d/%d" % got, want="%d/%d/%d" % want))
+    return out
+
+
+def _one_readme_problems(name, files, langs):
+    if name not in files:
+        return [M("readme.file_missing", name=name)]
+    body = re.sub(r"<!--.*?-->", "", files[name] or "", flags=re.S)
+    out = []
+    if not body.strip():
+        out.append(M("readme.file_empty", name=name))
+    if len(langs) > 1:
+        for other in langs:
+            if other not in body:
+                out.append(M("readme.switcher_incomplete", name=name, expected=other))
+    return out
 
 
 def problems_structure(files, langs):
-    """Structural criterion (pure function: the selftest depends on that).
-    `files` = {name: body (unreadable => no key for it)}."""
-    out = []
+    """Structural criterion (pure function: the selftest depends on that)."""
     if not langs:
-        # Zero-value guard: an empty list => "all README group members are
-        # present" is an undecidable sentence.
         return [M("readme.names_empty_structure")]
-    # Single entry => cross-link criterion degrades (issue #8): with only one
-    # language, "the switcher must point at every language" holds vacuously
-    # and self-reference is a degenerate requirement. The exist / non-empty
-    # criteria still apply as usual; cross-links are not checked (run()
-    # states the degraded criterion is not applicable -- never pretend to
-    # have checked).
-    switcher_applies = len(langs) > 1
+    if len(set(langs)) != len(langs):
+        return [M("readme.duplicate_name")]
+    out = []
     for name in langs:
-        if name not in files:
-            out.append(M("readme.file_missing", name=name))
-            continue
-        body = files[name] or ""
-        if not body.strip():
-            out.append(M("readme.file_empty", name=name))
-        if not switcher_applies:
-            continue
-        for other in langs:
-            if other not in body:
-                out.append(M("readme.switcher_incomplete",
-                             name=name, expected=other))
-    return out
+        out += _one_readme_problems(name, files, langs)
+    return out + _parity_problems(files, langs)
 
 
 def problems_push(changed, langs):
@@ -142,14 +152,17 @@ def _push_mode(argv, langs):
         return fatal(M("readme.changed_file_missing", name=src))
     else:
         lines = open(src, encoding="utf-8", errors="replace").read().splitlines()
-    changed = {l.strip().strip('"') for l in lines if l.strip()}
+    changed = {
+        (s[2:] if s.startswith("./") else s)
+        for l in lines if (s := l.strip().strip('"'))
+    }
     probs = problems_push(changed, langs)
     return finish(M("readme.title"), probs,
                   M("readme.ok_push", count=len(langs)))
 
 
 def run(argv):
-    langs = lang_names()
+    langs = tuple(knobs.readme_names())
     if not langs:
         # `REFLECT_READMES=` (explicitly empty) is a decision, not a mistake:
         # this repo has no README group. Say so and stand down -- reporting a
@@ -157,6 +170,8 @@ def run(argv):
         return off(M("readme.off_empty_group"))
     if argv and argv[0] == "--changed":
         return _push_mode(argv, langs)
+    if argv:
+        return fatal(M("readme.unknown_arg", arg=argv[0]))
     files = {}
     for name in langs:
         p = repo(name)
@@ -187,64 +202,73 @@ def _trio():
 def _cases_structure():
     """(1) Structural criterion: cross-links (trio) / existence / non-emptiness
     (single entry)."""
+    en, zh = LANGS[0], LANGS[1]
+    single = "maintaince.md"
+    miss_code, empty_code = "readme.file_missing", "readme.file_empty"
     return [
         ("readme.trio_linked",
          lambda: problems_structure(_trio(), LANGS) == []),
         # (1) Normal case: no report (single entry: cross-link criterion
         # degrades, issue #8)
         ("readme.single_no_self_reference",
-         lambda: problems_structure({"maintaince.md": "# rules\n\nno links here."},
-                                    ("maintaince.md",)) == []),
+         lambda: problems_structure({single: "# rules\n\nno links here."},
+                                    (single,)) == []),
         ("\u2605 readme.file_missing",
          lambda: [p.code for p in problems_structure(
              {k: v for k, v in _trio().items() if k != "README.de.md"}, LANGS)]
-         == ["readme.file_missing"]),
+         == [miss_code]),
         ("\u2605 readme.switcher_incomplete",
          lambda: [p.code for p in problems_structure(
-             dict(_trio(), **{"README.md": "only [README.md](README.md) and "
-                                            "[README.zh.md](README.zh.md)"}),
+             dict(_trio(), **{en: f"only [{en}]({en}) and [{zh}]({zh})"}),
              LANGS)] == ["readme.switcher_incomplete"]),
         ("\u2605 readme.file_empty",
-         lambda: "readme.file_empty" in [p.code for p in problems_structure(
-             dict(_trio(), **{"README.zh.md": "   \n"}), LANGS)]),
+         lambda: empty_code in [p.code for p in problems_structure(
+             dict(_trio(), **{zh: "   \n"}), LANGS)]),
         # Single entry: existence / non-emptiness do not degrade (issue #8)
         ("\u2605 readme.single_file_missing",
-         lambda: [p.code for p in problems_structure({}, ("maintaince.md",))]
-         == ["readme.file_missing"]),
+         lambda: [p.code for p in problems_structure({}, (single,))]
+         == [miss_code]),
         ("\u2605 readme.single_file_empty",
-         lambda: "readme.file_empty" in [p.code for p in problems_structure(
-             {"maintaince.md": "  \n"}, ("maintaince.md",))]),
+         lambda: empty_code in [p.code for p in problems_structure(
+             {single: "  \n"}, (single,))]),
         # (3) Empty input must be reported
         ("\u2605 readme.names_empty_structure",
          lambda: [p.code for p in problems_structure(_trio(), ())]
          == ["readme.names_empty_structure"]),
+        ("\u2605 readme.structure_mismatch",
+         lambda: [p.code for p in problems_structure(
+             dict(_trio(), **{zh: "## extra\n" + _trio()[zh]}),
+             LANGS)] == ["readme.structure_mismatch"]),
     ]
 
 
 def _cases_push():
     """Push-set cases: multi-entry conditional, single-entry unconditional."""
+    en, zh = LANGS[0], LANGS[1]
+    single = "maintaince.md"
+    not_in_push = "readme.not_in_push"
     return [
         ("readme.push_all_present",
          lambda: problems_push(set(LANGS) | {"code.py"}, LANGS) == []),
         ("readme.single_push_contains_it",
-         lambda: problems_push({"maintaince.md", "a.py"}, ("maintaince.md",))
+         lambda: problems_push({single, "a.py"}, (single,))
          == []),
         ("\u2605 readme.not_in_push",
          lambda: [p.code for p in problems_push(
-             {"README.md", "README.zh.md", "zreflect/facts.py"}, LANGS)]
-         == ["readme.not_in_push"]),
+             {en, zh, "zreflect/facts.py"}, LANGS)]
+         == [not_in_push]),
         ("\u2605 readme.single_not_in_push",
-         lambda: [p.code for p in problems_push({"other.md"}, ("maintaince.md",))]
-         == ["readme.not_in_push"]),
+         lambda: [p.code for p in problems_push({"other.md"}, (single,))]
+         == [not_in_push]),
         ("readme.multi_untouched_is_not_in_scope",
          lambda: problems_push({"zreflect/x.py"},
-                               ("README.md", "README.zh.md")) == []),
+                               (en, zh)) == []),
         ("\u2605 readme.multi_partial_still_fires",
          lambda: [p.code for p in problems_push(
-             {"README.md", "zreflect/x.py"}, ("README.md", "README.zh.md"))
-         ] == ["readme.not_in_push"]),
+             {en, "zreflect/x.py"}, (en, zh))
+         ] == [not_in_push]),
         ("\u2605 readme.names_empty_push",
-         lambda: [p.code for p in problems_push({"README.md"}, ())]
+         lambda: [p.code for p in problems_push({en}, ())]
          == ["readme.names_empty_push"]),
         ("\u2605 readme.changed_empty",
          lambda: [p.code for p in problems_push(set(), LANGS)]

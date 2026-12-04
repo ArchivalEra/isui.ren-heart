@@ -16,7 +16,7 @@ import tokenize
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate  # noqa: E402
 import knobs  # noqa: E402
-from gate import fatal, main_selftest_or, meta, module_meta, off  # noqa: E402
+from gate import fatal, main_selftest_or, meta, off  # noqa: E402
 from i18n import M  # noqa: E402
 
 MODES = ("strict", "mismatch")
@@ -28,7 +28,7 @@ _BRANCH_NODES = (
     ast.If, ast.For, ast.AsyncFor, ast.While, ast.ExceptHandler,
     ast.With, ast.AsyncWith, ast.BoolOp, ast.IfExp, ast.Raise,
 )
-_PRAGMAS = ("noqa", "type:", "pragma:", "pylint:", "pyright:", "fmt:", "isort:", "!")
+_PRAGMAS = ("noqa", "type:", "pragma:", "pylint:", "pyright:", "fmt:", "isort:")
 
 
 def mode():
@@ -59,11 +59,9 @@ def _arg_count(fn):
             + (1 if a.vararg else 0) + (1 if a.kwarg else 0))
 
 
-def _comment_chars_by_fn(src, fns):
-    """Attribute stripped non-pragma `#` comments to the innermost enclosing function."""
-    counts: dict[ast.FunctionDef | ast.AsyncFunctionDef, int] = {}
-    if not fns:
-        return counts
+def _scope_comment_chars(src, scopes):
+    """Attribute stripped non-pragma `#` comments to the innermost enclosing scope or module top."""
+    counts: dict[object, int] = {"__top__": 0}
     try:
         tokens = list(tokenize.generate_tokens(io.StringIO(src).readline))
     except (tokenize.TokenError, IndentationError):
@@ -74,11 +72,12 @@ def _comment_chars_by_fn(src, fns):
         text = tok.string.lstrip("#").strip()
         if not text or text.lower().startswith(_PRAGMAS):
             continue
-        owners = [fn for fn in fns
-                  if fn.lineno <= tok.start[0] <= (fn.end_lineno or fn.lineno)]
+        owners = [s for s in scopes if s.lineno <= tok.start[0] <= (s.end_lineno or s.lineno)]
         if owners:
-            own = min(owners, key=lambda fn: (fn.end_lineno or fn.lineno) - fn.lineno)
+            own = min(owners, key=lambda s: (s.end_lineno or s.lineno) - s.lineno)
             counts[own] = counts.get(own, 0) + len(text)
+        else:
+            counts["__top__"] += len(text)
     return counts
 
 
@@ -87,32 +86,46 @@ def _budget(branches, args):
     return BASE_BUDGET + PER_BRANCH * branches + PER_ARG * args
 
 
+def _scope_reports(path, node, label, doc, cchars_val, bud, chosen, branches=0, args=0):
+    out = []
+    if chosen == "strict":
+        if doc.strip():
+            out.append(M("comments.docstring_in_strict_mode",
+                         file=path, line=getattr(node, "lineno", 1), name=label))
+        if cchars_val > 0:
+            out.append(M("comments.comment_in_strict_mode",
+                         file=path, line=getattr(node, "lineno", 1), name=label))
+        return out
+    total = len(doc) + cchars_val
+    if total > bud:
+        out.append(M("comments.explain_exceeds_complexity",
+                     file=path, line=getattr(node, "lineno", 1), name=label,
+                     chars=total, budget=bud, branches=branches, args=args))
+    return out
+
+
 def function_reports(path, src, chosen):
-    """Per-function violations for one source under `chosen` (`strict` | `mismatch`)."""
+    """Per-module, per-class, and per-function violations under `chosen` (`strict` | `mismatch`)."""
     try:
         tree = ast.parse(src)
     except SyntaxError:
         return []
-    fns = [n for n in ast.walk(tree)
-           if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
-    cchars = _comment_chars_by_fn(src, fns)
-    out = []
-    for node in fns:
-        if node.name == "_cases" or node.name.startswith("_cases_"):
+    scopes = [n for n in ast.walk(tree)
+              if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+    cchars = _scope_comment_chars(src, scopes)
+    mod_doc = ast.get_docstring(tree, clean=False) or ""
+    out = _scope_reports(path, tree, "<module>", mod_doc, cchars.get("__top__", 0), 5000, chosen)
+    for node in scopes:
+        if chosen == "mismatch" and (node.name == "_cases" or node.name.startswith("_cases_")):
             continue
         doc = ast.get_docstring(node, clean=False) or ""
-        if chosen == "strict":
-            if doc.strip():
-                out.append(M("comments.docstring_in_strict_mode",
-                             file=path, line=node.lineno, name=node.name))
+        if isinstance(node, ast.ClassDef):
+            methods = sum(1 for ch in node.body if isinstance(ch, (ast.FunctionDef, ast.AsyncFunctionDef)))
+            out += _scope_reports(path, node, node.name, doc, cchars.get(node, 0), _budget(methods, 0), chosen)
             continue
-        total = len(doc) + cchars.get(node, 0)
         br, n_args = _branch_count(node), _arg_count(node)
-        bud = _budget(br, n_args)
-        if total > bud:
-            out.append(M("comments.explain_exceeds_complexity",
-                         file=path, line=node.lineno, name=node.name,
-                         chars=total, budget=bud, branches=br, args=n_args))
+        out += _scope_reports(path, node, node.name, doc, cchars.get(node, 0),
+                              _budget(br, n_args), chosen, branches=br, args=n_args)
     return out
 
 
@@ -123,19 +136,14 @@ def problems(paths, chosen):
     return [p for name, src in paths for p in function_reports(name, src, chosen)]
 
 
-def _suite_sources():
-    """Collect `[(relpath, src)]` across `zreflect/` and `reflect-hooks/`."""
-    out = []
+def _explain_paths():
     root = gate.tool_repo()
-    for sub in ("zreflect", "reflect-hooks"):
-        base = os.path.join(root, sub)
-        if not os.path.isdir(base):
-            continue
-        for name in sorted(os.listdir(base)):
-            if name.endswith(".py") and not name.startswith("measure_"):
-                rel = sub + "/" + name
-                out.append((rel, open(os.path.join(base, name), encoding="utf-8").read()))
-    return out
+    return [
+        (sub + "/" + rel, src)
+        for sub in ("zreflect", "reflect-local")
+        for rel, src in gate.py_sources(os.path.join(root, sub))
+        if not os.path.basename(rel).startswith("measure_")
+    ]
 
 
 def run(argv=None):
@@ -145,7 +153,7 @@ def run(argv=None):
         return off(M("comments.off"))
     if chosen not in MODES:
         return fatal(M("comments.bad_mode", mode=chosen, supported=", ".join(MODES)))
-    paths = _suite_sources()
+    paths = _explain_paths()
     probs = problems(paths, chosen)
     return gate.finish(M("comments.title"), probs,
                        M("comments.ok", mode=chosen, files=len(paths), count=len(probs)))
@@ -170,10 +178,10 @@ def _mode_resolution_case():
 
 
 def _suite_scope_case():
-    """`_suite_sources` covers `zreflect/` and `reflect-hooks/`, skipping `measure_*`."""
+    """`zreflect/` and `reflect-local/` are both covered, skipping `measure_*`."""
     import tempfile  # noqa: PLC0415
     with tempfile.TemporaryDirectory() as root:
-        for half in ("zreflect", "reflect-hooks"):
+        for half in ("zreflect", "reflect-local"):
             os.makedirs(os.path.join(root, half))
             with open(os.path.join(root, half, "x.py"), "w", encoding="utf-8") as fh:
                 fh.write("def f():\n    return 1\n")
@@ -182,10 +190,10 @@ def _suite_scope_case():
         saved_tool = gate.tool_repo
         try:
             gate.tool_repo = lambda: root
-            rels = [r for r, _s in _suite_sources()]
+            rels = [r for r, _s in _explain_paths()]
         finally:
             gate.tool_repo = saved_tool
-        return sorted(rels) == ["reflect-hooks/x.py", "zreflect/x.py"]
+        return sorted(rels) == ["reflect-local/x.py", "zreflect/x.py"]
 
 
 def _cases():
@@ -226,16 +234,18 @@ def _cases():
          lambda: _suite_scope_case()),
         ("comments.cases_exempt_from_budget",
          lambda: problems([("x.py", over_cases)], "mismatch") == []),
+        ("★ comments.strict_rejects_hash_and_module_doc",
+         lambda: [p.code for p in problems([("x.py", '"""mod"""\ndef f():\n    # cmt\n    return 1\n')], "strict")]
+         == ["comments.docstring_in_strict_mode", "comments.comment_in_strict_mode"]),
     ]
 
 
 GATE = meta("Comment discipline",
             "strict: no docstrings; mismatch: explanation chars within AST complexity budget",
             knobs=("REFLECT_COMMENTS",),
+            scopes=("*.py",),
             runs_at="start-of-work",
             off_reason="only disabled when REFLECT_COMMENTS=off is explicitly set")
-
-MODULE = module_meta("Comment discipline", "explanation volume proportional to AST complexity")
 
 
 if __name__ == "__main__":

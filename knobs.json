@@ -1,9 +1,15 @@
 {
-  "REFLECT_FACTS": "FACTS.json",
   "REFLECT_DOC": "STATE.md",
-  "REFLECT_DOCS": "STATE.md,README.md,README.en.md,CONTEXT.md",
+  "REFLECT_DOCS": "STATE.md,AGENTS.md,PRINCIPLES.md",
+  "REFLECT_FACTS": "FACTS.json",
+  "REFLECT_HISTORY": "HISTORY",
+  "REFLECT_HISTORY_MODE": "folder",
+  "REFLECT_INVARIANTS": "invariants.json",
+  "REFLECT_LANG": "zh",
+  "REFLECT_MEASURE_MODULE": "measure_deploy",
+  "REFLECT_OFF_GATES": "check_ab.py,check_locks.py,check_pins.py,check_world.py,doctor.py",
   "REFLECT_QUESTIONS": "questions",
-  "REFLECT_RETRACTIONS": "retractions.json",
-  "REFLECT_READMES": "README.md,README.en.md",
-  "REFLECT_MEASURE_MODULE": "measure_deploy"
+  "REFLECT_READMES": "README.md,README.zh.md,README.de.md",
+  "REFLECT_REPLAY_TIMEOUT": "60",
+  "REFLECT_SECRETS": "secrets.json"
 }

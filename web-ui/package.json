@@ -2,20 +2,34 @@
   "name": "isui-ren-web",
   "private": true,
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArchivalEra/isui.ren-heart.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "trace-logo": "node scripts/trace-logo.mjs"
+    "trace-logo": "node scripts/trace-logo.mjs",
+    "perf:measure": "node scripts/perf/measure.mjs",
+    "lighthouse:collect": "lhci collect --config=lighthouserc.cjs",
+    "lighthouse:assert": "lhci assert --config=lighthouserc.cjs",
+    "lighthouse:desktop": "node scripts/lighthouse/run.mjs --device=desktop",
+    "lighthouse:mobile": "node scripts/lighthouse/run.mjs --device=mobile",
+    "lighthouse": "node scripts/lighthouse/run.mjs --device=desktop"
   },
   "dependencies": {
+    "@gondel/core": "^1.2.10",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
     "@preact/preset-vite": "^2.10.2",
+    "potrace": "^2.1.8",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0",
-    "potrace": "^2.1.8"
+    "vite": "^8.2.0"
   }
 }

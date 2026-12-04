@@ -116,16 +116,17 @@ def discover(root):
     return manifests, problems
 
 
-def coverage_problems(manifests, gates):
-    """Every declared gate has a same-named example; extra core examples are legal."""
+def coverage_problems(manifests, gates, modules=()):
+    """Every declared gate and core module has a same-named example."""
     if not gates:
         return [M("examples.gates_empty")]
     expected = {os.path.splitext(os.path.basename(item["file"]))[0] for item in gates}
+    expected |= {os.path.splitext(os.path.basename(item["file"]))[0] for item in modules}
     return [M("examples.coverage_missing", example=name)
             for name in sorted(expected - set(manifests))]
 
 
-def _copy_suite(suite_root, target):
+def _copy_suite(suite_root, target, *, minimal=False):
     """Seed the temp repo with the suite **and the repo-level files gates read**.
 
     `ruff.toml` is the static criterion. `HISTORY.md` is the prose carrier: a
@@ -133,7 +134,8 @@ def _copy_suite(suite_root, target):
     repo without one makes that gate red for a reason the example never asked
     about. Copying it keeps each example about its own subject.
     """
-    for name in ("zreflect", "reflect-hooks"):
+    dirs = ("zreflect",) if minimal else ("zreflect", "reflect-local")
+    for name in dirs:
         shutil.copytree(os.path.join(suite_root, name), os.path.join(target, name),
                         ignore=IGNORE)
     for name in ("ruff.toml", "HISTORY.md"):
@@ -156,7 +158,7 @@ def _copy_payload(example_dir, target):
 
 def _environment(target, manifest, step):
     env = {key: value for key, value in os.environ.items()
-           if not key.startswith("REFLECT_")}
+           if not key.startswith(("REFLECT_", "EINFACHT_"))}
     env["GATE_REPO"] = target
     env["PYTHONPATH"] = os.path.join(target, "zreflect")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -170,22 +172,34 @@ def _argv(argv, target):
     return [replacements.get(arg, arg.replace("{repo}", target)) for arg in argv]
 
 
+def _unexpected_off_problems(step, expected, output):
+    if expected != 0 or step.get("allow_off"):
+        return []
+    raw_c = step.get("contains", [])
+    allowed = " ".join(raw_c) if isinstance(raw_c, list) else str(raw_c)
+    return [M("examples.output_forbidden", fragment=marker)
+            for marker in ("OFF:", "SKIP:")
+            if marker not in allowed
+            and any(ln.lstrip().startswith(marker) for ln in output.splitlines())]
+
+
 def judge_step(step, rc, output):
     """Compare one completed step with its declared result."""
     out = []
     expected = step.get("rc", 0)
     if rc != expected:
         out.append(M("examples.step_rc", expected=expected, actual=rc))
-    for field, code in (("contains", "examples.output_missing"),
-                        ("not_contains", "examples.output_forbidden")):
+    for field in ("contains", "not_contains"):
         wanted = step.get(field, [])
         if isinstance(wanted, str):
             wanted = [wanted]
         for fragment in wanted:
             present = fragment in output
-            if (field == "contains" and not present) or (field != "contains" and present):
-                out.append(M(code, fragment=fragment))
-    return out
+            if field == "contains" and not present:
+                out.append(M("examples.output_missing", fragment=fragment))
+            elif field == "not_contains" and present:
+                out.append(M("examples.output_forbidden", fragment=fragment))
+    return out + _unexpected_off_problems(step, expected, output)
 
 
 def _decode_output(val):
@@ -250,7 +264,7 @@ def run_example(name, root=DEFAULT_ROOT):
         return [], True
     with tempfile.TemporaryDirectory(prefix="einfacht-example-") as target:
         try:
-            _copy_suite(suite_root, target)
+            _copy_suite(suite_root, target, minimal=bool(manifest.get("minimal_suite")))
             if manifest.get("init", True):
                 bootstrap = {"argv": ["{python}", "zreflect/facts.py", "--init"]}
                 output, problems = _run_step(bootstrap, target, manifest)
@@ -271,16 +285,21 @@ def _print_problems(problems):
         else:
             print("  · " + str(problem), file=sys.stderr)
 def _run_all(root):
+    import concurrent.futures  # noqa: PLC0415
     manifests, problems = discover(root)
     gates, missing = registry.gates()
+    mods, _ = registry.modules()
     problems += [M("examples.gate_undeclared", file=name) for name in missing]
-    problems += coverage_problems(manifests, gates)
+    problems += coverage_problems(manifests, gates, modules=mods)
     if problems:
         _print_problems(problems)
         return 2
+    names = sorted(manifests)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=min(12, os.cpu_count() or 4, max(1, len(names)))) as pool:
+        results = dict(zip(names, pool.map(lambda n: run_example(n, root), names), strict=True))
     failed = skipped = 0
-    for name in sorted(manifests):
-        current, was_skipped = run_example(name, root)
+    for name in names:
+        current, was_skipped = results[name]
         if was_skipped:
             skipped += 1
             print(M("examples.skip", example=name, platform=platform_name()))
@@ -291,7 +310,7 @@ def _run_all(root):
         else:
             print(M("examples.pass", example=name))
     print(M("examples.summary", count=len(manifests), failed=failed, skipped=skipped))
-    return 1 if failed else 0
+    return 1 if (failed or skipped) else 0
 
 
 def _take_root(argv):
@@ -317,7 +336,8 @@ def _list(root):
 def _check(root):
     manifests, problems = discover(root)
     gates, missing = registry.gates()
-    problems += coverage_problems(manifests, gates)
+    mods, _ = registry.modules()
+    problems += coverage_problems(manifests, gates, modules=mods)
     problems += [M("examples.gate_undeclared", file=name) for name in missing]
     _print_problems(problems)
     print(M("examples.coverage_ok", count=len(manifests)) if not problems
@@ -376,6 +396,8 @@ def _cases():
          lambda: [p.code for p in manifest_problems(empty)] == ["examples.steps_empty"]),
         ("★ examples.coverage_missing",
          lambda: [p.code for p in coverage_problems({}, gates)]
+         == ["examples.coverage_missing"]
+         and [p.code for p in coverage_problems({"check_demo": good}, gates, modules=[{"file": "zreflect/core_mod.py"}])]
          == ["examples.coverage_missing"]),
         ("★ examples.empty_gate_roster",
          lambda: [p.code for p in coverage_problems({"x": good}, [])]

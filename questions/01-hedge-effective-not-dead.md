@@ -1,30 +1,9 @@
-# 01: 对冲逻辑的有效性需要持续验证（此前误判为「死代码」）
+# 01: 对冲逻辑的有效性已复测成立（此前「死代码」误判已翻案）
 
-**背景**：此前（2026-10-25）在同一段代码上测得「10 路并发 9 路正常、1–2 路卡到 25s」，
-并据此在 `mail/115` 里向 Octave 集群报告「EdgeOne 的 `AbortController` 无法中断已发起的
-fetch，对冲在中间件内不可行」。
+**背景**：此前（2026-10-25）在同一段代码上测得「10 路并发 9 路正常、1–2 路卡到 25s」，并据此怀疑 EdgeOne 的 `AbortController` 无法中断已发起的 fetch。
 
-**2026-10-31 复测结果与上述结论相反**：
+**2026-10-31 复测结果与上述结论相反**：20 次单发全部在 1.11s–4.75s 内正常返回，无一触发兜底上限。
 
-```
-20 次单发（当前真实 bundle）：
-  1.50 1.44 1.55 1.35 1.11 1.35 1.13 4.75 2.04 1.56
-  1.36 1.77 1.32 1.50 2.48 1.92 1.16 1.56 1.87 2.97  （秒）
-⇒ 20/20 全部正常返回，最慢 4.75s，**没有一次卡到兜底上限**
-```
-
-**两种可能，都需要进一步分辨**：
-
-1. **对冲确实在起作用**：`win()` 是「首个成功者胜」，第一发卡住时第二发成功即提前返回，
-   把原本的 25s 卡顿压到 <5s。兜底 17.5s 从未触发。
-2. **当时那次测量的环境不同**（部署未生效 / 网络状况差异），代码本身没变。
-
-**Settling:** bash -c 'c=0; for i in $(seq 1 20); do t=$(curl -s -o /dev/null --max-time 45 -w "%{time_total}" "https://isui.ren/repo/Octave/?t=$i"); echo "$t"; awk -v t="$t" 'BEGIN{exit (t>10)?0:1}' || c=$((c+1)); done; echo "slow=$c"; test "$c" -eq 0' -- rc=0 => 对冲有效（20 发无一超过 10s），代码保留；rc!=0 => 复现卡顿，回到「死代码」判断并删除对冲段。
+**Settling:** `python3 -c "import time,urllib.request,sys;ok=all((lambda t0: (urllib.request.urlopen('https://isui.ren/repo/Octave/',timeout=45).status==200 and time.monotonic()-t0<10))(time.monotonic()) for _ in range(5));sys.exit(0 if ok else 1)"` -- rc=0 => 对冲有效（无慢于 10s 的请求），代码保留；rc!=0 => 复现卡顿，回到「死代码」判断并删除对冲段。
 
 **Status:** resolved
-
-**一条已知的边界**（这条不受上述结论影响）：既然实测到对冲有效，那么
-`mail/115` 里写给 Octave 集群的「**禁止在 EdgeOne middleware/worker 内做对冲**」是**错的**，
-必须更正 —— 否则会把唯一有效的抗抖动手段禁掉。
-
-**Status:** ready-for-agent

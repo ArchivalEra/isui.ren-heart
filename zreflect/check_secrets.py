@@ -20,22 +20,21 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate  # noqa: E402
-import knobs  # noqa: E402
-from gate import finish, main_selftest_or, meta, repo  # noqa: E402
+from gate import main_selftest_or, meta, repo  # noqa: E402
 from i18n import M, Message  # noqa: E402
 
-DEFAULT_SPEC = knobs.REGISTRY["REFLECT_SECRETS"][1]
 SKIP_DIRS = {".git", ".mypy_cache", ".ruff_cache", "__pycache__"}
 RULES = (
     ("private-key", re.compile(
         r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----")),
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     ("github-token", re.compile(
-        r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})\b")),
+        r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_\w{22,})\b")),
     ("slack-token", re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b")),
     ("stripe-key", re.compile(r"\b(?:sk|rk)_live_[0-9A-Za-z]{16,}\b")),
     ("google-api-key", re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b")),
@@ -55,12 +54,66 @@ RULE_NAMES = frozenset(name for name, _pattern in RULES)
 # that merely contained "example" somewhere in the middle.
 PLACEHOLDER = re.compile(
     r"(?i)^(?:\$\{[^}]*\}|\{\{[^}]*\}\}|<[^>]*>|x{6,}|\*{6,}|\.{6,}"
-    r"|changeme|placeholder|dummy|redacted|secret|password|token"
-    r"|your[-_][\w-]*|example[-_][\w-]*)$")
+    r"|changeme|placeholder|dummy|redacted"
+    r"|your[-_](?:password[-_]here|token[-_]here|api[-_]key[-_]here|secret[-_]here)"
+    r"|example[-_](?:token|key|password|secret))$")
+
+
+def _is_covered(rel, prefixes):
+    norm = rel.replace(os.sep, "/")
+    if norm.startswith("./"):
+        norm = norm[2:]
+    for p in prefixes:
+        base = str(p or "").replace(os.sep, "/").strip().strip("/")
+        if not base or base == ".":
+            return True
+        if norm == base or norm.startswith(base + "/"):
+            return True
+    return False
+
+
+def _ignore_path_str(entry):
+    if isinstance(entry, dict):
+        return str(entry.get("path") or "")
+    return str(entry or "")
+
+
+def _git_tracked(root):
+    if not os.path.exists(os.path.join(root, ".git")):
+        return []
+    try:
+        r = subprocess.run(["git", "-C", root, "ls-files", "--cached", "--others", "--exclude-standard"],
+                           capture_output=True, text=True, timeout=15,
+                           encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            return None
+        return [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def _uncovered_tracked_problems(root, spec, tracked=None):
+    tracked_files = _git_tracked(root) if tracked is None else list(tracked)
+    if tracked_files is None:
+        return [M("secrets.uncovered_tracked", path="git:ls-files")]
+    if not tracked_files:
+        return []
+    ignores = [_ignore_path_str(x) for x in (spec.get("ignore_paths") or [])]
+    covered = list(spec.get("paths") or []) + ignores
+    return [M("secrets.uncovered_tracked", path=rel)
+            for rel in sorted(tracked_files) if not _is_covered(rel, covered)]
+
+
+def _ignore_entry_bad(entry):
+    if not isinstance(entry, dict):
+        return True
+    path = str(entry.get("path") or "").strip()
+    why = str(entry.get("reason") or entry.get("why") or "").strip()
+    return not path or not why
 
 
 def spec_problems(spec):
-    """Validate paths and allow entries without reading the target tree."""
+    """Validate paths, ignore_paths, and allow entries without reading the target tree."""
     if not isinstance(spec, dict):
         return [M("secrets.spec_not_object")]
     out = []
@@ -68,6 +121,9 @@ def spec_problems(spec):
     if (not isinstance(paths, list) or not paths
             or any(not isinstance(path, str) or not path.strip() for path in paths)):
         out.append(M("secrets.paths_empty"))
+    ignore = spec.get("ignore_paths", [])
+    if not isinstance(ignore, list) or any(_ignore_entry_bad(item) for item in ignore):
+        out.append(M("secrets.ignore_not_list"))
     allow = spec.get("allow", [])
     if not isinstance(allow, list):
         return out + [M("secrets.allow_not_list")]
@@ -82,8 +138,9 @@ def _allow_problems(entry, seen):
         return [M("secrets.allow_not_object", entry=entry)]
     path = str(entry.get("path") or "").replace(os.sep, "/").strip()
     rule = str(entry.get("rule") or "").strip()
+    why = str(entry.get("reason") or entry.get("why") or "").strip()
     out = []
-    if not path or not rule:
+    if not path or not rule or not why:
         return [M("secrets.allow_fields", entry=entry)]
     if rule not in RULE_NAMES:
         out.append(M("secrets.allow_unknown_rule", rule=rule))
@@ -156,12 +213,17 @@ def _relative(root, path):
     return os.path.relpath(path, root).replace(os.sep, "/")
 
 
+_TEXT_EXTS = frozenset({".py", ".md", ".txt", ".json", ".yml", ".yaml", ".sh", ".toml", ".env"})
+
+
 def _scan_file(root, path, stats):
     relative = _relative(root, path)
     findings: list[dict[str, object]] = []
     try:
         with open(path, "rb") as fh:
-            if b"\0" in fh.read(8192):
+            head = fh.read(8192)
+            ext = os.path.splitext(path)[1].lower()
+            if b"\0" in head and ext not in _TEXT_EXTS:
                 stats["binary"] += 1
                 return findings, None
         stats["scanned"] += 1
@@ -185,11 +247,12 @@ def _unused_allow_problems(findings, allow):
             if (entry.get("path"), entry.get("rule")) not in pairs]
 
 
-def scan(root, spec):
+def scan(root, spec, tracked=None):
     """Scan a spec and return ``(problems, stats)`` suitable for ``gate.finish``."""
     paths = spec.get("paths") or []
     allow = spec.get("allow") or []
     files, problems, stats = collect_files(root, paths)
+    problems += _uncovered_tracked_problems(root, spec, tracked=tracked)
     findings = []
     for path in files:
         current, error = _scan_file(root, path, stats)
@@ -204,101 +267,141 @@ def scan(root, spec):
     return problems, stats
 
 
+def _check_secrets_shape(spec, _name):
+    shape = spec_problems(spec)
+    if not shape:
+        return None
+    for problem in shape:
+        print("  · " + str(problem), file=sys.stderr)
+    return 2
+
+
 def run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    spec, _name, rc = gate.load_gate_spec(
+    stats: dict[str, int] = {}
+
+    def _judge(spec):
+        problems, st = scan(repo(), spec)
+        stats.update(st)
+        return problems, []
+
+    return gate.run_spec_gate(
         argv, "REFLECT_SECRETS",
         off_msg=lambda n: M("secrets.off", name=n),
         missing_msg=lambda n: M("secrets.spec_missing", name=n),
+        title=M("secrets.title"),
+        check_shape=_check_secrets_shape,
+        judge=_judge,
+        ok_msg=lambda spec: M(
+            "secrets.ok", scanned=stats["scanned"], binary=stats["binary"],
+            symlinks=stats["symlinks"], allowed=len(spec.get("allow") or [])),
     )
-    if rc is not None:
-        return rc
-    shape = spec_problems(spec)
-    if shape:
-        for problem in shape:
-            print("  · " + str(problem), file=sys.stderr)
-        return 2
-    problems, stats = scan(repo(), spec)
-    return finish(M("secrets.title"), problems, M(
-        "secrets.ok", scanned=stats["scanned"], binary=stats["binary"],
-        symlinks=stats["symlinks"], allowed=len(spec.get("allow") or [])))
 
 
 def _cases():
     import tempfile  # noqa: PLC0415
     clean = 'token = "${SERVICE_TOKEN}"\npassword = "your-password-here"\n'
     leaked = 'aws = "AKIAIOSFODNN7EXAMPLE"\n'
+    fn = "a.txt"
     return [
-        ("secrets.clean", lambda: line_findings("a.txt", 1, clean) == []),
+        ("secrets.clean", lambda: line_findings(fn, 1, clean) == []),
         ("secrets.allow_shape",
          lambda: spec_problems({"paths": ["app"], "allow": [
-             {"path": "app/a.txt", "rule": "aws-access-key"}]}) == []),
-        ("★ secrets.aws", lambda: [x["rule"] for x in line_findings("a.txt", 1, leaked)]
+             {"path": "app/a.txt", "rule": "aws-access-key", "reason": "fixture"}]}) == []),
+        ("★ secrets.exemption_requires_reason",
+         lambda: [p.code for p in spec_problems({"paths": ["app"], "allow": [
+             {"path": "app/a.txt", "rule": "aws-access-key"}]})] == ["secrets.allow_fields"]
+         and [p.code for p in spec_problems({"paths": ["app"], "ignore_paths": ["scripts"]})]
+         == ["secrets.ignore_not_list"]),
+        ("★ secrets.aws", lambda: [x["rule"] for x in line_findings(fn, 1, leaked)]
          == ["aws-access-key"]),
         ("★ secrets.private_key",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "-----BEGIN OPENSSH PRIVATE KEY-----")] == ["private-key"]),
+             fn, 1, "-----BEGIN OPENSSH PRIVATE KEY-----")] == ["private-key"]),
         ("★ secrets.github",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "ghp_" + "a" * 36)] == ["github-token"]),
+             fn, 1, "ghp_" + "a" * 36)] == ["github-token"]),
         ("★ secrets.generic",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, 'api_key = "not-a-real-demo-value"')] == ["generic-secret"]),
+             fn, 1, 'api_key = "not-a-real-demo-value"')] == ["generic-secret"]),
         # the family set must actually grow: a 1M-line repo leaks through Slack,
         # Stripe, Google, JWT and inline-URL credentials, not only AWS/GitHub
         ("★ secrets.slack",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "hook = xoxb-" + "1" * 12)] == ["slack-token"]),
+             fn, 1, "hook = xoxb-" + "1" * 12)] == ["slack-token"]),
         ("★ secrets.stripe",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "k = sk_live_" + "a" * 20)] == ["stripe-key"]),
+             fn, 1, "k = sk_live_" + "a" * 20)] == ["stripe-key"]),
         ("★ secrets.google",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "k = AIza" + "a" * 35)] == ["google-api-key"]),
+             fn, 1, "k = AIza" + "a" * 35)] == ["google-api-key"]),
         ("★ secrets.jwt",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "t = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.SflKxwRJSM")]
+             fn, 1, "t = eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.SflKxwRJSM")]
          == ["jwt"]),
         ("★ secrets.url_credentials",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "u = https://user:hunter2pass@host/x")] == ["url-credentials"]),
+             fn, 1, "u = https://user:hunter2pass@host/x")] == ["url-credentials"]),
         ("★ secrets.bare_assignment",
          lambda: [x["rule"] for x in line_findings(
-             "a.txt", 1, "password: hunter2hunter2hunter2")] == ["generic-secret"]),
+             fn, 1, "password: hunter2hunter2hunter2")] == ["generic-secret"]),
         # placeholder exemption must be exact, not substring: a real secret that
         # merely contains "example" used to be waved through
         ("★ secrets.placeholder_is_exact",
-         lambda: line_findings("a.txt", 1, 'api_key = "my-example-real-key-9f2"')
-         != [] and line_findings("a.txt", 1, 'api_key = "${API_KEY}"') == []),
+         lambda: line_findings(fn, 1, 'api_key = "my-example-real-key-9f2"')
+         != [] and line_findings(fn, 1, 'api_key = "${API_KEY}"') == []),
         ("★ secrets.empty_paths",
          lambda: [p.code for p in spec_problems({"paths": []})]
          == ["secrets.paths_empty"]),
         ("★ secrets.empty_tree", lambda: _empty_tree_case(tempfile)),
         ("★ secrets.path_escape",
-         lambda: [p.code for p in scan(tempfile.gettempdir(), {"paths": ["../"]})[0]]
+         lambda: [p.code for p in scan(tempfile.gettempdir(), {"paths": ["../"]}, tracked=[])[0]]
          == ["secrets.path_outside", "secrets.empty"]),
         # an exemption that suppresses nothing must be reported: otherwise a
         # stale allow entry silently pre-authorises a future leak
         ("★ secrets.allow_stale",
          lambda: _stale_allow_case(tempfile)),
+        ("★ secrets.uncovered_tracked",
+         lambda: _uncovered_tracked_case(tempfile)),
+        ("secrets.ignore_paths_covers",
+         lambda: _ignore_paths_case(tempfile)),
     ]
+
+
+def _uncovered_tracked_case(tempfile):
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(os.path.join(root, "src"))
+        open(os.path.join(root, "src", "a.py"), "w").write("x = 1\n")
+        problems, _stats = scan(
+            root, {"paths": ["src"]}, tracked=["src/a.py", "scripts/run.sh"])
+        return [p.code for p in problems] == ["secrets.uncovered_tracked"]
+
+
+def _ignore_paths_case(tempfile):
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(os.path.join(root, "src"))
+        open(os.path.join(root, "src", "a.py"), "w").write("x = 1\n")
+        problems, _stats = scan(
+            root, {"paths": ["src"], "ignore_paths": [{"path": "scripts", "reason": "fixture"}]},
+            tracked=["src/a.py", "scripts/run.sh"])
+        return problems == []
 
 
 def _stale_allow_case(tempfile):
     with tempfile.TemporaryDirectory() as root:
         problems, _stats = scan(root, {"paths": ["."], "allow": [
-            {"path": "gone.txt", "rule": "jwt", "why": "no longer needed"}]})
+            {"path": "gone.txt", "rule": "jwt", "reason": "fixture"}]}, tracked=[])
         return [p.code for p in problems] == ["secrets.allow_stale", "secrets.empty"]
 
 
 def _empty_tree_case(tempfile):
     with tempfile.TemporaryDirectory() as root:
-        problems, _stats = scan(root, {"paths": ["."]})
+        problems, _stats = scan(root, {"paths": ["."]}, tracked=[])
         return [p.code for p in problems] == ["secrets.empty"]
 
 
 GATE = meta("Secrets gate", "plain-text credential detection with explicit paths and justified exact exemptions",
-            knobs=("REFLECT_SECRETS",),
+            knobs=("REFLECT_SECRETS",), scopes=("*",),
             off_reason="a repo that declares no credential-scanning spec keeps this "
                        "gate off; a spec named explicitly but absent is a "
                        "configuration error, never a disable")

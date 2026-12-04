@@ -1,931 +1,858 @@
-/* tayori 灰阶 Material You 体系
-   Material You 的质感（tonal 层级 / elevation 阴影 / 状态层 / 形状）用灰阶实现，
-   三色球（粉/水蓝/薄荷绿）是唯一彩色 accent */
-
 :root {
-  /* tonal 灰阶层级（Material You surface 系列） */
-  --surface: #ffffff;
-  --surface-dim: #fafafa;
-  --surface-variant: #f2f2f2;
-  --surface-container: #ececec;
-  --outline: #d9d9d9;
-  --outline-variant: #b3b3b3;
-  --on-surface: #111111;
-  --on-surface-variant: #4d4d4d;
-  /* elevation（Material 阴影层级） */
-  --elev-1: 0 1px 3px rgba(17, 17, 17, 0.08), 0 1px 2px rgba(17, 17, 17, 0.04);
-  --elev-2: 0 2px 6px rgba(17, 17, 17, 0.1), 0 1px 3px rgba(17, 17, 17, 0.06);
-  --elev-3: 0 6px 20px rgba(17, 17, 17, 0.12), 0 2px 6px rgba(17, 17, 17, 0.06);
-  /* 状态层（hover/active 黑色 alpha 覆盖） */
-  --state-hover: rgba(17, 17, 17, 0.05);
-  --state-active: rgba(17, 17, 17, 0.1);
-  /* 形状 */
-  --shape-lg: 28px;
-  --shape-md: 16px;
-  --shape-sm: 10px;
-  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif;
+  --bg: #f6efe7;
+  --bg-horizon: #f7e3d4;
+  --surface: rgba(255, 252, 248, 0.72);
+  --surface-glass: rgba(255, 252, 248, 0.42);
+  --surface-elevated: rgba(255, 252, 248, 0.78);
+  --ink: #1e1d24;
+  --ink-muted: #65626d;
+  --line: rgba(30, 29, 36, 0.11);
+  --line-strong: rgba(30, 29, 36, 0.28);
+  --shadow-soft: 0 8px 28px rgba(30, 29, 36, 0.06);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body {
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#app {
   margin: 0;
-  background: var(--surface);
-  color: var(--on-surface);
-  /* 手机端禁用下拉刷新手势（pull-to-refresh）——双屏切页手势不该被误触 */
-  overscroll-behavior-y: none;
-  overscroll-behavior: none;
+  padding: 0;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ---------- 阶梯淡入（stagger） ---------- */
-.fade-stagger > * {
-  opacity: 0;
-  animation: fade-up 0.7s ease forwards;
-}
-
-.fade-stagger > *:nth-child(1) { animation-delay: 0.05s; }
-.fade-stagger > *:nth-child(2) { animation-delay: 0.15s; }
-.fade-stagger > *:nth-child(3) { animation-delay: 0.25s; }
-.fade-stagger > *:nth-child(4) { animation-delay: 0.4s; }
-.fade-stagger > *:nth-child(5) { animation-delay: 0.55s; }
-.fade-stagger > *:nth-child(6) { animation-delay: 0.7s; }
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ---------- /heart ---------- */
-.heart-page {
-  position: relative; /* 窗口 absolute 居中的定位上下文 */
-  height: 100vh; /* 固定视口高（非 min-height）——200vh 双屏内容被裁剪，页面无滚动条 */
-  overflow: hidden;
-  background: var(--surface);
-}
-
-/* ── 双屏翻页舞台（自研 0 依赖——transform 平移翻页）──
-   200vh 两屏上下排：translateY(0) 显示屏 1，translateY(-100vh) 显示屏 2；
-   transition = Material decelerate（翻页节奏与 Heart.tsx TURN_MS=600 一致）；
-   animation:none：排除 fade-stagger 的 fade-up——其 transform 动画会覆盖翻页 transform
-   （动画优先级高于普通声明）——同时补回 opacity:1 保持可见（同 .stage-window 做法） */
-.scroll-stage {
-  height: 200vh;
-  transform: translateY(0);
-  transition: transform 600ms cubic-bezier(0.05, 0.7, 0.1, 1);
-  will-change: transform;
-  animation: none !important;
-  opacity: 1;
-}
-
-.scroll-stage.page-2 {
-  transform: translateY(-100vh);
-}
-
-.screen-1 {
-  position: relative; /* .stage-window/.heart-bg absolute 的定位上下文（原 .heart-page 承担） */
-  height: 100vh;
-  overflow: hidden;
-}
-
-.screen-2 {
-  position: relative;
-  height: 100vh;
-  overflow-y: auto; /* 屏 2 卡片区原生滚动——顶端向上滚才切回屏 1 */
-  /* WARNING: 与 .heart-bg 同款渐变灰（曾纯平色——翻页时两屏背景断层——
-     用户钦定：同一灰色背景） */
-  background:
-    radial-gradient(120% 90% at 15% 10%, var(--surface) 0%, var(--surface-dim) 45%, var(--surface-variant) 100%),
-    linear-gradient(180deg, var(--surface) 0%, var(--surface-variant) 100%);
-  /* WARNING: 关键：background-attachment: fixed——背景钉在视口，与屏 1 的 .heart-bg
-     （absolute inset 0，同样视口定位）是同一块灰度图层——滚动时不露 body 白底、
-     翻页瞬间两屏背景像素级一致。iOS Safari 不支持 fixed 时退化为 scroll（不更差） */
-  background-attachment: fixed;
-  box-shadow:
-    inset 0 0 120px var(--state-hover),
-    inset 0 0 40px rgba(17, 17, 17, 0.06);
-}
-
-/* ── 窗口舞台：logo + 三球 canvas 固定在同一容器（无边框窗口——设计尺寸 1280×720）──
-   fit 说明：JS 算 scale = min(视口宽/1280, 视口高/720)（fit 缩放）+ 拖拽偏移，
-   统一写 inline transform——CSS 只留居中锚点 + transform-origin + 层级；
-   居中：margin 负半宽/半高把窗口中心对准 left/top(50% = 屏幕中心)，
-   transform 不再需要 translate(-50%,-50%)，全部让给 scale/拖拽（transform-origin:center
-   → scale 以窗口中心缩放）。
-   animation:none：排除 fade-stagger 的 fade-up——其 transform 动画 fill 会覆盖 JS
-   的 inline transform（动画优先级高于普通声明）——同时补回 opacity:1 保持可见 */
-.stage-window {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 1280px;
-  height: 720px;
-  margin: -360px 0 0 -640px; /* 中心对齐 left/top（屏幕中心） */
-  transform-origin: center;
-  z-index: 2; /* 页面内容（.heart-main z4）之上、调试按钮（z9999）之下 */
-  animation: none !important;
-  opacity: 1;
-}
-
-/* 调试器拖窗口用（LogoDebug 类名契约——.stage-window.debug-grab） */
-.stage-window.debug-grab {
-  cursor: grab;
-}
-
-.stage-window.debug-grab:active {
-  cursor: grabbing;
-}
-
-.heart-bg {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 90% at 15% 10%, var(--surface) 0%, var(--surface-dim) 45%, var(--surface-variant) 100%),
-    linear-gradient(180deg, var(--surface) 0%, var(--surface-variant) 100%);
-  box-shadow:
-    inset 0 0 120px var(--state-hover),
-    inset 0 0 40px rgba(17, 17, 17, 0.06);
-}
-
-.balls-canvas {
-  position: absolute;
-  inset: 0; /* 相对 .stage-window 窗口（1280×720）——clientWidth/Height 固定舞台尺寸 */
-  width: 100%;
-  height: 100%;
-  z-index: 3; /* 窗口内最高——球盖 logo（.heart-logo z2）；窗口整体层级由 .stage-window 承担 */
-  pointer-events: none;
-}
-
-/* logo：全页唯一黑色（站主把去三球版 PNG 放 assets/logo.png 即可） */
-.heart-logo {
-  position: absolute;
-  /* 相对 .stage-window 窗口（1280×720 设计尺寸）——left/top 百分比以窗口为基准
-     （窗口舞台方案：锚点焊死在舞台坐标——随窗口整体缩放/拖拽，不随视口漂移）
-     焊死到卡片墙按钮中轴（用户钦定：文件夹图标任何宽度不偏离中轴） */
-  left: 44.65%; /* 人眼校准 2026-08-06（调试器拖拽值） */
-  top: 37.86%;
-  /* 位置锚定层：只锁中心点（left/top + translate(-50%,-50%)）——
-     与 logo 宽度完全解耦；图形偏心修正由内层 .heart-logo-img 单独承担 */
-  transform: translate(-50%, -50%);
-  z-index: 2; /* 窗口内 logo 层——低于 canvas(z3)——球盖 logo */
-  pointer-events: none;
-}
-
-.heart-logo-img {
-  display: block;
-  /* 窗口舞台：窗口固定 1280 宽——logo 不再跟视口缩放，196px 直接定死
-     （人眼校准上限——调试器 L/M 调宽） */
-  width: 196px;
-  height: auto;
-  /* 图形偏心修正层：透明边已裁切（logo.png 为 trimmed 版）——
-     图形原偏左 5px/偏下 9px（相对原画布 433x372）——transform % 相对
-     新画布（236x261）→ 补偿 2.119% / 3.448%——平移回原位置；
-     % 相对自身宽高——尺寸调整时图形中心不漂移 */
-  transform: translate(-2.119%, 3.448%);
-  filter: drop-shadow(0 8px 30px rgba(17, 17, 17, 0.1));
-}
-
-.heart-main {
-  position: relative;
-  z-index: 4;
-  pointer-events: none; /* 不拦截 logo 拖拽 */
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-bottom: max(2rem, 8vh); /* 下限保护——小窗（矮）内容不被挤没 */
-  text-align: center;
-}
-
-.heart-title {
-  font-size: clamp(1.4rem, 4.5vw, 2.6rem);
-  letter-spacing: 0.08em;
-  color: var(--on-surface);
-  margin: 0 0 0.6rem;
-  font-weight: 500;
-  width: 100%;
-}
-
-/* 打字机文字居中：text-align 方案（typed.js 接管后不依赖 flex）+
-   保底高度（长短句切换不跳动） */
-.typewriter-box {
-  display: block;
-  text-align: center;
-  min-height: 1.4em;
-  max-width: 92vw;
-  margin: 0 auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  contain: content; /* 打字重排隔离——不影响外部布局（canvas 动画不丢帧） */
-  transition: opacity 0.3s ease; /* 卡片墙展开时整块淡出（stop/start 保留进度） */
-}
-
-.typewriter-box.tw-faded {
-  opacity: 0;
-}
-
-/* 光标隐藏（typed.js 光标与字体不对齐，站主钦点） */
-.typed-cursor {
-  display: none !important;
-}
-
-.cursor {
-  animation: blink 1s step-end infinite;
-  color: var(--on-surface);
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-.heart-sub {
-  min-height: 1.6em;
-  font-size: 1.1rem;
-}
-
-/* emoji 打字机：与上方文字一致的淡入淡出（tw-faded 由 EmojiTyper 切换） */
-.heart-emoji {
-  display: inline-block;
-  min-height: 1.4em;
-  transition: opacity 0.3s ease;
-}
-
-.heart-emoji.tw-faded {
-  opacity: 0;
-}
-
-.heart-nav {
-  margin-top: 2.2rem;
-  pointer-events: auto; /* 导航区域保持可点 */
-}
-
-/* ── 文件夹按钮（屏 1 底部居中——现状 .card-wall-btn 拟物卡片堆样式扩展）──
-   点击 → 翻到屏 2（Heart.tsx go(1)）；hover 上浮反馈 */
-.folder-btn {
-  position: relative;
-  width: 64px;
-  height: 52px;
-  border: none;
-  border-radius: 10px;
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
   cursor: pointer;
-  background: linear-gradient(160deg, #fdfdfd 0%, #e8e8e8 55%, #d4d4d4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(17, 17, 17, 0.12),
-    0 6px 14px rgba(17, 17, 17, 0.18),
-    0 2px 4px rgba(17, 17, 17, 0.12);
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
 }
 
-/* 卡片堆：三层错落的卡片边缘（拟物核心） */
-.folder-btn::before,
-.folder-btn::after {
-  content: "";
+:where(a:any-link, button, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 14px;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #f2f2f2 0%, #dcdcdc 100%);
-  box-shadow: 0 2px 3px rgba(17, 17, 17, 0.15);
-}
-
-.folder-btn::before {
-  top: -7px;
-  transform: rotate(-2deg);
-  z-index: -1;
-}
-
-.folder-btn::after {
-  top: -13px;
-  transform: rotate(3deg);
-  z-index: -2;
-  background: linear-gradient(160deg, #e9e9e9 0%, #cfcfcf 100%);
-}
-
-.folder-btn:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(17, 17, 17, 0.12),
-    0 10px 22px rgba(17, 17, 17, 0.24),
-    0 3px 6px rgba(17, 17, 17, 0.14);
-}
-
-.folder-btn:active {
-  transform: translateY(1px) scale(0.97);
-  box-shadow:
-    inset 0 2px 6px rgba(17, 17, 17, 0.2),
-    0 2px 4px rgba(17, 17, 17, 0.1);
-}
-
-/* ── 拟物化卡片墙按钮（无文字，一叠卡片的立体质感）── */
-.card-wall-wrap {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  /* 抽屉：整个文件夹（按钮+卡片一体）上移展开 / 下移回位——M3 decelerate */
-  transition: transform 0.3s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-
-.card-wall-wrap.open {
-  transform: translateY(-220px);
-}
-
-.card-wall-btn {
-  position: relative;
-  width: 64px;
-  height: 52px;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  background: linear-gradient(160deg, #fdfdfd 0%, #e8e8e8 55%, #d4d4d4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(17, 17, 17, 0.12),
-    0 6px 14px rgba(17, 17, 17, 0.18),
-    0 2px 4px rgba(17, 17, 17, 0.12);
-  transition: transform 0.12s ease, box-shadow 0.2s ease;
-}
-
-/* 卡片堆：三层错落的卡片边缘（拟物核心） */
-.card-wall-btn::before,
-.card-wall-btn::after {
-  content: "";
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 14px;
-  border-radius: 6px;
-  background: linear-gradient(160deg, #f2f2f2 0%, #dcdcdc 100%);
-  box-shadow: 0 2px 3px rgba(17, 17, 17, 0.15);
-}
-
-.card-wall-btn::before {
-  top: -7px;
-  transform: rotate(-2deg);
-  z-index: -1;
-}
-
-.card-wall-btn::after {
-  top: -13px;
-  transform: rotate(3deg);
-  z-index: -2;
-  background: linear-gradient(160deg, #e9e9e9 0%, #cfcfcf 100%);
-}
-
-.card-wall-btn:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -2px 4px rgba(17, 17, 17, 0.12),
-    0 10px 22px rgba(17, 17, 17, 0.24),
-    0 3px 6px rgba(17, 17, 17, 0.14);
-}
-
-.card-wall-btn:active {
-  transform: translateY(1px) scale(0.97);
-  box-shadow:
-    inset 0 2px 6px rgba(17, 17, 17, 0.2),
-    0 2px 4px rgba(17, 17, 17, 0.1);
-}
-
-/* 卡片墙面板：scaleY 折叠（transform-origin: top——从顶部向下展开/关闭，方向与抽屉一致）
-   对称时序（站主钦点 trigger 式）：打开 = 上移 + 展开 + 文字淡出 全同时；
-   关闭 = 下移 + 折叠 + 文字淡入 全同时（无 delay——不对称是之前大便的根源） */
-.card-wall {
-  position: absolute;
-  top: calc(100% + 14px);
-  left: 50%;
-  transform: translateX(-50%) scaleY(0);
-  transform-origin: top center;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  width: min(92vw, 320px); /* 宽度响应：小屏不溢出、大屏不失控 */
-  max-height: min(60vh, 420px); /* 小屏（矮）高度不够时内部滚动 */
-  overflow-y: auto;
-  z-index: 50;
-  opacity: 0;
-  pointer-events: none;
-  /* 关闭：加速折叠 0.3s（与 wrap 下移同时） */
-  transition: transform 0.3s cubic-bezier(0.3, 0, 0.8, 0.15), opacity 0.2s ease;
-}
-
-.card-wall-open {
-  transform: translateX(-50%) scaleY(1);
-  opacity: 1;
-  pointer-events: auto;
-  /* 打开：减速展开 0.45s（与 wrap 上移同时，站主认可的打开节奏） */
-  transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease;
-}
-
-.wall-card {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding: 0.8rem 1.1rem;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--outline);
-  box-shadow: var(--elev-1);
-  color: var(--on-surface);
-  text-decoration: none;
-  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
-}
-
-.wall-card:hover {
-  background: var(--surface-variant);
-  box-shadow: var(--elev-2);
-  transform: translateY(-1px);
-}
-
-.wall-card:active {
-  background: var(--state-active);
-  transform: scale(0.98);
-}
-
-.wall-card-icon {
-  font-size: 1.4rem;
-  width: 2rem;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.wall-card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0; /* 窄屏：文字可收缩换行，不撑破卡片墙 */
-  text-align: left;
-}
-
-.wall-card-title {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.wall-card-desc {
-  font-size: 0.78rem;
-  color: var(--on-surface-variant);
-}
-
-/* ── 屏 2 卡片区（契约容器：.card-wall.screen2-card-wall——CardWall 组件渲染于此）──
-   覆盖 .card-wall 的"下拉折叠"默认值（absolute/left 50%/scaleY(0)/opacity:0/pointer-events:none
-   /overflow-y:auto/max-height/z-index）——.screen2-card-wall 是常驻大卡网格：
-   2 列自适应（auto-fill minmax）、纯白灰阶（颜色铁律：三球彩色除外） */
-.screen2-card-wall {
-  position: static;
-  left: auto;
-  top: auto;
-  width: 100%;
-  max-width: 960px;
-  max-height: none;
-  margin: 0 auto;
-  padding: max(6vh, 2.5rem) 2rem max(8vh, 3rem);
-  transform: none;
-  transform-origin: unset;
-  /* flex wrap 混合排版（浏览器原生——零依赖现成排版）：
-     完整卡 flex: 1 1 280px 伸展填满；icon-only 卡 flex: 0 0 auto
-     贴合图标比例（图标多大卡片就多大） */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.4rem;
-  z-index: auto;
-  opacity: 1;
-  overflow: visible;
-  pointer-events: auto;
-}
-
-/* 大卡（CardWall 渲染 .wall-card——类名契约——白底细边框圆角，无阴影/极浅） */
-.screen2-card-wall .wall-card {
-  flex: 1 1 280px;
-  min-width: 280px;
-  padding: 1.6rem 1.7rem;
-  border-radius: var(--shape-lg);
-  background: var(--surface);
-  border: 1px solid var(--outline);
-  box-shadow: none;
-  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-}
-
-.screen2-card-wall .wall-card:hover {
-  background: var(--surface-variant);
-  transform: translateY(-2px);
-  box-shadow: var(--elev-1);
-}
-
-.screen2-card-wall .wall-card:active {
-  background: var(--state-active);
-  transform: scale(0.99);
-}
-
-/* 文字自动收缩（用户钦定：不要省略号——放不下就缩小字号）：
-   nowrap + overflow hidden 防换行/溢出撑破卡片；字号缩小由
-   CardWall 的 FitText 组件（JS 测量二分）处理 */
-.screen2-card-wall .card-title,
-.screen2-card-wall .card-desc {
+  clip-path: inset(50%);
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   white-space: nowrap;
-  overflow: hidden;
-  max-width: 100%;
 }
 
-/* 图标：无底片裸图标（用户钦定——去掉灰色方底片，与卡片融合）；
-   icon 缺省不渲染（不做首字母 fallback） */
-.screen2-card-wall .cw-icon {
+.skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 16px;
+  z-index: 50;
+  padding: 8px 14px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  inset-block-start: 16px;
+}
+
+/* Sync threshold stone paper tone softly with active shot sky horizon */
+.heart-shell {
+  position: relative;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 700ms ease, color 500ms ease;
+}
+
+.heart-shell.shot-0 {
+  --bg: #f6ede4;
+  --bg-horizon: #f7e3d4;
+}
+
+.heart-shell.shot-1 {
+  --bg: #f5efe1;
+  --bg-horizon: #f5ebd1;
+}
+
+.heart-shell.shot-2 {
+  --bg: #f5e8ee;
+  --bg-horizon: #f5dbe6;
+}
+
+.heart-shell.shot-3 {
+  --bg: #e5eff0;
+  --bg-horizon: #dbf0f2;
+}
+
+/* ── Full-Bleed Architectural Diorama Stage ────────────────────────────── */
+
+.hero-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(540px, 86dvh, 900px);
+  overflow: clip;
+  background: var(--bg-horizon);
+}
+
+/* Soft horizon mist melting the WebGL sky bottom into the threshold stone */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 88px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+  z-index: 3;
+}
+
+.hero-stage canvas {
+  display: block;
+}
+
+/* ── Whisper-Quiet Gallery Header Chrome ────────────────────────────────── */
+
+.hero-top {
+  position: absolute;
+  inset-block-start: max(18px, env(safe-area-inset-top));
+  inset-inline: clamp(18px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.hero-top > * {
+  pointer-events: auto;
+}
+
+.hero-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 24px;
+  min-block-size: 28px;
+  max-inline-size: min(60vw, 360px);
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgba(30, 29, 36, 0.78);
+  transition: color 200ms ease;
+}
+
+.hero-title:hover {
+  color: var(--ink);
+}
+
+.hero-motif {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.hero-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hero-caret {
+  inline-size: 1.5px;
+  block-size: 13px;
+  background: var(--ink);
+  flex: none;
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 0.85;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.face-switch,
+.pause-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 30px;
+  border-radius: 6px;
+  background: var(--surface-glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.face-switch {
+  gap: 2px;
+  padding-inline: 4px;
+}
+
+.face-step {
+  min-inline-size: 26px;
+  min-block-size: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  min-width: 2.4rem;
-  color: var(--on-surface);
-  font-size: 1.5rem;
-  font-weight: 600;
+  border-radius: 4px;
+  font-size: 15px;
   line-height: 1;
 }
 
-/* 箭头：右侧淡灰——hover 变深 + 微移 */
-.screen2-card-wall .card-arrow {
-  margin-left: auto;
-  color: var(--outline-variant);
-  font-size: 1.1rem;
-  transition: color 0.2s, transform 0.2s;
-}
-.screen2-card-wall .wall-card:hover .card-arrow {
-  color: var(--on-surface);
-  transform: translateX(3px);
+.face-step:hover {
+  background: rgba(30, 29, 36, 0.08);
 }
 
-/* 仅图标卡片（config 只有 icon 无文字）：贴合图标比例的小方卡——
-   flex: 0 0 auto 宽度由内容撑开 + aspect-ratio 1/1 成正方形
-   （图标多大卡片就多大——用户钦定） */
-.screen2-card-wall .icon-only {
-  flex: 0 0 auto;
-  width: fit-content;
-  aspect-ratio: 1 / 1;
-  align-items: center;
-  justify-content: center;
-  padding: 1.2rem;
-  min-width: 0;
-}
-.screen2-card-wall .icon-only .cw-icon {
-  min-width: 0;
-}
-
-/* 幽灵占位卡：虚线灰边透明底（非链接——凑满网格、暗示更多内容） */
-.screen2-card-wall .placeholder {
-  border-style: dashed;
-  background: transparent;
-  box-shadow: none;
-  color: var(--outline-variant);
-  cursor: default;
-}
-.screen2-card-wall .placeholder:hover {
-  background: transparent;
-  transform: none;
-  box-shadow: none;
-}
-.screen2-card-wall .placeholder .cw-icon {
-  color: var(--outline-variant);
-}
-
-/* Material You 卡片：大圆角 + elevation + 状态层 */
-.card {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 1.2rem 1.3rem;
-  background: var(--surface);
-  border: 1px solid var(--outline);
-  border-radius: var(--shape-lg);
-  text-decoration: none;
-  color: inherit;
-  box-shadow: var(--elev-1);
-  transition: background 0.2s, box-shadow 0.15s, transform 0.15s;
-}
-
-.card:hover {
-  background: var(--surface-variant);
-  box-shadow: var(--elev-2);
-  transform: translateY(-2px);
-}
-
-.card:active {
-  background: var(--state-active);
-  box-shadow: var(--elev-1);
-}
-
-.card-icon {
-  font-size: 1.7rem;
-  width: 2.4rem;
+.face-tag {
+  min-inline-size: 22px;
   text-align: center;
-  flex-shrink: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
 }
 
-.card-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
+.pause-toggle {
+  min-inline-size: 30px;
+  justify-content: center;
 }
 
-.card-title {
-  font-weight: 600;
-  font-size: 1rem;
+.pause-toggle:hover {
+  border-color: var(--line-strong);
 }
 
-.card-desc {
-  font-size: 0.82rem;
-  color: var(--outline-variant);
+.pause-toggle.is-paused {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
 }
 
-/* ---------- 响应式：电视 → 手机 ---------- */
+/* ── Lower Stage Horizon Thread ────────────────────────────────────────── */
 
-/* 电视 / 大屏（≥1920）：更大 logo、更大字、更深氛围 */
-@media (min-width: 1920px) {
-  .heart-logo {
-    font-size: 8rem;
-  }
-  .heart-title {
-    font-size: 3.2rem;
-  }
-  .heart-nav {
-    margin-top: 3rem;
-  }
-}
-
-/* 手机（<600）：紧凑布局（logo 宽度统一连续 min(70vw,70vh,460px)——任意
-   窗口平滑缩放，无断点跳变——曾 80vw 覆盖造成"两种大小"） */
-@media (max-width: 600px) {
-  .heart-main {
-    padding-bottom: 10vh;
-  }
-  .heart-title {
-    font-size: 1.3rem;
-  }
-  .card-grid {
-    grid-template-columns: 1fr;
-  }
-  .screen2-card-wall {
-    padding: max(4vh, 1.5rem) 1.2rem max(6vh, 2rem);
-    gap: 1rem;
-  }
-  .screen2-card-wall .wall-card {
-    flex-basis: 100%;
-    min-width: 0;
-  }
-}
-
-
-
-/* ---------- web-ui（Preact）补充 ---------- */
-
-/* typed.js 光标（原 .cursor 由 typed.js 的 .typed-cursor 替代） */
-.typed-cursor {
-  animation: blink 1s step-end infinite;
-  color: var(--on-surface);
-}
-
-/* 拖尾切换按钮（原 balls.rs 内联创建 → CSS class） */
-.trail-toggle {
-  /* 无字幽灵按钮（用户钦定）：默认只有左+下的朦胧灰阶（本体几乎不可见）——
-     hover 慢慢浮起微左上；点击方形波纹扩散生效；hover/active 用 inset
-     内部灰阶渗入表达（不要黑边——用户钦定：灰阶渗入） */
-  position: fixed;
-  right: 26px;
-  bottom: 26px;
-  width: 52px;
-  height: 40px;
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  opacity: 0.55;
-  /* 左+下朦胧灰阶（唯一可见） */
-  box-shadow:
-    -3px 3px 8px rgba(0, 0, 0, 0.06),
-    -7px 7px 18px rgba(0, 0, 0, 0.04);
-  cursor: pointer;
-  padding: 0;
-  transition:
-    transform 0.4s cubic-bezier(0.2, 0, 0, 1),
-    opacity 0.4s ease,
-    box-shadow 0.4s ease;
-}
-.trail-toggle:hover {
-  /* 慢慢从右下浮起到微微左上——灰阶从内部边缘渗入（inset） */
-  transform: translate(-8px, -8px);
-  opacity: 1;
-  box-shadow:
-    -1px 1px 6px rgba(0, 0, 0, 0.08),
-    -4px 4px 14px rgba(0, 0, 0, 0.05),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.07),
-    inset 0 0 12px rgba(0, 0, 0, 0.045);
-}
-.trail-toggle.active {
-  /* 显色 = 深灰渗入更深（灰阶内显色——铁律） */
-  box-shadow:
-    -1px 1px 6px rgba(0, 0, 0, 0.14),
-    -4px 4px 14px rgba(0, 0, 0, 0.1),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.13),
-    inset 0 0 16px rgba(0, 0, 0, 0.08);
-}
-.trail-toggle.active:hover {
-  box-shadow:
-    -1px 1px 6px rgba(0, 0, 0, 0.16),
-    -4px 4px 14px rgba(0, 0, 0, 0.12),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.18),
-    inset 0 0 18px rgba(0, 0, 0, 0.1);
-}
-/* 点击方形波纹（从按钮周围扩散——用户钦定：三色渐变——粉→蓝→绿
- * 三球彩色系——设计的一部分——非 UI 彩色） */
-.trail-toggle-ripple {
+.hero-stage-foot {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 32px;
-  transform: translate(-50%, -50%) scale(0.2);
-  border: 2px solid transparent;
-  /* 渐变边框技巧：padding-box 白底（内部透明感）+ border-box 三色渐变 */
-  background:
-    linear-gradient(#ffffff, #ffffff) padding-box,
-    linear-gradient(135deg, #f472b6, #38bdf8, #4ade80) border-box;
-  border-radius: 3px;
-  animation: trail-ripple 0.6s cubic-bezier(0.2, 0, 0, 1) forwards;
+  inset-block-end: 18px;
+  inset-inline: clamp(18px, 3vw, 36px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 6;
   pointer-events: none;
 }
-@keyframes trail-ripple {
+
+.stage-thread-cue {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 32px;
+  min-block-size: 40px;
+  padding: 4px 10px;
+  color: rgba(30, 29, 36, 0.45);
+  transition: color 220ms ease, transform 220ms var(--ease-out);
+}
+
+.stage-thread-cue:hover {
+  color: var(--ink);
+  transform: translateY(3px);
+}
+
+.stage-thread-line {
+  inline-size: 1px;
+  block-size: 22px;
+  background: linear-gradient(to bottom, transparent, currentColor);
+}
+
+/* ── Orb Bonk Screen Shake & Ceramic Shatter ───────────────────────────── */
+
+@keyframes stage-shake-light {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-4px, 3px, 0);
+  }
+  50% {
+    transform: translate3d(4px, -2px, 0);
+  }
+  75% {
+    transform: translate3d(-2px, -2px, 0);
+  }
+}
+
+@keyframes stage-shake-hard {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  15% {
+    transform: translate3d(-9px, 5px, 0);
+  }
+  30% {
+    transform: translate3d(8px, -6px, 0);
+  }
+  45% {
+    transform: translate3d(-6px, -4px, 0);
+  }
+  65% {
+    transform: translate3d(5px, 4px, 0);
+  }
+  85% {
+    transform: translate3d(-2px, 1px, 0);
+  }
+}
+
+.hero-stage.is-shake-light {
+  animation: stage-shake-light 0.18s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.hero-stage.is-shake-hard {
+  animation: stage-shake-hard 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.shatter-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  z-index: 14;
+}
+
+.shatter-burst {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+}
+
+@keyframes shard-fly {
   0% {
-    transform: translate(-50%, -50%) scale(0.2);
-    opacity: 0.7;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   100% {
-    transform: translate(-50%, -50%) scale(2.4);
     opacity: 0;
+    transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot)) scale(0.45);
   }
 }
 
-/* ---------- 打字机文字淡出（卡片墙展开时，站主钦点不做粉碎） ---------- */
-.scatter-char {
-  display: inline-block;
-  transition: opacity 0.3s ease;
+.shard {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 8px;
+  background: var(--shard-color, #eb95a4);
+  border: 1px solid rgba(30, 29, 36, 0.45);
+  clip-path: polygon(15% 0%, 100% 25%, 75% 100%, 0% 70%);
+  animation: shard-fly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.scatter-char.fading {
-  opacity: 0;
+.shard-0 {
+  --tx: -64px;
+  --ty: -52px;
+  --rot: -140deg;
+}
+.shard-1 {
+  --tx: 58px;
+  --ty: -68px;
+  --rot: 170deg;
+}
+.shard-2 {
+  --tx: -82px;
+  --ty: 18px;
+  --rot: -210deg;
+}
+.shard-3 {
+  --tx: 76px;
+  --ty: 24px;
+  --rot: 120deg;
+}
+.shard-4 {
+  --tx: -28px;
+  --ty: 78px;
+  --rot: -95deg;
+}
+.shard-5 {
+  --tx: 32px;
+  --ty: 84px;
+  --rot: 230deg;
+}
+.shard-6 {
+  --tx: -14px;
+  --ty: -88px;
+  --rot: 85deg;
+}
+.shard-7 {
+  --tx: 94px;
+  --ty: -16px;
+  --rot: -170deg;
+}
+.shard-8 {
+  --tx: -52px;
+  --ty: 54px;
+  --rot: 145deg;
+}
+.shard-9 {
+  --tx: 12px;
+  --ty: 52px;
+  --rot: -65deg;
 }
 
-/* ── 小窗适配（窄/矮窗口——排版不崩；logo 连续缩放——曾 52vw 覆盖跳变）── */
-@media (max-width: 560px), (max-height: 560px) {
-  /* 小窗不做了（用户钦定 2026-08-06）：logo 统一大屏配置
-     （min(70vw,70vh,196px)/44.65%——小窗不做特殊适配——球锚点固定大屏值） */
-  .heart-title {
-    font-size: clamp(1.1rem, 5.2vw, 1.8rem);
-    margin-bottom: 0.4rem;
+/* ── Classic Touhou Spell Card Cut-In (click-through, un-dismissable) ──── */
+
+@keyframes spell-cutin-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(48px, -50%, 0) skewX(-10deg) scaleY(0.86);
   }
-  .heart-main {
-    padding-bottom: max(1.2rem, 4vh);
+  18% {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) skewX(-10deg) scaleY(1);
   }
-  .heart-nav {
-    margin-top: 1.2rem;
+  84% {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0) skewX(-10deg) scaleY(1);
   }
-  .card-wall-wrap.open {
-    transform: translateY(-170px); /* 小窗展开距离收敛（不顶出屏） */
-  }
-  .heart-sub {
-    font-size: 1rem;
+  100% {
+    opacity: 0;
+    transform: translate3d(-40px, -50%, 0) skewX(-10deg) scaleY(0.95);
   }
 }
 
-/* 小屏（≤480）：卡片墙 gap/padding 略减（保持纯白灰阶） */
-@media (max-width: 480px) {
-  .card-wall {
-    gap: 0.4rem;
-  }
-  .wall-card {
-    gap: 0.6rem;
-    padding: 0.65rem 0.85rem;
-  }
+.spell-cutin {
+  position: absolute;
+  inset-inline: -4%;
+  inset-block-start: 46%;
+  z-index: 18;
+  pointer-events: none;
+  user-select: none;
+  animation: spell-cutin-enter 2.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* ── logo 调试器（人眼校准——拖拽/缩放/复制参数）── */
-/* 调试模式：logo 可拖拽（原 pointer-events: none——调试时放开） */
-.heart-logo.debug-grab {
-  pointer-events: auto;
-  cursor: grab;
-}
-
-.heart-logo.debug-grab:active {
-  cursor: grabbing;
-}
-
-/* ── 调试中心：模式切换 + 小球可拖标记 ── */
-.logo-debug-modes {
+.spell-ribbon {
+  position: relative;
   display: flex;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 14px;
+  padding-inline: clamp(24px, 7vw, 88px);
+  background: linear-gradient(
+    90deg,
+    rgba(18, 17, 22, 0.12) 0%,
+    rgba(18, 17, 22, 0.92) 18%,
+    rgba(18, 17, 22, 0.94) 82%,
+    rgba(18, 17, 22, 0.12) 100%
+  );
+  border-block-start: 2px solid var(--spell-color);
+  border-block-end: 2px solid var(--spell-color);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.34);
+  color: #f6f6f7;
 }
 
-.logo-debug-mode {
-  flex: 1;
-  padding: 4px 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #fff;
-  color: var(--on-surface);
-  cursor: pointer;
-  font-size: 12px;
+.spell-lines {
+  position: absolute;
+  inset: 4px 0;
+  border-block-start: 1px dashed rgba(255, 255, 255, 0.18);
+  border-block-end: 1px dashed rgba(255, 255, 255, 0.18);
+  pointer-events: none;
 }
 
-.logo-debug-mode.active {
-  background: #eee;
-  border-color: #999;
+.spell-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: skewX(10deg);
+}
+
+.spell-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--spell-color);
+}
+
+.spell-title {
+  font-size: clamp(1.1rem, 0.9rem + 1.4vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.spell-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.spell-digit {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 1.8rem + 3vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--spell-color);
+  text-shadow: 0 0 20px color-mix(in srgb, var(--spell-color) 65%, transparent);
+  transform: skewX(10deg);
+}
+
+/* ── Silent Threshold & Hidden Gondel Markdown Terminal ────────────────── */
+
+.shell-section {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+
+.shell-inner {
+  max-inline-size: 860px;
+  margin-inline: auto;
+  padding-block: clamp(44px, 7dvh, 76px) max(84px, 12dvh, env(safe-area-inset-bottom));
+  padding-inline: clamp(20px, 5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.shell-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Sole triad monolith seal — etched stone shards, subtle until orbs shatter */
+.triadic-seal {
+  flex: none;
+  opacity: 0.85;
+}
+
+.triadic-facet {
+  opacity: 0.42;
+  stroke: rgba(30, 29, 36, 0.32);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+  transition: opacity 260ms ease, stroke 260ms ease, transform 260ms var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.triadic-facet.is-cracked {
+  opacity: 1;
+  stroke: rgba(30, 29, 36, 0.85);
+  stroke-width: 1.25;
+}
+
+.shell-oneliner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-block-size: 32px;
+  min-inline-size: 0;
+  cursor: text;
+  font-family: var(--font-mono);
+  font-size: clamp(0.84rem, 0.8rem + 0.2vw, 0.94rem);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.shell-input-echo {
+  margin-inline-start: 8px;
+  padding-inline: 5px;
+  border-block-end: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  letter-spacing: 0.18em;
+}
+
+.shell-caret {
+  margin-inline-start: 2px;
+}
+
+.shell-hidden-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: text;
+  font-size: 16px;
+}
+
+.shell-fake-msg {
+  padding-inline-start: 44px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #a9493b;
+}
+
+.shell-prompt-prefix {
+  margin-inline-end: 6px;
+  opacity: 0.55;
+}
+
+.shell-markdown-wrap {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: clamp(14px, 2.5vw, 22px);
+}
+
+.shell-md-stream {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.shell-stream-cursor {
+  display: inline-block;
+  color: var(--ink-muted);
+  animation: caret-blink 0.8s steps(1) infinite;
+}
+
+/* Modern container-query responsive table with sticky header */
+.shell-table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+}
+
+.shell-md-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.shell-md-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: rgba(255, 252, 248, 0.92);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.shell-md-table th,
+.shell-md-table td {
+  text-align: start;
+  padding-block: 10px;
+  padding-inline: 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+.shell-md-table tbody th {
   font-weight: 600;
 }
 
-.logo-debug-pre {
-  margin: 4px 0;
-  padding: 6px 8px;
-  border: 1px solid #eee;
+.shell-md-table tbody tr:hover {
+  background: rgba(30, 29, 36, 0.035);
+}
+
+.shell-md-table a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-block-size: 24px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.shell-md-table .col-idx {
+  color: var(--ink-muted);
+  inline-size: 46px;
+}
+
+.shell-md-table .col-route code {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.shell-md-table .col-note {
+  color: var(--ink-muted);
+}
+
+@container (inline-size < 520px) {
+  .shell-md-table,
+  .shell-md-table thead,
+  .shell-md-table tbody,
+  .shell-md-table tr,
+  .shell-md-table th,
+  .shell-md-table td {
+    display: block;
+  }
+
+  .shell-md-table thead {
+    display: none;
+  }
+
+  .shell-md-table tbody tr {
+    padding-block: 10px;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .shell-md-table th,
+  .shell-md-table td {
+    padding-block: 3px;
+    padding-inline: 0;
+    border-block-end: 0;
+  }
+
+  .shell-md-table td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--ink-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+
+.shell-table-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 12px;
+}
+
+.shell-replay-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  min-block-size: 28px;
+  padding: 4px 10px;
   border-radius: 6px;
-  background: #fafafa;
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  color: #555;
-  white-space: pre-wrap;
-  max-width: 220px;
 }
 
-/* 小球可拖标记（灰圈——canvas 之上最高层） */
-.ball-drag-mark {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px; /* 中心对齐 */
-  border: 2px solid #aaa;
-  border-radius: 50%;
-  background: rgba(180, 180, 185, 0.35);
-  cursor: move;
-  touch-action: none;
-  z-index: 100000;
-  box-sizing: border-box;
+.shell-replay-btn:hover {
+  color: var(--ink);
+  background: rgba(30, 29, 36, 0.06);
 }
 
-.ball-drag-mark:hover {
-  background: rgba(140, 140, 145, 0.55);
-  border-color: #777;
-}
-
-/* ── 屏 2 回程提示箭头（自研——纯白+灰阶——5s 周期出现闪一闪+跳动）── */
-.scroll-hint {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #E4E4E7;
-  background: #FFFFFF;
-  box-shadow: 0 2px 8px #0000000D;
-  color: #A1A1AA;
-  cursor: pointer;
+.wall-rights {
   display: flex;
   align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-  padding: 0;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(30, 29, 36, 0.45);
+  padding-block-start: 8px;
 }
-.scroll-hint.show {
-  opacity: 1;
-  pointer-events: auto;
+
+.wall-rights a {
+  color: inherit;
+  text-decoration: none;
+  min-block-size: 24px;
+  display: inline-flex;
+  align-items: center;
 }
-.scroll-hint-arrow {
-  display: block;
-  animation: hint-bounce 1.2s ease-in-out infinite;
+
+.wall-rights a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.scroll-hint.show .scroll-hint-arrow {
-  animation: hint-flash 0.45s ease-out, hint-bounce 1.2s 0.45s ease-in-out infinite;
+
+/* ── Coarse Pointer Touch Targets & Small Screens ──────────────────────── */
+
+@media (pointer: coarse) {
+  .face-step,
+  .pause-toggle,
+  .shell-replay-btn {
+    min-inline-size: 36px;
+    min-block-size: 36px;
+  }
 }
-@keyframes hint-flash {
-  0%   { opacity: 0; transform: translateY(0); }
-  45%  { opacity: 1; }
-  70%  { opacity: 0.35; }
-  100% { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 640px) {
+  .hero-stage {
+    block-size: clamp(480px, 82dvh, 720px);
+  }
+
+  .hero-title {
+    max-inline-size: calc(100% - 120px);
+  }
+
+  .hero-stage-foot {
+    justify-content: center;
+  }
+
+  .shell-fake-msg {
+    padding-inline-start: 0;
+  }
 }
-@keyframes hint-bounce {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-7px); }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-caret,
+  .shell-stream-cursor {
+    animation: none;
+  }
+
+  .hero-stage.is-shake-light,
+  .hero-stage.is-shake-hard,
+  .shard {
+    animation: none;
+  }
 }

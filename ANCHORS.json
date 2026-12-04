@@ -1,0 +1,99 @@
+{
+  "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
+  "knobs_sha256": "4b18abb57c49583f22ea10c330b7689752e86698ceac04b2f2bd8fb5a19aef35",
+  "local_scripts": {
+    "reflect-local/check_repo_gates.py": "f34623b2d391fe1754d075ba4dc1597643787ea709dda8e307e314ca5b0e5eca",
+    "reflect-local/hook.py": "7b743f4ca7cd3afeede891839e4df69f93f9f8c2289cd4c7253d0582b54de421",
+    "reflect-local/measure_deploy.py": "7f7be453505a3b66a9052e9e433282b87d685c11d5d336ee7e01dbf64863b343",
+    "reflect-local/principles.json": "1a0c4e63df6a284be705d8f3dc94dd13353725e24a593781de17ede96a1f7df5"
+  },
+  "lock_core": true,
+  "off_gates": [
+    "check_ab.py",
+    "check_instruments.py",
+    "check_locks.py",
+    "check_pins.py",
+    "check_world.py",
+    "doctor.py"
+  ],
+  "policy_files": {
+    "invariants.json": "5d6d89e160311c31391830274b7dda375c8f9e8c702ca9b50e0b128d9b2616db",
+    "right.json": "e991b7ba7145f19573ac6a4304817f97d651f7539ca15e56e904a469c243fcab",
+    "secrets.json": "846df20b06608e994fc43a792e06d5ec85aac524a21ede3fc35ee35e7024639a"
+  },
+  "principles": {
+    "no_principles": false,
+    "principles_md_sha256": "5839a4d7b1ef69a98daa88a8835a27fe41aca7b86199519b3216f6c4d8f4e715"
+  },
+  "questions": {
+    "questions/01-hedge-effective-not-dead.md": {
+      "body_sha256": "b332ede14b8408f1aa6821061ec0ec5b94084e088706f27c5c3205e150a8c812",
+      "settling": "`python3 -c \"import time,urllib.request,sys;ok=all((lambda t0: (urllib.request.urlopen('https://isui.ren/repo/Octave/',timeout=45).status==200 and time.monotonic()-t0<10))(time.monotonic()) for _ in range(5));sys.exit(0 if ok else 1)\"` -- rc=0 => 对冲有效（无慢于 10s 的请求），代码保留；rc!=0 => 复现卡顿，回到「死代码」判断并删除对冲段。",
+      "sha256": "f3503977058bedd10b1cd934caff42aef2086ce1717074b98e4f97a1c0681c9f",
+      "status": "resolved"
+    },
+    "questions/01-hedge-ineffective-in-code.md": {
+      "body_sha256": "47f8041571bc763b00b04b1cc1822f6f4640588bc3fddc754dfea9871312cb32",
+      "settling": "`python3 -c \"import sys;sys.exit(0 if 'HEDGE_DELAY_MS' in open('site-root/middleware.js',encoding='utf-8').read() else 1)\"` -- rc=0 => 对冲代码仍在线上且复测有效，本悬案结案；rc!=0 => 对冲代码已被删除，需重新评估。",
+      "sha256": "959453d7561b044489ee113006f5a9c029f92765647db37f5b9b7e92ae9d5f98",
+      "status": "resolved"
+    },
+    "questions/02-3d-triad-comfort-without-logo.md": {
+      "body_sha256": "46207e4806f436050dc34e14c8b31dd65521b9c514f81b5bce185bfc62061e64",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','all_eight_optical_seams']);r2=subprocess.run(['python3','reflect-local/check_repo_gates.py']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 8面视错觉接缝对齐与去标志底盘均成立; rc!=0 => 接缝断言或仓库守卫失败",
+      "sha256": "d1b23fe850f206238dc4cbb5a361328d372c934b8b52803e186104cbb91bc1c4",
+      "status": "resolved"
+    },
+    "questions/03-unified-directory-card-wall.md": {
+      "body_sha256": "7123d36e373087931d0c146283923b0f3843815ca563842e80712ec28701836f",
+      "settling": "不存在 -- 本票第一交付物：定稿同页指引布局、子站目录数据源及 `/Bahnhof/` 路由处置并在 `reflect-local/check_repo_gates.py` 与 `invariants.json` 固化约束后，将本问转为 resolved",
+      "sha256": "7c54437ab9868594146151d630c5e3c78138984a1eae2782c7ebe905c1dcb8f4",
+      "status": "ready-for-human"
+    },
+    "questions/04-open-source-commit-pulse.md": {
+      "body_sha256": "5bdc497f20d7b6946534c54e002c85d755da7f70e1056a2adabc5fef998c230b",
+      "settling": "不存在 -- 本票第一交付物：选定提交聚合链路与仓库范围并落地产物或边缘代理后，补充可复跑的构建/接口健康校验并确认 UI 展示清晰无噪音，随后将本问转为 resolved",
+      "sha256": "12e2ec32d6813856ef4440b5007b6bc7dfef3e129919e6d1a133ce435c81df21",
+      "status": "ready-for-human"
+    },
+    "questions/05-agpl-license-compliance.md": {
+      "body_sha256": "46fcf56e7c11b55ad997f8ff9c0748367849da390b9708a8c477ec74e8fb18b5",
+      "settling": "`python3 zreflect/check_right.py && python3 reflect-local/check_repo_gates.py` -- rc=0 => 源码 SPDX 声明与 AGPL-3.0 合规入口均有效；rc!=0 => 元数据漂移或合规护栏损坏",
+      "sha256": "c68f50a973e69b42725bc3864bde10084f69b16e23f31f419e32aaa497cfe5d9",
+      "status": "resolved"
+    },
+    "questions/06-rail-physics-triad-encounters.md": {
+      "body_sha256": "e6437e3de11e8729a0dc7cf70d81aa0962a61c067ff22292785b123c7102fd85",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','rigid_stone_orbs']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','encounter_emits']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 刚体石球轨道无形变无NaN与偶遇同色爱心单测全过; rc!=0 => 轨道物理或偶遇逻辑回归",
+      "sha256": "322d0cef9c1b804b5acd486db67bb7691bc8523dc8f123f212f3a076b481ff4f",
+      "status": "resolved"
+    },
+    "questions/07-geolocation-solar-monochrome-lighting.md": {
+      "body_sha256": "296b7727d6c300b9713d2b48995a9216458c54c70267903631250fbb4d7c4635",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','solar::tests']);r2=subprocess.run(['node','--check','site-root/edge-functions/api/geo.js']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 跨经纬日落/极昼极夜/夜间月色与边缘geo接口均通过; rc!=0 => 日照算法或/api/geo异常",
+      "sha256": "83b0d0d0e535dc6e42f1353839c3497b25505334bc111b6d8b4e10c565a452e2",
+      "status": "resolved"
+    },
+    "questions/08-grayscale-flora-signs-and-micro-physics.md": {
+      "body_sha256": "7e60c0a7f9938c8e87c8b68c54d38821c3296cb3b8711d0f5c8a8e49d1c78c1e",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','excited_props_converge']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','tower_geometry_uses_strict_achromatic']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 严格灰白小品、水池火盆生成与弹簧阻尼收敛均成立; rc!=0 => 灰阶纪律或阻尼稳态破坏",
+      "sha256": "aeffd15d719db27103232fe1cb70a0eb3df987947ccbdfadd9adbf8f6c4f9b5b",
+      "status": "resolved"
+    },
+    "questions/09-wall-carved-inscriptions-and-zoom.md": {
+      "body_sha256": "14122dcfabcd4152d22f8a97ac2541dcf35505545b21bb385a7b1e3ebdeddccc",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','projected_plaques_hit_test']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','engine_lifecycle_switches_faces']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 石刻投影命中、放大退回状态机与Source贴合链路成立; rc!=0 => 墙刻投影或检视状态机回归",
+      "sha256": "c16cce076db1743359cfd8481d378be6960abd28fafdf2cf7bb93183b41d44c4",
+      "status": "resolved"
+    }
+  },
+  "questions_dir": "questions",
+  "repo": "ArchivalEra/isui.ren-heart",
+  "revoked_ids": [],
+  "schema": 2,
+  "suite_seq": 33,
+  "suite_tree_sha256": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
+  "upstream_ref": "refs/heads/main",
+  "upstream_repo": "ArchivalEra/Einfacht",
+  "upstream_workflow": "ArchivalEra/Einfacht/.github/workflows/attest-suite.yml"
+}

@@ -62,26 +62,37 @@ def _entry_missing_fields(entry):
             for f in REQUIRED_FIELDS if not entry.get(f)]
 
 
+def _sha_problems(entry, path, form, hasher):
+    import re  # noqa: PLC0415
+    want = entry.get("sha256")
+    if not want:
+        return [] if form == "dir" else [M("locks.no_sha256", name=entry["name"])]
+    if not isinstance(want, str) or not re.fullmatch(r"[0-9a-f]{64}", want):
+        return [M("locks.sha_mismatch", name=entry["name"],
+                  declared=str(want)[:12], actual="invalid-sha256")]
+    got = hasher(path)
+    if got != want:
+        return [M("locks.sha_mismatch", name=entry["name"],
+                  declared=want[:12], actual=got[:12])]
+    return []
+
+
 def _check_one(entry, hasher, root):
     """Check one locked entry. Returns `(problem list, skip list)`."""
     missing = _entry_missing_fields(entry)
     if missing:
         return missing, []
+    if entry.get("optional"):
+        return [M("gate.optional_forbidden", name=entry["name"])], []
     path = gate.repo_path(entry["file"], root)
     if not os.path.exists(path):
-        if entry.get("optional"):
-            return [], [M("locks.absent_optional", name=entry["name"])]
         return [M("locks.file_missing", name=entry["name"], path=path)], []
-    want = entry.get("sha256")
-    if not want:
-        if (entry.get("form") or "file") == "dir":
-            return [], []                     # dir form: existence only
-        return [M("locks.no_sha256", name=entry["name"])], []
-    got = hasher(path)
-    if got != want:
-        return [M("locks.sha_mismatch", name=entry["name"],
-                  declared=want[:12], actual=got[:12])], []
-    return [], []
+    form = entry.get("form") or "file"
+    if form not in ("file", "dir"):
+        return [M("locks.bad_form", name=entry["name"], form=str(form))], []
+    if (form == "dir" and not os.path.isdir(path)) or (form == "file" and not os.path.isfile(path)):
+        return [M("locks.file_missing", name=entry["name"], path=path)], []
+    return _sha_problems(entry, path, form, hasher), []
 
 
 def check(spec, hasher=gate.sha256_file, root=None):
@@ -94,8 +105,10 @@ def check(spec, hasher=gate.sha256_file, root=None):
     context. Problems and skips are concatenated in entry order.
     """
     root = repo() if root is None else root
-    locked = spec.get("locked") or spec.get("sources") or []
-    if not locked:
+    if not isinstance(spec, dict):
+        return [M("locks.spec_broken", name="locks.json", error="spec must be an object")], []
+    locked = spec.get("locked") if spec.get("locked") is not None else spec.get("sources")
+    if not isinstance(locked, list) or not locked:
         return [M("locks.empty")], []
     problems, skips = [], []
     for entry in locked:
@@ -135,8 +148,8 @@ def _cases():
     spec = {"locked": [
         {"name": "glpk", "url": "u", "file": g, "sha256": good},
         {"name": "lapack", "url": "u", "file": lp, "form": "dir"},
-        {"name": "mesa", "url": "u", "file": "nope.tar.xz", "optional": True},
     ]}
+    opt_bad = {"locked": [{"name": "mesa", "url": "u", "file": "nope.tar.xz", "optional": True}]}
     bad_hash = {"locked": [{"name": "glpk", "url": "u",
                             "file": g, "sha256": "0" * 64}]}
     missing = {"locked": [{"name": "glpk", "url": "u", "file": "nope.tar.gz",
@@ -144,14 +157,11 @@ def _cases():
     no_sha = {"locked": [{"name": "glpk", "url": "u", "file": g}]}
     empty: dict[str, list[Any]] = {"locked": []}
     return [
-        ("locks.resolve_spec",
-         lambda: gate.resolve_spec(["--spec", "x.json"], "K.json", "upstream-lock.json")
-         == ("x.json", True)
-         and gate.resolve_spec([], "K.json", "upstream-lock.json") == ("K.json", True)
-         and gate.resolve_spec([], "", "upstream-lock.json") == ("upstream-lock.json", False)),
         # (1) compliant input: nothing reported
         ("locks.ok",
-         lambda: check(spec, root=d)[0] == [] and check(spec, root=d)[1] != []),
+         lambda: check(spec, root=d)[0] == [] and check(spec, root=d)[1] == []),
+        ("★ locks.optional_forbidden",
+         lambda: [p.code for p in check(opt_bad, root=d)[0]] == ["gate.optional_forbidden"]),
         # (2) what must be reported is reported
         ("★ locks.sha_mismatch",
          lambda: [p.code for p in check(bad_hash, root=d)[0]] == ["locks.sha_mismatch"]),

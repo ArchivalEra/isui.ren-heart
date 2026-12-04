@@ -28,7 +28,7 @@ Spec (`REFLECT_AB`, default `ab.json`; data, not code):
   (absence semantics belong to the producer);
 - an artifact that cannot be read => `SKIP:`, stated openly (a cross-machine
   reality, not a pass);
-- empty `pairs` / an entry missing why => report (zero-value guard);
+- empty `pairs` / an entry missing a required field => report (zero-value guard);
 - `REFLECT_AB` unset => explicitly not enabled, exit 0; explicitly specified
   (--spec / knob) but the file missing => FATAL exit 2.
 
@@ -51,13 +51,6 @@ from gate import main_selftest_or, meta, repo  # noqa: E402
 from i18n import M, Message  # noqa: E402
 
 
-def _load(path):
-    try:
-        return json.load(open(path, encoding="utf-8")), None
-    except (OSError, ValueError) as e:
-        return None, str(e)
-
-
 def _dig(obj, dotted):
     cur = obj
     for k in dotted.split("."):
@@ -69,7 +62,7 @@ def _dig(obj, dotted):
 
 
 def _pair_field_problems(pr):
-    """A pair entry missing a required field (name / a / b / why) => report."""
+    """A pair entry missing a required field (name / a / b) => report."""
     return [M("ab.pair_missing_field", field=f, entry=pr)
             for f in ("name", "a", "b") if not pr.get(f)]
 
@@ -80,15 +73,25 @@ def _declared(obj, key):
     return _dig(obj, key) if key else obj
 
 
+_MISSING = object()
+
+
 def _confound_problems(pr, key, da, db):
     """A value mismatch on any key outside the allow axis => confounding
     variable (A/B void)."""
-    allow = set(pr.get("allow") or [])
-    return [M("ab.confound", name=pr["name"],
+    raw_allow = pr.get("allow")
+    if raw_allow is not None and not isinstance(raw_allow, list):
+        return [M("ab.allow_not_list", name=pr["name"])]
+    allow_list = [str(k) for k in (raw_allow or [])]
+    out = [M("ab.allow_key_missing", name=pr["name"], field=k)
+           for k in allow_list if k not in da or k not in db]
+    allow = set(allow_list)
+    out += [M("ab.confound", name=pr["name"],
               key=key or M("ab.root_label"), field=k,
               value_a=da.get(k), value_b=db.get(k))
             for k in sorted(set(da) | set(db))
-            if k not in allow and da.get(k) != db.get(k)]
+            if k not in allow and da.get(k, _MISSING) != db.get(k, _MISSING)]
+    return out
 
 
 def _pair_problems(pr, root, loader):
@@ -101,12 +104,14 @@ def _pair_problems(pr, root, loader):
         # raise KeyError -- the missing field is itself what this round
         # reports; do not let it become a crash).
         return problems, skips
+    if pr.get("optional"):
+        problems.append(M("gate.optional_forbidden", name=pr["name"]))
     key = pr.get("key") or ""
     ra, ea = loader(gate.repo_path(pr["a"], root))
     rb, eb = loader(gate.repo_path(pr["b"], root))
     if ra is None or rb is None:
-        skips.append(M("ab.artifact_unreadable", name=pr["name"],
-                       error_a=ea or "", error_b=eb or ""))
+        problems.append(M("ab.artifact_unreadable", name=pr["name"],
+                        error_a=ea or "", error_b=eb or ""))
         return problems, skips
     da, db = _declared(ra, key), _declared(rb, key)
     if not isinstance(da, dict) or not isinstance(db, dict):
@@ -116,10 +121,17 @@ def _pair_problems(pr, root, loader):
     return problems + _confound_problems(pr, key, da, db), skips
 
 
-def check(spec, root, loader=_load):
+_AB_JSON = "ab.json"
+
+
+def check(spec, root, loader=gate.load_spec):
     """Pure logic (the selftest injects `loader`). Returns (problems, skips)."""
-    pairs = spec.get("pairs") or []
-    if not pairs:
+    if not isinstance(spec, dict):
+        return [M("ab.spec_broken", name=_AB_JSON, error="spec must be an object")], []
+    pairs = spec.get("pairs")
+    if pairs is None:
+        pairs = []
+    if not isinstance(pairs, list) or not pairs:
         return [M("ab.empty")], []
     problems, skips = [], []
     for pr in pairs:
@@ -153,24 +165,20 @@ def _cases():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         json.dump(obj, open(p, "w", encoding="utf-8"))
         return rel
+    a_json, b_json, nk_json = "a.json", "b.json", "nokey.json"
     spec = {"pairs": [
-        {"name": "allocator A/B", "a": "a.json", "b": "b.json", "key": "declared",
+        {"name": "allocator A/B", "a": a_json, "b": b_json, "key": "declared",
          "allow": ["malloc"]}]}
     # a/b: identical except malloc
-    wf("a.json", {"declared": {"simd": True, "malloc": "mimalloc", "v128": 4752}})
-    wf("b.json", {"declared": {"simd": True, "malloc": "dlmalloc", "v128": 4752}})
+    wf(a_json, {"declared": {"simd": True, "malloc": "mimalloc", "v128": 4752}})
+    wf(b_json, {"declared": {"simd": True, "malloc": "dlmalloc", "v128": 4752}})
     wf("mut-a.json", {"declared": {"simd": True, "malloc": "mimalloc", "v128": 4752}})
     wf("mut-b.json", {"declared": {"simd": False, "malloc": "mimalloc", "v128": 4752}})
-    wf("nokey.json", {"declared": "not-a-dict"})
+    wf(nk_json, {"declared": "not-a-dict"})
     empty: dict[str, list[Any]] = {"pairs": []}
     confound_spec = {"pairs": [{"name": "m", "a": "mut-a.json", "b": "mut-b.json",
                                 "key": "declared", "allow": ["malloc"]}]}
     return [
-        ("ab.resolve_spec",
-         lambda: gate.resolve_spec(["--spec", "x.json"], "K.json", "ab.json") == ("x.json", True)
-         and gate.resolve_spec([], "K.json", "ab.json") == ("K.json", True)
-         and gate.resolve_spec([], "", "ab.json") == ("ab.json", False)
-         and gate.resolve_spec([], "  ", "ab.json") == ("ab.json", False)),
         # (1) compliant input: nothing reported
         ("ab.ok", lambda: check(spec, d)[0] == []),
         # (2) what must be reported is reported
@@ -179,14 +187,18 @@ def _cases():
         ("★ ab.artifact_unreadable",
          lambda: [p.code for p in check(
              {"pairs": [{"name": "x", "a": "nope-a.json", "b": "nope-b.json",
-                         }]}, d)[1]] == ["ab.artifact_unreadable"]),
+                         }]}, d)[0]] == ["ab.artifact_unreadable"]),
+        ("★ ab.optional_forbidden",
+         lambda: "gate.optional_forbidden" in [p.code for p in check(
+             {"pairs": [{"name": "x", "a": "nope-a.json", "b": "nope-b.json",
+                         "optional": True}]}, d)[0]]),
         ("★ ab.not_a_dict",
          lambda: [p.code for p in check(
-             {"pairs": [{"name": "x", "a": "nokey.json", "b": "nokey.json",
+             {"pairs": [{"name": "x", "a": nk_json, "b": nk_json,
                          "key": "declared"}]}, d)[0]] == ["ab.not_a_dict"]),
         ("★ ab.pair_missing_field",
          lambda: [p.code for p in check(
-             {"pairs": [{"a": "a.json", "b": "b.json"}]}, d)[0]]
+             {"pairs": [{"a": a_json, "b": b_json}]}, d)[0]]
          == ["ab.pair_missing_field"]),
         # (3) empty input must be reported
         ("★ ab.empty",

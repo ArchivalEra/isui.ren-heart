@@ -45,7 +45,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gate  # noqa: E402
-from gate import finish, main_selftest_or, meta, repo  # noqa: E402
+from gate import main_selftest_or, meta, repo  # noqa: E402
 from i18n import M  # noqa: E402
 
 
@@ -60,7 +60,8 @@ def _shape_problems(c):
     """
     if not isinstance(c, dict):
         return [M("invariants.not_object", entry=c)], None
-    path = str(c.get("path") or "").strip()
+    raw_path = c.get("path")
+    path = raw_path.strip() if isinstance(raw_path, str) else ""
     mc, mnc = c.get("must_contain"), c.get("must_not_contain")
     if not path:
         return [M("invariants.missing_path", entry=c)], None
@@ -70,23 +71,34 @@ def _shape_problems(c):
     return [], (path, mc or [], mnc or [])
 
 
-def _criteria_problems(path, mc, mnc):
-    """Shape validation for the criteria fields (must_contain / must_not_contain).
+def _bad_frag_list(val):
+    return isinstance(val, list) and any(not isinstance(x, str) or not x for x in val)
 
-    Returns None = shape usable; returns a list = shape broken (caller exits
-    early). The three bad shapes each get a guard (no criteria / not a list /
-    element not a string), split out of `_shape_problems` -- what remains over
-    there is "collect values field by field"; this one is "the criteria itself".
-    """
-    if not isinstance(mc, list) and not isinstance(mnc, list):
-        return [M("invariants.no_criteria", path=path)]
-    if (mc is not None and not isinstance(mc, list)) or \
-            (mnc is not None and not isinstance(mnc, list)):
+
+def _criteria_problems(path, mc, mnc):
+    """Shape validation for the criteria fields (must_contain / must_not_contain)."""
+    bad_type = (mc is not None and not isinstance(mc, list)) or (
+        mnc is not None and not isinstance(mnc, list))
+    if bad_type:
         return [M("invariants.not_string_list", path=path)]
-    if any(not isinstance(x, str) for x in (mc or [])) or \
-            any(not isinstance(x, str) for x in (mnc or [])):
+    if not (mc or mnc):
+        return [M("invariants.no_criteria", path=path)]
+    if _bad_frag_list(mc) or _bad_frag_list(mnc):
         return [M("invariants.fragment_not_string", path=path)]
     return None
+
+
+def _safe_repo_read(p):
+    target = repo(p)
+    root_real = os.path.realpath(repo())
+    target_real = os.path.realpath(target)
+    try:
+        inside = os.path.commonpath((root_real, target_real)) == root_real
+    except ValueError:
+        inside = False
+    if not inside or os.path.islink(target):
+        raise OSError("path escapes repo or is symlink")
+    return open(target_real, encoding="utf-8").read()
 
 
 def _content_problems(path, mc, mnc, read):
@@ -94,7 +106,7 @@ def _content_problems(path, mc, mnc, read):
     `must_not_contain` must be absent."""
     try:
         text = read(path)
-    except OSError:
+    except (OSError, UnicodeError):
         return [M("invariants.unreadable", path=path)]
     out = []
     for frag in mc:
@@ -125,7 +137,7 @@ def problems(checks, read=None):
     """
     if not checks:
         return [M("invariants.empty")]
-    read = read or (lambda p: open(repo(p), encoding="utf-8").read())
+    read = read or _safe_repo_read
     out = []
     for c in checks:
         out += _check_one_problems(c, read)
@@ -146,19 +158,23 @@ def _check_one_problems(c, read):
 
 def run(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    spec, spec_name, rc = gate.load_gate_spec(
+
+    def _shape_rc(spec, spec_name):
+        checks = spec.get("checks") if isinstance(spec, dict) else None
+        if not isinstance(checks, list):
+            return gate.fatal(M("invariants.bad_shape", path=repo(spec_name)))
+        return None
+
+    return gate.run_spec_gate(
         argv, "REFLECT_INVARIANTS",
         off_msg=lambda _n: M("invariants.off"),
         missing_msg=lambda n: M("invariants.spec_missing", name=n),
         broken_msg=lambda n, err: M("invariants.spec_broken", name=repo(n), error=err),
+        title=M("invariants.title"),
+        check_shape=_shape_rc,
+        judge=lambda spec: (problems(spec["checks"]), []),
+        ok_msg=lambda spec: M("invariants.ok", count=len(spec["checks"])),
     )
-    if rc is not None:
-        return rc
-    checks = spec.get("checks") if isinstance(spec, dict) else None
-    if not isinstance(checks, list):
-        return gate.fatal(M("invariants.bad_shape", path=repo(spec_name)))
-    return finish(M("invariants.title"), problems(checks),
-                  M("invariants.ok", count=len(checks)))
 
 
 def _fake_read(files):
@@ -248,7 +264,7 @@ def _cases():
 
 GATE = meta("Invariants gate",
             "declarative invariants: repo files must / must not contain a snippet (grep level)",
-            knobs=("REFLECT_INVARIANTS",),
+            knobs=("REFLECT_INVARIANTS",), scopes=("*",),
             off_reason="repos that write no declarative invariants do not need it:"
                        " spec unset => explicitly not enabled (pluggable)")
 

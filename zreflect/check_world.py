@@ -90,9 +90,10 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import doc  # noqa: E402
 import gate  # noqa: E402
 import knobs  # noqa: E402
-from gate import finish, main_selftest_or, meta, quote, run_cmd  # noqa: E402
+from gate import main_selftest_or, meta, quote, run_cmd  # noqa: E402
 from i18n import M  # noqa: E402
 
 
@@ -170,13 +171,13 @@ def _active_problems(active, lines):
     return []
 
 
-def _branch_problems(branch, active, lines, override):
-    """Branch audit: the branch is a line yet != active => red (line switch
-    without running the line-switch script -- the shape of incidents 1/2).
-    When an override is present it is CI's explicit choice; don't guess for
-    the human."""
-    if (branch and branch in lines and active
-            and branch != active and not override):
+def _branch_problems(branch, active, override):
+    """Branch audit: detached HEAD, unlisted branch, or a different line without override => red."""
+    if override or not active:
+        return []
+    if not branch:
+        return [M("world.branch_mismatch", branch="DETACHED", active=active)]
+    if branch != active:
         return [M("world.branch_mismatch", branch=branch, active=active)]
     return []
 
@@ -198,30 +199,36 @@ def spec_problems(spec, branch, override):
     out = _active_problems(active, lines) + _line_problems(lines)
     if override and override not in lines:
         out.append(M("world.override_unknown", line_name=override))
-    return out + _branch_problems(branch, active, lines, override)
+    return out + _branch_problems(branch, active, override)
+
+
+def stamp_state(name, st, run):
+    """Evaluate one stamp and return `(state, problem_or_none)` where state is `ok|unknown|inferred|pending|failed`."""
+    if not isinstance(st, dict):
+        return "failed", M("world.stamp_not_object", name=name, entry=st)
+    value = str(st.get("value") or "").strip()
+    cmd = str(st.get("cmd") or "").strip()
+    if not value:
+        return "failed", M("world.stamp_missing_value", name=name)
+    if not cmd:
+        return "failed", M("world.stamp_missing_cmd", name=name)
+    rc, stdout = run(cmd)
+    if rc is None:
+        return "unknown", M("world.stamp_timeout", name=name, command=cmd)
+    if rc != 0:
+        return "failed", M("world.stamp_command_failed", name=name, return_code=rc, command=cmd)
+    got = stdout.strip()
+    if got != value:
+        if st.get("pending") is True or got == "PENDING":
+            return "pending", M("world.stamp_mismatch", name=name, actual=quote(got), expected=quote(value))
+        return "failed", M("world.stamp_mismatch", name=name, actual=quote(got), expected=quote(value))
+    return ("inferred" if st.get("inferred") is True else "ok"), None
 
 
 def _one_stamp_problem(name, st, run):
     """Verdict for one stamp. Returns the problem list (empty = pass)."""
-    if not isinstance(st, dict):
-        return [M("world.stamp_not_object", name=name, entry=st)]
-    value = str(st.get("value") or "").strip()
-    cmd = str(st.get("cmd") or "").strip()
-    if not value:
-        return [M("world.stamp_missing_value", name=name)]
-    if not cmd:
-        return [M("world.stamp_missing_cmd", name=name)]
-    rc, stdout = run(cmd)
-    if rc is None:
-        return [M("world.stamp_timeout", name=name, command=cmd)]
-    if rc != 0:
-        return [M("world.stamp_command_failed", name=name,
-                  return_code=rc, command=cmd)]
-    got = stdout.strip()
-    if got != value:
-        return [M("world.stamp_mismatch", name=name,
-                  actual=quote(got), expected=quote(value))]
-    return []
+    _state, prob = stamp_state(name, st, run)
+    return [prob] if prob is not None else []
 
 
 def stamp_problems(spec, runner=None):
@@ -244,27 +251,44 @@ def stamp_problems(spec, runner=None):
 
 
 def run(argv=None):
+    from typing import Any  # noqa: PLC0415
     argv = list(sys.argv[1:] if argv is None else argv)
-    spec, spec_name, rc = gate.load_gate_spec(
+    override = _line_override()
+    branch = current_branch()
+    resolved_line: dict[str, Any] = {}
+
+    def _shape_rc(spec, spec_name):
+        return None if isinstance(spec, dict) else gate.fatal(M("world.spec_shape_bad", name=spec_name))
+
+    def _judge(spec):
+        if "--probe" in argv:
+            raw_stamps = spec.get("stamps")
+            stamps: dict = raw_stamps if isinstance(raw_stamps, dict) else {}
+            for n in sorted(stamps):
+                st_val = stamp_state(n, stamps[n], run_cmd)[0]
+                print(f"world.probe(name={n!r}, state={st_val!r})")
+        probs = spec_problems(spec, branch, override)
+        probs += doc.exec_fields_problems(spec, "stamps", ("cmd",), "world.json")
+        probs += stamp_problems(spec)
+        line, world = resolve_line(spec, branch, override)
+        resolved_line["line"] = line
+        resolved_line["w"] = world if isinstance(world, dict) else {}
+        return probs, []
+
+    return gate.run_spec_gate(
         argv, "REFLECT_WORLD",
         off_msg=lambda _n: M("world.off"),
         missing_msg=lambda _n: M("world.knob_file_missing"),
         broken_msg=lambda n, err: M("world.spec_broken", name=n, error=err),
+        title=M("world.title"),
+        check_shape=_shape_rc,
+        judge=_judge,
+        ok_msg=lambda spec: M(
+            "world.ok", line_name=resolved_line["line"] or "-",
+            container=resolved_line["w"].get("container"),  # type: ignore[union-attr]
+            site=resolved_line["w"].get("site"),            # type: ignore[union-attr]
+            count=len(spec.get("stamps") or {})),
     )
-    if rc is not None:
-        return rc
-    if not isinstance(spec, dict):
-        return gate.fatal(M("world.spec_shape_bad", name=spec_name))
-    override = _line_override()
-    branch = current_branch()
-    probs = spec_problems(spec, branch, override)
-    probs += gate.exec_position_problems(spec, "world.json")
-    probs += stamp_problems(spec)
-    line, world = resolve_line(spec, branch, override)
-    return finish(M("world.title"), probs,
-                  M("world.ok", line_name=line,
-                    container=world.get("container"), site=world.get("site"),
-                    count=len(spec.get("stamps") or {})))
 
 
 def _cases_fixture():
@@ -322,6 +346,10 @@ def _cases_resolve(fx):
     ("★ world.branch_mismatch",
      lambda: [p.code for p in spec_problems(
          good, "IllegalPerformance", "")] == ["world.branch_mismatch"]),
+    ("★ world.detached_head_flagged",
+     lambda: [p.code for p in spec_problems(good, "", "")] == ["world.branch_mismatch"]),
+    ("★ world.unlisted_branch_flagged",
+     lambda: [p.code for p in spec_problems(good, "feature/x", "")] == ["world.branch_mismatch"]),
     ("world.branch_mismatch_override_present",
      lambda: spec_problems(good, "IllegalPerformance",
                             "IllegalPerformance") == []),
@@ -348,18 +376,27 @@ def _cases_stamps(fx):
     ("★ world.stamps_empty",
      lambda: [p.code for p in stamp_problems({"stamps": {}})]
      == ["world.stamps_empty"]),
+    ("★ world.stamp_probe_states",
+     lambda: (
+         stamp_state("s", {"value": "v", "cmd": "c"}, lambda _c: (None, ""))[0] == "unknown"
+         and stamp_state("s", {"value": "v", "cmd": "c", "inferred": True}, lambda _c: (0, "v"))[0] == "inferred"
+         and stamp_state("s", {"value": "v", "cmd": "c"}, lambda _c: (0, "PENDING"))[0] == "pending"
+         and stamp_state("s", {"value": "v", "cmd": "c"}, lambda _c: (1, ""))[0] == "failed"
+         and stamp_state("s", {"value": "v", "cmd": "c"}, lambda _c: (0, "v"))[0] == "ok"
+     )),
     ]
 
 
 def _cases_shape(fx):
     """See `_cases()`: this group has 6 cases."""
     good = fx["good"]
+    lines_empty = "world.lines_empty"
     return [
     # (2) what should be reported must be reported
     ("★ world.lines_empty",
      lambda: [p.code for p in spec_problems(
          {"lines": {}, "active": "x", "stamps": {}}, "", "")]
-     == ["world.lines_empty"]),
+     == [lines_empty]),
     ("★ world.active_missing",
      lambda: [p.code for p in spec_problems(
          {"lines": good["lines"], "stamps": {}}, "", "")]
@@ -367,13 +404,13 @@ def _cases_shape(fx):
     ("★ world.active_unknown",
      lambda: [p.code for p in spec_problems(
          {"lines": good["lines"], "active": "ghost",
-          "stamps": {}}, "", "")] == ["world.active_unknown"]),
+          "stamps": {}}, "ghost", "")] == ["world.active_unknown"]),
     ("★ world.line_missing_field",
      lambda: [p.code for p in spec_problems(
          {"lines": {"L": {"site": "s",
                           "artifacts": "a",
                           "fork_pin_ref": "r"}},
-          "active": "L", "stamps": {}}, "", "")]
+          "active": "L", "stamps": {}}, "L", "")]
      == ["world.line_missing_field"]),
     # (3) empty input must be reported
     ("★ world.spec_not_object",
@@ -381,7 +418,7 @@ def _cases_shape(fx):
      == ["world.spec_not_object"]),
     ("★ world.lines_empty_declared",
      lambda: [p.code for p in spec_problems({}, "", "")]
-     == ["world.lines_empty"]),
+     == [lines_empty]),
     ]
 
 

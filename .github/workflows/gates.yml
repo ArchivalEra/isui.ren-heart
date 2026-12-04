@@ -1,0 +1,43 @@
+# Einfacht Trust v2 CI gate entry point (facts, seal, registry, ruff, mypy, harness).
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          check-latest: true
+
+      - name: Install Trust v2 & lint dependencies
+        run: python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
+
+      - name: Trust v2 seal, registry & commit/start-of-work gates
+        run: |
+          set -euo pipefail
+          python3 zreflect/trust.py --verify-seal
+          python3 zreflect/registry.py --gates >/dev/null
+          python3 zreflect/registry.py --selftest-modules >/dev/null
+          python3 zreflect/facts.py --check
+          python3 zreflect/registry.py --run commit --all
+          python3 zreflect/registry.py --run start-of-work --all
+
+      - name: Static checks (ruff + mypy)
+        run: |
+          set -euo pipefail
+          python3 -m ruff check .
+          python3 -c "import glob,os,subprocess,sys; os.environ['MYPYPATH']='zreflect'; files=sorted(glob.glob('zreflect/*.py'))+sorted(glob.glob('reflect-local/*.py')); sys.exit(subprocess.run([sys.executable,'-m','mypy']+files+['--check-untyped-defs','--ignore-missing-imports','--no-error-summary']).returncode)"
+
+      - name: Platform selftest harness
+        run: python3 zreflect/harness.py

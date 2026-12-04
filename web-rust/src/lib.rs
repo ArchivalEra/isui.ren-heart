@@ -1,196 +1,358 @@
-// 封仓（v1.0.0）：native cargo check 的大量 dead_code 是 wasm 误报
-//（代码只被 wasm 侧引用）——统一 allow；unused imports 是真问题（下方清理）
-#![allow(dead_code)]
+pub mod balls;
+pub mod math;
+pub mod mesh;
+pub mod planner;
+pub mod shaders;
+pub mod tower;
 
-// 入口：动画核心 wasm 模块（纯 CSR，零服务端开销）
-// 前端（web-ui/Preact）通过 wasm-bindgen 导出的 API 挂载三球动画：
-//   start_balls(canvas_id)    启动动画
-//   toggle_trail_style()      切换拖尾风格（大/小）
-// config/sim 不挂 wasm cfg —— 原生 cargo test 可测
-mod config;
-mod sim;
+#[cfg(test)]
+mod tests;
 
-#[cfg(target_arch = "wasm32")]
-mod animation;
+use core::cell::UnsafeCell;
+use math::Vec3;
+use tower::{MonumentWorld, MECH_COUNT, ORB_COUNT};
 
-#[cfg(target_arch = "wasm32")]
-use std::cell::RefCell;
-
-/// rAF 循环 holder：closure 自调度引用锚点（RAF 置 None 即失去活跃身份）
-#[cfg(target_arch = "wasm32")]
-type RafHolder = std::rc::Rc<RefCell<Option<wasm_bindgen::closure::Closure<dyn FnMut()>>>>;
-
-#[cfg(target_arch = "wasm32")]
-thread_local! {
-    /// 全局动画引擎（wasm 单实例；前端调用 start_balls 初始化）
-    static ENGINE: RefCell<Option<crate::animation::engine::BallsEngine>> = RefCell::new(None);
-    /// rAF 循环句柄（start_raf 存；pause_balls 置 None 停循环；resume_balls 重建）
-    static RAF: RefCell<Option<RafHolder>> = RefCell::new(None);
+/// 336-byte #[repr(C)] decoupled uniform packet read directly from WASM linear memory (84 x f32).
+/// 100% ABI-compatible across v7..v10:
+/// - `vp` rows 0/1 feed `POST_FRAG_GLSL` Gooch/Vergne curvature basis `(cam_right, cam_up)`.
+/// - `vdir` feeds `ARCH_FRAG_GLSL` & `POST_FRAG_GLSL` 4-phase Bofill/sky blending.
+/// - `orb_phys_spheres` (never depth-lifted) + `orb_ghosts` (4.1R radius) + `orb_colors` feed C¹ AO/Bounce,
+///   while `orb_depth_lift` feeds ONLY `ORB_VERT_GLSL`.
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct FramePacket {
+    pub vp: [f32; 16],                   // 0..16   Rolled Orthographic VP (half_h = 8.20)
+    pub vdir: [f32; 4],                  // 16..20  (vx, vy, vz, active_view_mask)
+    pub mech_p: [f32; 4],                // 20..24  M0..M3 C² smootherstep progress p0..p3
+    pub orb_phys_spheres: [[f32; 4]; 3], // 24..36  Physical orb centers (NEVER depth-lifted!) + r
+    pub orb_ghosts: [[f32; 4]; 3],       // 36..48  Cross-seam C¹ AO/Bounce ghost centers + r_ghost
+    pub orb_depth_lift: [f32; 4],        // 48..52  (lift_0, lift_1, lift_2, align_w) for ORB_VERT
+    pub orb_quats: [[f32; 4]; 3],        // 52..64  SO(3) non-slip rolling quaternions
+    pub orb_colors: [[f32; 4]; 3],       // 64..76  Macaron ceramic glaze RGB + group_id
+    pub meta: [f32; 4],                  // 76..80  (time, target_view, last_plaque, rider_count)
+    pub post_cfg: [f32; 4],              // 80..84  (ink_strength=0.58, ssaa_scale, seam_crossings, braid_swaps)
 }
 
-/// 启动三球动画：在指定 canvas 上创建引擎并跑 rAF 循环
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn start_balls(canvas_id: &str) {
-    console_error_panic_hook::set_once();
-    use wasm_bindgen::JsCast;
-    let document = web_sys::window()
-        .expect("window")
-        .document()
-        .expect("document");
-    let canvas = document
-        .get_element_by_id(canvas_id)
-        .unwrap_or_else(|| panic!("canvas #{canvas_id} 不存在"));
-    let canvas: web_sys::HtmlCanvasElement = canvas.dyn_into().expect("元素应为 canvas");
-    let engine = crate::animation::engine::BallsEngine::new(canvas.clone());
+const _: () = assert!(core::mem::size_of::<FramePacket>() == 336);
 
-    ENGINE.with(|e| *e.borrow_mut() = Some(engine));
-
-    start_raf();
+impl FramePacket {
+    const ZERO: Self = Self {
+        vp: [0.0; 16],
+        vdir: [0.0; 4],
+        mech_p: [0.0; 4],
+        orb_phys_spheres: [[0.0; 4]; 3],
+        orb_ghosts: [[0.0; 4]; 3],
+        orb_depth_lift: [0.0; 4],
+        orb_quats: [[0.0, 0.0, 0.0, 1.0]; 3],
+        orb_colors: [[0.0; 4]; 3],
+        meta: [0.0; 4],
+        post_cfg: [0.58, 1.5, 0.0, 0.0],
+    };
 }
 
-/// 启动/重建 rAF 循环（每次调用新建 holder/closure 并立即调度首帧；
-/// closure 自调度：每帧先跑 engine.frame，再检查 RAF 是否仍持有本循环的
-/// holder——不是则不再调度：pause 置 None、或 resume 重建后旧残留回调都停）
-#[cfg(target_arch = "wasm32")]
-fn start_raf() {
-    use wasm_bindgen::JsCast;
-    let window = web_sys::window().expect("window");
-    let performance = window.performance().expect("performance");
-    let holder: RafHolder = std::rc::Rc::new(RefCell::new(None));
-    let holder_loop = std::rc::Rc::clone(&holder);
-    let perf_loop = performance.clone();
-    let window_loop = window.clone();
-    let mut last = 0.0; // 首帧 dt=16.7（不跳变）；此后为真实帧间隔
+struct RuntimeCell(UnsafeCell<Option<RuntimeState>>);
+unsafe impl Sync for RuntimeCell {}
 
-    *holder.borrow_mut() = Some(wasm_bindgen::closure::Closure::wrap(Box::new(move || {
-        let now = perf_loop.now();
-        let dt = if last > 0.0 { now - last } else { 16.7 };
-        last = now;
-        ENGINE.with(|e| {
-            if let Some(eng) = e.borrow_mut().as_mut() {
-                eng.frame(dt);
-            }
+struct RuntimeState {
+    world: MonumentWorld,
+    packet: FramePacket,
+    aspect: f32,
+    orb_hits: [u8; ORB_COUNT],
+    orb_cracks: [[Vec3; 3]; ORB_COUNT],
+    orb_hitstop: f32,
+}
+
+static RUNTIME: RuntimeCell = RuntimeCell(UnsafeCell::new(None));
+
+fn with_runtime<R>(f: impl FnOnce(&mut RuntimeState) -> R) -> R {
+    // Safety: Single-threaded WASM32 / WASI ABI entry points.
+    unsafe {
+        let slot = &mut *RUNTIME.0.get();
+        let rt = slot.get_or_insert_with(|| {
+            let mut rt = RuntimeState {
+                world: MonumentWorld::build(),
+                packet: FramePacket::ZERO,
+                aspect: 16.0 / 9.0,
+                orb_hits: [0; ORB_COUNT],
+                orb_cracks: [[Vec3::new(0.0, 1.0, 0.0); 3]; ORB_COUNT],
+                orb_hitstop: 0.0,
+            };
+            rt.sync_packet();
+            rt
         });
-        // 活跃性检查：RAF 仍持有本循环 holder 才继续自我调度
-        let keep = RAF.with(|raf| {
-            raf.borrow()
-                .as_ref()
-                .map_or(false, |r| std::rc::Rc::ptr_eq(r, &holder_loop))
-        });
-        if !keep {
-            return;
-        }
-        let b = holder_loop.borrow();
-        let cb = b.as_ref().unwrap().as_ref().unchecked_ref();
-        let _ = window_loop.request_animation_frame(cb);
-    }) as Box<dyn FnMut()>));
-
-    // holder 存模块级静态——pause_balls 置 None 即停循环（主线程零开销）
-    RAF.with(|raf| *raf.borrow_mut() = Some(holder.clone()));
-
-    {
-        let b = holder.borrow();
-        let cb = b.as_ref().unwrap().as_ref().unchecked_ref();
-        let _ = window.request_animation_frame(cb);
+        f(rt)
     }
 }
 
-/// 暂停动画（屏 2 freeze）：停 rAF 循环 + ENGINE 置 paused 双保险。
-/// RAF 置 None → 下一次（若残留）回调检测到不活跃 → 不再自我调度 → 循环停。
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn pause_balls() {
-    RAF.with(|raf| *raf.borrow_mut() = None);
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow_mut().as_mut() {
-            eng.paused = true;
+impl RuntimeState {
+    fn sync_packet(&mut self) {
+        let vp = self.world.cam.vp(self.aspect);
+        let vd = self.world.cam.view_dir();
+        let avm = self.world.cam.active_view_mask(&self.world.views);
+
+        self.packet.vp = vp.m;
+        self.packet.vdir = [vd.x, vd.y, vd.z, f32::from(avm)];
+        for mi in 0..MECH_COUNT {
+            self.packet.mech_p[mi] = self.world.mechs[mi].progress;
         }
+
+        let mut riders = 0.0_f32;
+        let mut max_align = 0.0_f32;
+        let gids = [0.60_f32, 0.75, 0.90];
+        for oi in 0..ORB_COUNT {
+            let o = &self.world.orbs[oi];
+            let shattered = self.orb_hits[oi] >= 3;
+            let (lift, ghost, align_w) = self.world.compute_lift_and_ghost_for_point(o.pos, vd);
+            max_align = max_align.max(align_w);
+
+            self.packet.orb_phys_spheres[oi] = [
+                o.pos.x,
+                o.pos.y,
+                o.pos.z,
+                if shattered { 0.0 } else { o.radius },
+            ];
+            self.packet.orb_ghosts[oi] = if shattered { [0.0; 4] } else { ghost };
+            self.packet.orb_depth_lift[oi] = lift;
+            self.packet.orb_quats[oi] = o.rot.to_array();
+            self.packet.orb_colors[oi] = [o.color[0], o.color[1], o.color[2], gids[oi]];
+            if o.riding.is_some() && !shattered {
+                riders += 1.0;
+            }
+        }
+        self.packet.orb_depth_lift[3] = max_align;
+        self.packet.meta = [
+            self.world.time,
+            self.world.cam.target_view as f32,
+            self.world.last_tapped_plaque as f32,
+            riders,
+        ];
+        self.packet.post_cfg = [
+            0.58,
+            self.world.ssaa_scale,
+            self.world.seam_crossings as f32,
+            self.world.braid_swaps as f32,
+        ];
+    }
+}
+
+fn shader_source_by_id(id: u32) -> &'static [u8] {
+    match id {
+        0 => shaders::ARCH_VERT_GLSL.as_bytes(),
+        1 => shaders::ARCH_FRAG_GLSL.as_bytes(),
+        2 => shaders::ORB_VERT_GLSL.as_bytes(),
+        3 => shaders::ORB_FRAG_GLSL.as_bytes(),
+        4 => shaders::POST_VERT_GLSL.as_bytes(),
+        5 => shaders::POST_FRAG_GLSL.as_bytes(),
+        _ => shaders::FXAA_FRAG_GLSL.as_bytes(),
+    }
+}
+
+// === FLAT ZERO-GLUE C-ABI EXPORTS (WASM32 + WASI COMPATIBLE) ===
+
+#[no_mangle]
+pub extern "C" fn world_init(aspect: f32) {
+    with_runtime(|rt| {
+        rt.world = MonumentWorld::build();
+        rt.aspect = aspect.max(0.25);
+        rt.orb_hits = [0; ORB_COUNT];
+        rt.orb_cracks = [[Vec3::new(0.0, 1.0, 0.0); 3]; ORB_COUNT];
+        rt.orb_hitstop = 0.0;
+        rt.sync_packet();
     });
 }
 
-/// 恢复动画（回屏 1）：ENGINE 已有不重建——清 paused + 重建 rAF 循环。
-/// 新 closure last=0.0 → 首帧 dt=16.7（与 start_balls 首帧同语义，不跳变）。
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn resume_balls() {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow_mut().as_mut() {
-            eng.paused = false;
-        }
-    });
-    start_raf();
-}
-
-/// 切换拖尾风格（大拖尾 ↔ 小拖尾）——前端按钮调用
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn toggle_trail_style() {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow_mut().as_mut() {
-            eng.toggle_trail_style();
-        }
+#[no_mangle]
+pub extern "C" fn world_set_aspect(aspect: f32) {
+    with_runtime(|rt| {
+        rt.aspect = aspect.max(0.25);
+        rt.sync_packet();
     });
 }
 
-/// 调试涂层开关（灰色锚点标记——JS 调试模式激活/退出时调用）
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn set_anchor_overlay(on: bool) {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow_mut().as_mut() {
-            eng.set_anchor_overlay(on);
-        }
+#[no_mangle]
+pub extern "C" fn world_set_ssaa_scale(scale: f32) {
+    with_runtime(|rt| {
+        rt.world.ssaa_scale = scale.clamp(1.0, 2.5);
+        rt.sync_packet();
     });
 }
 
-/// 锚点世界坐标（JS 复制参数）
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn get_anchors() -> Vec<f64> {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow().as_ref() {
-            eng.anchors().to_vec()
+#[no_mangle]
+pub extern "C" fn world_step(dt: f32) {
+    with_runtime(|rt| {
+        let eff_dt = if rt.orb_hitstop > 0.0 {
+            rt.orb_hitstop = (rt.orb_hitstop - dt.max(0.0)).max(0.0);
+            dt * 0.10
         } else {
-            vec![]
+            dt
+        };
+        rt.world.step(eff_dt);
+        rt.sync_packet();
+    });
+}
+
+#[no_mangle]
+pub extern "C" fn world_set_view(view_idx: u32) {
+    with_runtime(|rt| {
+        rt.world.switch_view(view_idx as usize);
+        rt.sync_packet();
+    });
+}
+
+#[no_mangle]
+pub extern "C" fn world_drag_orbit(d_az: f32, d_el: f32) {
+    with_runtime(|rt| {
+        rt.world.cam.drag_orbit(d_az, d_el);
+        rt.sync_packet();
+    });
+}
+
+#[no_mangle]
+pub extern "C" fn world_toggle_mech(mech_idx: u32) {
+    with_runtime(|rt| {
+        rt.world.toggle_mech(mech_idx as usize);
+        rt.sync_packet();
+    });
+}
+
+#[no_mangle]
+pub extern "C" fn world_tap_ndc(ndc_x: f32, ndc_y: f32, aspect: f32) -> i32 {
+    with_runtime(|rt| {
+        rt.aspect = aspect.max(0.25);
+        let res = rt.world.tap_ndc(ndc_x, ndc_y, rt.aspect);
+        rt.sync_packet();
+        res
+    })
+}
+
+/// Hit-test active ceramic orbs in NDC (roll-aware via `Mat4::extract_screen_basis`):
+/// - `300 + oi` on crack (hits 1..2)
+/// - `400 + oi` on shatter (hit 3)
+/// - `-1` if no unshattered orb was hit
+#[no_mangle]
+pub extern "C" fn world_bonk_ndc(ndc_x: f32, ndc_y: f32, aspect: f32) -> i32 {
+    with_runtime(|rt| {
+        let aspect = aspect.max(0.25);
+        rt.aspect = aspect;
+        let vp = rt.world.cam.vp(aspect);
+        let vd = rt.world.cam.view_dir();
+        let (cam_right, cam_up) = vp.extract_screen_basis();
+
+        let mut best: Option<(usize, f32, f32, f32)> = None;
+        for oi in 0..ORB_COUNT {
+            if rt.orb_hits[oi] >= 3 {
+                continue;
+            }
+            let o = &rt.world.orbs[oi];
+            let (lift, _, _) = rt.world.compute_lift_and_ghost_for_point(o.pos, vd);
+            let center = o.pos.add(vd.scale(lift));
+            let c_ndc = vp.project_ndc(center);
+            let u_ndc = vp.project_ndc(center.add(cam_up.scale(o.radius)));
+            let r_ndc_y = (u_ndc.y - c_ndc.y).abs().max(0.02);
+
+            let dx_rel = ((ndc_x - c_ndc.x) * aspect) / r_ndc_y;
+            let dy_rel = (ndc_y - c_ndc.y) / r_ndc_y;
+            let d2 = dx_rel * dx_rel + dy_rel * dy_rel;
+            if d2 <= 1.55 * 1.55 {
+                let closer = best.is_none_or(|(_, bd2, _, _)| d2 < bd2);
+                if closer {
+                    best = Some((oi, d2, dx_rel, dy_rel));
+                }
+            }
+        }
+
+        let Some((oi, _, dx_rel, dy_rel)) = best else {
+            return -1;
+        };
+
+        let clamp_len = (dx_rel * dx_rel + dy_rel * dy_rel).sqrt().max(1e-4);
+        let (rx, ry) = if clamp_len > 0.96 {
+            (dx_rel / clamp_len * 0.96, dy_rel / clamp_len * 0.96)
+        } else {
+            (dx_rel, dy_rel)
+        };
+        let rz = (1.0 - rx * rx - ry * ry).max(0.04).sqrt();
+        let n_world = cam_right
+            .scale(rx)
+            .add(cam_up.scale(ry))
+            .add(vd.scale(rz))
+            .normalize();
+        let n_local = rt.world.orbs[oi].rot.conjugate().rotate_vec3(n_world).normalize();
+
+        let hit_idx = (rt.orb_hits[oi] as usize).min(2);
+        rt.orb_cracks[oi][hit_idx] = n_local;
+        rt.orb_hits[oi] = rt.orb_hits[oi].saturating_add(1);
+        rt.orb_hitstop = 0.085;
+        rt.sync_packet();
+
+        if rt.orb_hits[oi] >= 3 {
+            400 + (oi as i32)
+        } else {
+            300 + (oi as i32)
         }
     })
 }
 
-/// 锚点屏幕像素（JS 画可拖标记）
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn anchor_screens(cw: f64, ch: f64) -> Vec<f64> {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow().as_ref() {
-            eng.anchor_screens(cw, ch).to_vec()
+#[no_mangle]
+pub extern "C" fn world_orb_hit_count(oi: u32) -> u32 {
+    with_runtime(|rt| {
+        let idx = oi as usize;
+        if idx < ORB_COUNT {
+            u32::from(rt.orb_hits[idx])
         } else {
-            vec![]
+            0
         }
     })
 }
 
-/// 屏幕像素 → 世界坐标（JS 拖拽换算）
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn screen_to_world(sx: f64, sy: f64, cw: f64, ch: f64) -> Vec<f64> {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow().as_ref() {
-            let (x, y) = eng.screen_to_world(sx, sy, cw, ch);
-            vec![x, y]
-        } else {
-            vec![]
+#[no_mangle]
+pub extern "C" fn world_orb_hit_local(oi: u32, hit_idx: u32, axis: u32) -> f32 {
+    with_runtime(|rt| {
+        let o_idx = oi as usize;
+        let h_idx = hit_idx as usize;
+        if o_idx >= ORB_COUNT || h_idx >= 3 {
+            return 0.0;
+        }
+        let v = rt.orb_cracks[o_idx][h_idx];
+        match axis {
+            0 => v.x,
+            1 => v.y,
+            _ => v.z,
         }
     })
 }
 
-/// 调试拖拽更新单个锚点
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-pub fn set_anchor(s: usize, x: f64, y: f64) {
-    ENGINE.with(|e| {
-        if let Some(eng) = e.borrow_mut().as_mut() {
-            eng.state_mut().set_anchor(s, x, y);
-        }
+#[no_mangle]
+pub extern "C" fn world_reset_orbs() {
+    with_runtime(|rt| {
+        rt.orb_hits = [0; ORB_COUNT];
+        rt.orb_cracks = [[Vec3::new(0.0, 1.0, 0.0); 3]; ORB_COUNT];
+        rt.orb_hitstop = 0.0;
+        rt.sync_packet();
     });
+}
+
+#[no_mangle]
+pub extern "C" fn world_vbo_ptr() -> *const f32 {
+    with_runtime(|rt| rt.world.vbo.as_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn world_vbo_f32_len() -> usize {
+    with_runtime(|rt| rt.world.vbo.len())
+}
+
+#[no_mangle]
+pub extern "C" fn world_frame_packet_ptr() -> *const FramePacket {
+    with_runtime(|rt| &rt.packet as *const FramePacket)
+}
+
+#[no_mangle]
+pub extern "C" fn world_shader_ptr(id: u32) -> *const u8 {
+    shader_source_by_id(id).as_ptr()
+}
+
+#[no_mangle]
+pub extern "C" fn world_shader_len(id: u32) -> usize {
+    shader_source_by_id(id).len()
 }
