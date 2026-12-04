@@ -1,29 +1,27 @@
 {
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
-  "knobs_sha256": "4b18abb57c49583f22ea10c330b7689752e86698ceac04b2f2bd8fb5a19aef35",
+  "knobs_sha256": "b0877ab64c0d5b07400cbd195a59ced97a6f1cd82a0ccfde1824cb259327ba0f",
   "local_scripts": {
-    "reflect-local/check_repo_gates.py": "f34623b2d391fe1754d075ba4dc1597643787ea709dda8e307e314ca5b0e5eca",
-    "reflect-local/hook.py": "7b743f4ca7cd3afeede891839e4df69f93f9f8c2289cd4c7253d0582b54de421",
-    "reflect-local/measure_deploy.py": "7f7be453505a3b66a9052e9e433282b87d685c11d5d336ee7e01dbf64863b343",
-    "reflect-local/principles.json": "1a0c4e63df6a284be705d8f3dc94dd13353725e24a593781de17ede96a1f7df5"
+    "reflect-local/check_repo_gates.py": "4ff34589fee7e312a2fd82bb30c2611e41b5f8e0ad840a0ec100b2f99c2830fe",
+    "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
+    "reflect-local/measure_deploy.py": "8eadbe743cb25917a09408e95c5ad9df3e42cee1fe6a5b4e96ae421147241743",
+    "reflect-local/principles.json": "80fe03fdc39bfcd2b253430400faaa05b13c5032e006938e89bfbe35b7f50703"
   },
   "lock_core": true,
   "off_gates": [
     "check_ab.py",
-    "check_instruments.py",
     "check_locks.py",
     "check_pins.py",
     "check_world.py",
     "doctor.py"
   ],
   "policy_files": {
-    "invariants.json": "5d6d89e160311c31391830274b7dda375c8f9e8c702ca9b50e0b128d9b2616db",
-    "right.json": "e991b7ba7145f19573ac6a4304817f97d651f7539ca15e56e904a469c243fcab",
-    "secrets.json": "846df20b06608e994fc43a792e06d5ec85aac524a21ede3fc35ee35e7024639a"
+    "invariants.json": "5d389ef8caa1df47643d928ee2c93c8626493b108a87e24f54381cf78e4d453b",
+    "secrets.json": "e9f2b9bfdba1316dbfc65447ed351fac91972371272ed7c3d737729b27f4823e"
   },
   "principles": {
     "no_principles": false,
-    "principles_md_sha256": "5839a4d7b1ef69a98daa88a8835a27fe41aca7b86199519b3216f6c4d8f4e715"
+    "principles_md_sha256": "51be55bea0cdafb2fbe068d651c1b47aa948ed23dc6e0a9b58f92cb06de0ac64"
   },
   "questions": {
     "questions/01-hedge-effective-not-dead.md": {
@@ -45,10 +43,10 @@
       "status": "resolved"
     },
     "questions/03-unified-directory-card-wall.md": {
-      "body_sha256": "7123d36e373087931d0c146283923b0f3843815ca563842e80712ec28701836f",
-      "settling": "不存在 -- 本票第一交付物：定稿同页指引布局、子站目录数据源及 `/Bahnhof/` 路由处置并在 `reflect-local/check_repo_gates.py` 与 `invariants.json` 固化约束后，将本问转为 resolved",
-      "sha256": "7c54437ab9868594146151d630c5e3c78138984a1eae2782c7ebe905c1dcb8f4",
-      "status": "ready-for-human"
+      "body_sha256": "ebff147ac95fac4927e7a8b9b991300dfdb481956b457de54c52f795fcc9f0ea",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['node','--check','site-root/middleware.js']);r2=subprocess.run(['python3','reflect-local/check_repo_gates.py']);r3=subprocess.run(['python3','zreflect/check_invariants.py']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 and r3.returncode==0 else 1)\"` -- rc=0 => 同页滚动指引布局、去 tayori 目录、/Bahnhof/ 退役重定向与仓库不变量全过; rc!=0 => 目录配置、边缘路由或守卫回归",
+      "sha256": "49bf09cc238589f15cc142ebf50bfcac75af6dbc1dd4c7a6c3a447f03d725296",
+      "status": "resolved"
     },
     "questions/04-open-source-commit-pulse.md": {
       "body_sha256": "5bdc497f20d7b6946534c54e002c85d755da7f70e1056a2adabc5fef998c230b",
@@ -57,9 +55,9 @@
       "status": "ready-for-human"
     },
     "questions/05-agpl-license-compliance.md": {
-      "body_sha256": "46fcf56e7c11b55ad997f8ff9c0748367849da390b9708a8c477ec74e8fb18b5",
-      "settling": "`python3 zreflect/check_right.py && python3 reflect-local/check_repo_gates.py` -- rc=0 => 源码 SPDX 声明与 AGPL-3.0 合规入口均有效；rc!=0 => 元数据漂移或合规护栏损坏",
-      "sha256": "c68f50a973e69b42725bc3864bde10084f69b16e23f31f419e32aaa497cfe5d9",
+      "body_sha256": "67d47518ca1a1e7888619e37692e1b2b3100c3bd8f99412b8577eca46ee63932",
+      "settling": "`python3 zreflect/check_invariants.py && python3 reflect-local/check_repo_gates.py && bash web-ui/build.sh` -- rc=0 => 源码 SPDX 声明、Static-Contract `l2` (`licenses.json`) 与 `< 1 MiB` 产物均通过校验；rc!=0 => 元数据漂移或合规护栏损坏",
+      "sha256": "d67283e1b8ffe008fe0ac4777d3861f58ddfdb7057d5a2243f228170ed744778",
       "status": "resolved"
     },
     "questions/06-rail-physics-triad-encounters.md": {
@@ -84,6 +82,24 @@
       "body_sha256": "14122dcfabcd4152d22f8a97ac2541dcf35505545b21bb385a7b1e3ebdeddccc",
       "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','projected_plaques_hit_test']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','engine_lifecycle_switches_faces']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 石刻投影命中、放大退回状态机与Source贴合链路成立; rc!=0 => 墙刻投影或检视状态机回归",
       "sha256": "c16cce076db1743359cfd8481d378be6960abd28fafdf2cf7bb93183b41d44c4",
+      "status": "resolved"
+    },
+    "questions/10-orb-shatter-spellcard-puzzle.md": {
+      "body_sha256": "82bd043e27b6718d27ac5bdbc91bf0ea6ef9562ff41b2fa7aa1929f3cbfbf01b",
+      "settling": "`cargo test --manifest-path web-rust/Cargo.toml --release && bash web-ui/build.sh` -- rc=0 => 碎球与符卡单测及前端构建通过; rc!=0 => 碎球物理或符卡产物回归",
+      "sha256": "daad9d250bd3191fe379d06f599011e0f72808227f49001b039fd4af5a973683",
+      "status": "resolved"
+    },
+    "questions/11-hidden-stdin-llm-markdown-shell.md": {
+      "body_sha256": "9504ad048cc9f6405c300e54a5986d79b12bd82083b345e796bafd0daeb8c74a",
+      "settling": "`bash web-ui/build.sh` -- rc=0 => 隐藏终端与交互目录通过构建及 < 1 MiB 上限校验; rc!=0 => 前端构建或合规打包失败",
+      "sha256": "b7850abe9211e986d85588cfdc00fbdafc996057d75763c089e10b6102ce9ca2",
+      "status": "resolved"
+    },
+    "questions/13-v9-pathfinding-seed202-visibility.md": {
+      "body_sha256": "39c24d5a37d39ee47c1666d7d059adf45a6aa75be9df6c8f1ffc3899e3d1336f",
+      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','--release']);r2=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--all-targets','--','-D','warnings']);r3=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--target','wasm32-unknown-unknown','--','-D','warnings']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 and r3.returncode==0 else 1)\"` -- rc=0 => 全部 13 条寻路/几何/物理单测与 native/wasm32 零告警检查通过; rc!=0 => 寻路或渲染构建退化",
+      "sha256": "ba018d4326ed0720767cdd25c8e99c83033ff0f58082abb1d44687733890d79f",
       "status": "resolved"
     }
   },

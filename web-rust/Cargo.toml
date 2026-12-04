@@ -8,10 +8,6 @@ repository = "https://github.com/ArchivalEra/isui.ren-heart"
 [lib]
 crate-type = ["cdylib", "rlib"]
 
-[dev-dependencies]
-petgraph = "0.8"
-lyon_algorithms = { path = "/mnt/hdd/ref-monument-valley/lyon/crates/algorithms" }
-
 [profile.release]
 opt-level = "z"
 lto = true
