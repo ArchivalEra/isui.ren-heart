@@ -1,0 +1,1 @@
+{"url":"课程总览/电子技术/作业/实验二报告解析.html","title":"实验二报告解析","section":"3. 小结","body":"## 3. 小结\n\n- 74LS138 仅在 $G1=1,\\ \\overline{G_{2A}}=\\overline{G_{2B}}=0$ 时按地址将唯一一路译码输出拉低，其余输出为高。\n- 三人表决器为 $Y=\\sum m(3,5,6,7)=\\overline{\\overline{Y_3}\\cdot\\overline{Y_5}\\cdot\\overline{Y_6}\\cdot\\overline{Y_7}}$，1 片 74LS138 配 1 个 74LS20 四输入与非门即可完成。"}
