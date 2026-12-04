@@ -369,6 +369,36 @@ export async function middleware(context) {
 		}
 	}
 
+	// /api/geo: coarse (~0.1 deg) solar ephemeris coordinate endpoint
+	if (url.pathname === "/api/geo") {
+		const geo = context.geo ?? request?.eo?.geo ?? {};
+		const rawLat = Number(geo.latitude);
+		const rawLon = Number(geo.longitude);
+		const valid =
+			Number.isFinite(rawLat) &&
+			Number.isFinite(rawLon) &&
+			rawLat >= -90 &&
+			rawLat <= 90 &&
+			rawLon >= -180 &&
+			rawLon <= 180 &&
+			!(rawLat === 0 && rawLon === 0);
+		const payload = valid
+			? {
+					ok: true,
+					lat: Math.round(rawLat * 10) / 10,
+					lon: Math.round(rawLon * 10) / 10,
+				}
+			: { ok: false };
+		return new Response(JSON.stringify(payload), {
+			status: 200,
+			headers: {
+				"Content-Type": "application/json; charset=utf-8",
+				"Cache-Control": "no-store, max-age=0",
+				"Access-Control-Allow-Origin": "*",
+			},
+		});
+	}
+
 	// mp-ticket: the site mints its own tickets (ADR-0027 client half). The
 	// operator's duty ends at the tenant credential (edge env); minting is local
 	// crypto, so it happens here — zero external minting services.
@@ -376,10 +406,12 @@ export async function middleware(context) {
 		return handleTicketRequest(request, context.env || {});
 	}
 
-	// Hard-wire /Bahnhof slash normalization
-	if (url.pathname === "/Bahnhof") {
+	// Retire /Bahnhof and /Bahnhof/* -> 301 into the unified /heart/#directory
+	const lowerPath = url.pathname.toLowerCase();
+	if (lowerPath === "/bahnhof" || lowerPath.startsWith("/bahnhof/")) {
 		const redirectUrl = new URL(request.url);
-		redirectUrl.pathname = "/Bahnhof/";
+		redirectUrl.pathname = "/heart/";
+		redirectUrl.hash = "#directory";
 		return Response.redirect(redirectUrl.toString(), 301);
 	}
 
@@ -454,6 +486,14 @@ export async function middleware(context) {
 			// The Pages build uses base '/repo/Octave/', so no path rewriting is needed
 			// here — the HTML already references this prefix, which this proxy serves.
 			if (repoName === "Octave") {
+				// 临时禁止 /repo/Octave 访问（保留下方代理与 COOP/COEP 逻辑以便随时恢复）
+				return new Response("Forbidden: /repo/Octave is temporarily disabled.", {
+					status: 403,
+					headers: {
+						"Content-Type": "text/plain; charset=utf-8",
+						"Cache-Control": "no-store",
+					},
+				});
 				// 字节经 GitHub Pages，因为 octave.wasm ~31MB 超过 EdgeOne 单文件 25MB 上限。
 				//
 				// 传输策略（2026-10-08 原始 HTTP 实测，见下）：**只做整包转发，不做分片**。
@@ -665,7 +705,8 @@ export async function middleware(context) {
 						"Cache-Control",
 						"public, max-age=3600, s-maxage=86400, stale-while-revalidate=600",
 					);
-				} else if (isHtmlDocument) {					// HTML 短缓存（申请五-1，对方 2026-10-24 深夜答复接受）：此前
+				} else if (isHtmlDocument) {
+					// HTML 短缓存（申请五-1，对方 2026-10-24 深夜答复接受）：此前
 					// max-age=0 意味着每次页面加载必有 1 发穿边缘回源，正是他们 12
 					// 样本复验里 2 次整页超时的来源。30s 强缓存 + SWR 600s：发版后
 					// 最长 30s 用户见旧版（对方接受：发版节奏小时级），换掉每次加载
@@ -717,11 +758,11 @@ export async function middleware(context) {
 					}
 
 					const placeholderHtml = `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${repoName} - 仓库页面准备中 | isui.ren</title>
+    <title>${repoName} - Repository Page Pending | isui.ren</title>
     <style>
         :root {
             --bg: #0f1013;
@@ -795,15 +836,15 @@ export async function middleware(context) {
 </head>
 <body>
     <div class="card">
-        <div class="badge">⚡ EdgeOne 国内加速路由</div>
+        <div class="badge">⚡ EdgeOne Edge Route</div>
         <h1>${repoName}</h1>
-        <p>该仓库尚未开启 GitHub Pages 或仍在通过 GitHub Actions 构建中。<br/>开通后即可在此处由 EdgeOne 国内节点以毫秒级速度直连访问。</p>
+        <p>GitHub Pages is not yet enabled for this repository or is still building via GitHub Actions.<br/>Once ready, it will be served directly through EdgeOne edge nodes.</p>
         <div class="actions">
             <a href="https://github.com/ArchivalEra/${repoName}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                查看 GitHub 源码仓库 →
+                View GitHub Source →
             </a>
             <a href="https://isui.ren/MangoMesa/projects/" class="btn btn-secondary">
-                返回博客项目展台
+                Back to Projects
             </a>
         </div>
     </div>
@@ -883,6 +924,7 @@ export const config = {
 	matcher: [
 		"/api/activity",
 		"/api/activity/:path*",
+		"/api/geo",
 		"/api/mp-ticket",
 		"/repo",
 		"/repo/:path*",
@@ -896,6 +938,9 @@ export const config = {
 		"/Mijo",
 		"/Mijo/:path*",
 		"/Bahnhof",
+		"/Bahnhof/:path*",
+		"/bahnhof",
+		"/bahnhof/:path*",
 		// 没有 /static：站点是纯静态树直出；release 字节走 static.isui.ren
 		// （EdgeOne 规则引擎 ModifyOrigin + UpstreamFollowRedirect，见 edgeone 侧配置）。
 	],

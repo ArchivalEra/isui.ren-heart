@@ -1,0 +1,32 @@
+{
+  "schema": "l2",
+  "name": "isui-ren-web",
+  "version": "0.1.0",
+  "copyright": "Copyright (C) 2026 ArchivalEra",
+  "license": "AGPL-3.0-only",
+  "licenseUrl": "https://spdx.org/licenses/AGPL-3.0-only.html",
+  "localLicense": "LICENSE",
+  "source": "https://github.com/ArchivalEra/isui.ren-heart/commit/90ede5b83c3ba0a7b4d24d601a65de3a1a3e38e5",
+  "components": {
+    "gondel-core": {
+      "name": "@gondel/core",
+      "version": "1.2.10",
+      "kind": "code",
+      "license": "MIT",
+      "licenseUrl": "https://spdx.org/licenses/MIT.html",
+      "localLicense": "THIRD_PARTY_LICENSES.txt",
+      "copyright": "Copyright (c) 2018 Merkle Inc.",
+      "source": "https://github.com/merkle-open/gondel"
+    },
+    "preact": {
+      "name": "preact",
+      "version": "10.29.8",
+      "kind": "code",
+      "license": "MIT",
+      "licenseUrl": "https://spdx.org/licenses/MIT.html",
+      "localLicense": "THIRD_PARTY_LICENSES.txt",
+      "copyright": "Copyright (c) 2015-present Jason Miller",
+      "source": "https://preactjs.com"
+    }
+  }
+}

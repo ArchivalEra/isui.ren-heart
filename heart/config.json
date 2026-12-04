@@ -1,10 +1,81 @@
 {
   "sites": [
-    { "title": "X-tayori", "url": "https://x.com/tayori_tri", "desc": "News", "icon": "𝕏" },
-    { "title": "YouTube-tayori", "url": "https://www.youtube.com/@tayori_tri", "desc": "Let's check", "icon": "▶" },
-    { "title": "X-isui", "url": "https://x.com/_isui_", "desc": "", "icon": "𝕏" },
-    { "title": "YouTube-isui", "url": "https://www.youtube.com/@isui", "desc": "😭No music", "icon": "▶" },
-    { "title": "Source", "url": "https://github.com/ArchivalEra/isui.ren-heart", "desc": "These balls are perfect", "icon": "^-^" },
-    { "title": "Bahnhof", "url": "https://isui.ren/Bahnhof", "desc": "Everything started here", "icon": "〇" }
+    {
+      "title": "Mango Mesa",
+      "url": "https://isui.ren/MangoMesa/",
+      "route": "/MangoMesa/",
+      "desc": "Blog, essays, and long-form notes.",
+      "group": "station"
+    },
+    {
+      "title": "Mijo",
+      "url": "https://isui.ren/Mijo/",
+      "route": "/Mijo/",
+      "desc": "Curated works and visual catalogue.",
+      "group": "station"
+    },
+    {
+      "title": "Octave",
+      "url": "https://isui.ren/repo/Octave/",
+      "route": "/repo/Octave/",
+      "desc": "WebAudio & WASM music workstation.",
+      "group": "station"
+    },
+    {
+      "title": "S26-1_202609",
+      "url": "https://isui.ren/repo/S26-1_202609/",
+      "route": "/repo/S26-1_202609/",
+      "desc": "Engineering sandbox and sprint archive.",
+      "group": "station"
+    },
+    {
+      "title": "Compass",
+      "url": "https://isui.ren/MangoMesa/compass/",
+      "route": "/MangoMesa/compass/",
+      "desc": "Reading map and cross-site index.",
+      "group": "station"
+    },
+    {
+      "title": "Projects",
+      "url": "https://isui.ren/MangoMesa/projects/",
+      "route": "/MangoMesa/projects/",
+      "desc": "Public repositories and builds overview.",
+      "group": "station"
+    },
+    {
+      "title": "Repo Mirrors",
+      "url": "https://isui.ren/repo/",
+      "route": "/repo/",
+      "desc": "Static mirrors hosted under /repo/.",
+      "group": "station"
+    },
+    {
+      "title": "Static Contract",
+      "url": "https://static.isui.ren/",
+      "route": "static.isui.ren",
+      "desc": "Static specifications and license contracts.",
+      "group": "station"
+    },
+    {
+      "title": "isui · 𝕏",
+      "url": "https://x.com/_isui_",
+      "route": "@_isui_",
+      "desc": "Short updates and fragments.",
+      "group": "channel"
+    },
+    {
+      "title": "isui · YouTube",
+      "url": "https://www.youtube.com/@isui",
+      "route": "@isui",
+      "desc": "Audio and visual archive.",
+      "group": "channel"
+    },
+    {
+      "title": "Source",
+      "url": "https://github.com/ArchivalEra/isui.ren-heart",
+      "route": "AGPL-3.0-only",
+      "desc": "Corresponding source repository for isui.ren/heart.",
+      "group": "channel"
+    }
   ]
 }

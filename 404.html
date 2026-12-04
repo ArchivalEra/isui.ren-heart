@@ -211,27 +211,138 @@ a:hover { border-bottom-color: var(--delay); }
     </tbody>
   </table>
 
-  <!-- Astro-style Intelligent Route Reminder -->
+  <!-- Intelligent Multi-Signal Route Matcher -->
+  <style>
+    .route-suggestions {
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .route-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 6px;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(128, 128, 128, 0.06);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .route-card:hover {
+      border-color: currentColor;
+      background: rgba(128, 128, 128, 0.12);
+      transform: translateY(-1px);
+    }
+    .route-card.is-primary {
+      border-width: 1.5px;
+      border-color: currentColor;
+      background: rgba(128, 128, 128, 0.12);
+    }
+    .route-card-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .route-card-target {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.95em;
+      word-break: break-all;
+    }
+    .route-card-meta {
+      font-size: 0.82em;
+      opacity: 0.8;
+    }
+    .route-card-badge {
+      flex-shrink: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78em;
+      padding: 3px 8px;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .route-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .route-btn {
+      font: inherit;
+      font-size: 0.84em;
+      padding: 6px 12px;
+      border-radius: 5px;
+      border: 1px solid rgba(128, 128, 128, 0.45);
+      background: rgba(128, 128, 128, 0.12);
+      color: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .route-btn.is-go {
+      border-color: currentColor;
+      font-weight: 600;
+    }
+    .route-btn:hover {
+      background: rgba(128, 128, 128, 0.22);
+    }
+    .route-filter-wrap {
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+    .route-filter {
+      width: 100%;
+      box-sizing: border-box;
+      font: inherit;
+      font-size: 0.88em;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid rgba(128, 128, 128, 0.38);
+      background: transparent;
+      color: inherit;
+    }
+    .route-filter:focus {
+      outline: none;
+      border-color: currentColor;
+    }
+  </style>
   <div id="route-notice" class="route-notice">
-    <div class="notice-badge">FAHRPLAN-AUSKUNFT · ROUTE SUGGESTION</div>
+    <div class="notice-badge" id="notice-badge">FAHRPLAN-AUSKUNFT · SMART ROUTE MATCHER</div>
     <div class="notice-msg" id="notice-msg">
       Checking route schedule...
     </div>
+    <div id="route-suggestions" class="route-suggestions"></div>
+    <div id="route-actions" class="route-actions" hidden></div>
     <div class="available-routes">
-      <span class="routes-label">Available destinations / Verfügbare Strecken:</span>
-      <ul class="routes-list">
-        <li><a href="/MangoMesa/">/MangoMesa/ (Mango Mesa 博客)</a></li>
-        <li><a href="/Bahnhof/">/Bahnhof/ (Hauptbahnhof 站台)</a></li>
-        <li><a href="/heart/">/heart/ (Core 核心)</a></li>
+      <span class="routes-label">Active destinations:</span>
+      <div class="route-filter-wrap">
+        <input id="route-filter" class="route-filter" type="search" placeholder="Filter destinations (heart, mijo, octave, s26, mango, projects)..." aria-label="Filter destinations" />
+      </div>
+      <ul class="routes-list" id="routes-list">
+        <li><a href="/heart/">/heart/ (Heart · Sanctuary &amp; Directory)</a></li>
+        <li><a href="/Mijo/">/Mijo/ (Mijo · Catalogue)</a></li>
+        <li><a href="/MangoMesa/">/MangoMesa/ (Mango Mesa · Blog)</a></li>
+        <li><a href="/repo/Octave/">/repo/Octave/ (Octave · WebAudio/WASM)</a></li>
+        <li><a href="/repo/S26-1_202609/">/repo/S26-1_202609/ (S26-1 Project)</a></li>
+        <li><a href="/MangoMesa/projects/">/MangoMesa/projects/ (Projects Index)</a></li>
       </ul>
     </div>
   </div>
 
   <div class="foot">
     <span>AKTUALISIERT LIVE · SOLL/IST</span>
-    <div class="foot-links">
-      <a href="/MangoMesa/">ZUM MANGO MESA →</a>
-      <a href="/Bahnhof/">ZURÜCK IM BAHNHOF →</a>
+    <div class="foot-links" id="foot-links">
+      <a href="/heart/">ZUM CORE →</a>
+      <a href="/heart/#directory">ZUM VERZEICHNIS →</a>
+      <a href="/Mijo/">ZU MIJO →</a>
     </div>
   </div>
 </main>
@@ -239,62 +350,635 @@ a:hover { border-bottom-color: var(--delay); }
 <script is:inline>
   // 1. Visitor's Local Clock
   const el = document.getElementById("clock");
-  const tick = () => {
-    el.textContent = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  };
-  tick();
-  setInterval(tick, 1000);
+  if (el) {
+    const tick = () => {
+      el.textContent = new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
 
-  // 2. Astro-style intelligent path hint logic
-  (function initAstroPathHint() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const fromParam = urlParams.get("from");
-    const rawPath = fromParam ? decodeURIComponent(fromParam) : window.location.pathname;
-    const search = window.location.search;
-    const hash = window.location.hash;
-    const msgEl = document.getElementById("notice-msg");
-    const requestedPathSub = document.getElementById("requested-path-sub");
-
-    if (requestedPathSub && rawPath) {
-      requestedPathSub.textContent = "requested: " + rawPath;
-    }
-
-    const knownRoutes = [
-      "about", "archive", "moments", "albums", "categories", "tags",
-      "projects", "skills", "timeline", "devices", "compass", "friends", "anime",
-      "posts", "atom.xml", "rss.xml", "llms.txt"
+  // 2. Intelligent multi-signal route matcher (never blindly funnels unknown URLs to /MangoMesa/)
+  (function initSmartRouter() {
+    const DESTINATIONS = [
+      {
+        id: "heart",
+        href: "/heart/",
+        desc: "Default landing sanctuary & unified directory",
+        exactTokens: ["heart", "core", "home", "index", "index.html", "index.htm", "main", "landing", "portal", "isui", "start", "default"],
+        keywords: ["3d", "tower", "webgl", "wasm", "card", "wall", "directory", "links", "nav", "homepage", "hub"]
+      },
+      {
+        id: "mijo",
+        href: "/Mijo/",
+        desc: "Mijo catalogue and visual archive",
+        exactTokens: ["mijo", "mijoo", "mjo", "catalogue", "catalog", "catalogue.json"],
+        keywords: ["mi", "face", "grid", "collection", "gallery", "items"]
+      },
+      {
+        id: "bahnhof",
+        href: "/heart/#directory",
+        desc: "Legacy Bahnhof integrated into /heart/ directory",
+        exactTokens: ["bahnhof", "bhf", "station", "bahn", "hauptbahnhof", "hbf", "fahrplan", "timetable"],
+        keywords: ["platform", "train", "rail", "depot", "gleis", "terminal"]
+      },
+      {
+        id: "octave",
+        href: "/repo/Octave/",
+        desc: "Octave WebAudio & WASM workstation",
+        exactTokens: ["octave", "oktave", "oct"],
+        keywords: ["daw", "audio", "webaudio", "music", "synth", "midi", "sound", "track", "piano", "sequencer", "dsp"]
+      },
+      {
+        id: "s26",
+        href: "/repo/S26-1_202609/",
+        desc: "S26-1_202609 engineering project",
+        exactTokens: ["s26-1_202609", "s26-1shitass", "s26-1", "s26", "202609", "shitass"],
+        keywords: ["s261", "spring26"]
+      },
+      {
+        id: "mangomesa",
+        href: "/MangoMesa/",
+        desc: "Mango Mesa blog & essays",
+        exactTokens: ["mangomesa", "mango", "mesa", "blog", "posts", "post", "articles", "article"],
+        keywords: ["journal", "writing", "notes", "diary", "astro", "essay", "essays", "rss", "atom", "feed", "pagefind"]
+      },
+      {
+        id: "projects",
+        href: "/MangoMesa/projects/",
+        desc: "Public repositories and projects index",
+        exactTokens: ["repo", "repos", "projects", "project", "github", "src", "source", "code"],
+        keywords: ["works", "opensource", "git", "portfolio", "work"]
+      }
     ];
 
-    let explanation = "";
+    const MANGO_SUBROUTES = [
+      "about", "albums", "anime", "archive", "atom", "atom.xml",
+      "categories", "compass", "devices", "friends", "games",
+      "llms-full.txt", "llms.txt", "moments", "pagefind",
+      "posts", "projects", "robots.txt", "rss", "rss.xml", "series", "tags"
+    ];
 
-    // A. Visited old /Blog/ path
-    if (/^\/Blog(\/.*)?$/i.test(rawPath)) {
-      const target = rawPath.replace(/^\/Blog/i, "/MangoMesa") + search + hash;
-      explanation = `The blog has migrated to <code>/MangoMesa/</code>. Did you mean to visit <a href="${escapeHtml(target)}">${escapeHtml(target)}</a>?`;
+    const MANGO_RETIRED = {
+      skills: "/MangoMesa/about/",
+      timeline: "/MangoMesa/archive/"
+    };
+
+    const REPO_NAMES = [
+      { id: "octave", slug: "Octave", canonical: "/repo/Octave/", tokens: ["octave", "oktave", "oct"] },
+      { id: "s26", slug: "S26-1_202609", canonical: "/repo/S26-1_202609/", tokens: ["s26-1_202609", "s26-1shitass", "s26-1", "s26", "202609", "shitass"] }
+    ];
+
+    function normalizePath(input) {
+      let raw = String(input || "/").replace(/[\u0000-\u001f\u007f]/g, "");
+      try {
+        raw = decodeURIComponent(raw);
+      } catch (_) {}
+      raw = raw.replace(/^https?:\/\/[^/?#]+/i, "");
+      raw = raw.split("#")[0].split("?")[0];
+      raw = raw.replace(/\/{2,}/g, "/");
+      if (!raw.startsWith("/")) raw = "/" + raw;
+      return raw;
     }
-    // B. Visited known blog route without /MangoMesa/ prefix
-    else {
-      const cleanPath = rawPath.replace(/^\/+/, "");
-      const firstSegment = cleanPath.split("/")[0].toLowerCase();
 
-      if (knownRoutes.includes(firstSegment)) {
-        const target = "/MangoMesa/" + cleanPath + search + hash;
-        explanation = `The server is configured with routes under <code>/MangoMesa/</code>. Did you mean to visit <a href="${escapeHtml(target)}">${escapeHtml(target)}</a>?`;
-      } else if (cleanPath === "" || cleanPath === "index.html") {
-        explanation = `Looking for the station hub? Connect directly to <a href="/MangoMesa/">/MangoMesa/</a>.`;
-      } else if (firstSegment === "station" || firstSegment === "bahn") {
-        explanation = `Did you mean to visit the station at <a href="/Bahnhof/">/Bahnhof/</a>?`;
-      } else {
-        explanation = `The requested URL <code>${escapeHtml(rawPath)}</code> was not found on this platform. Did you mean to visit <a href="/MangoMesa/">/MangoMesa/</a>?`;
+    function safeHref(url) {
+      const clean = String(url || "/heart/").replace(/[\u0000-\u001f\u007f]/g, "").trim();
+      if (clean === "/") return "/heart/";
+      if (/^\/[^/\\]/.test(clean)) return clean;
+      return "/heart/";
+    }
+
+    function damerau(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let val = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            val = Math.min(val, dp[i - 2][j - 2] + 1);
+          }
+          dp[i][j] = val;
+        }
+      }
+      return dp[m][n];
+    }
+
+    function fuzzyTokenScore(token, target) {
+      if (!token || !target) return 0;
+      if (token === target) return 91;
+      if (target.startsWith(token) && token.length >= 3) {
+        return Math.round(78 + (token.length / target.length) * 12);
+      }
+      const maxDist = target.length <= 4 ? 1 : 2;
+      if (Math.abs(token.length - target.length) > maxDist) return 0;
+      const dist = damerau(token, target);
+      if (dist <= maxDist) {
+        return dist === 1 ? 90 : 80;
+      }
+      return 0;
+    }
+
+    function getSameOriginReferrerSlot(referrerStr, originStr) {
+      if (!referrerStr) return null;
+      try {
+        const refUrl = new URL(referrerStr);
+        if (originStr && refUrl.origin !== originStr && !/(^|\.)isui\.ren$/i.test(refUrl.hostname)) {
+          return null;
+        }
+        const p = refUrl.pathname.toLowerCase();
+        if (p.startsWith("/heart")) return "heart";
+        if (p.startsWith("/mijo")) return "mijo";
+        if (p.startsWith("/bahnhof")) return "bahnhof";
+        if (p.startsWith("/repo/octave")) return "octave";
+        if (p.startsWith("/repo/s26")) return "s26";
+        if (p.startsWith("/mangomesa/projects")) return "projects";
+        if (p.startsWith("/mangomesa")) return "mangomesa";
+      } catch (_) {}
+      return null;
+    }
+
+    function rankDestinations(inputPath, searchStr, hashStr, referrerStr, originStr) {
+      const path = normalizePath(inputPath);
+      const cleanPath = path.replace(/^\/+/, "");
+      const segments = cleanPath.split("/").filter(Boolean);
+      const lowerSegs = segments.map(s => s.toLowerCase());
+      const firstSeg = lowerSegs[0] || "";
+      const restSegs = segments.slice(1);
+      const restJoined = restSegs.join("/");
+      const querySuffix = (searchStr || "") + (hashStr || "");
+      const withSuffix = base => {
+        const safe = safeHref(base);
+        return querySuffix ? safe + querySuffix : safe;
+      };
+
+      const candidates = new Map();
+      function addCandidate(key, item) {
+        const existing = candidates.get(key);
+        if (!existing || item.score > existing.score) {
+          candidates.set(key, item);
+        }
+      }
+
+      // 1. Structural / Migration / Prefix matches
+      if (cleanPath === "" || /^(index\.html?|default\.html?)$/i.test(cleanPath)) {
+        addCandidate("heart", {
+          id: "heart",
+          target: withSuffix("/heart/"),
+          title: "/heart/",
+          meta: "Core home · default root entry",
+          score: 97,
+          reason: "Default Home"
+        });
+      }
+
+      if (/^\/Blog(\/|$)/i.test(path)) {
+        const sub = path.replace(/^\/Blog\/?/i, "");
+        addCandidate("mangomesa", {
+          id: "mangomesa",
+          target: withSuffix("/MangoMesa/" + sub),
+          title: "/MangoMesa/" + sub,
+          meta: "Legacy /Blog migrated to /MangoMesa/",
+          score: 98,
+          reason: "Legacy Migration"
+        });
+      }
+
+      if (/^\/MangoMesa(\/|$)/i.test(path)) {
+        const sub = lowerSegs[1] || "";
+        const tail = segments.slice(2).join("/");
+        if (sub && MANGO_RETIRED[sub]) {
+          addCandidate("mangomesa", {
+            id: "mangomesa",
+            target: withSuffix(MANGO_RETIRED[sub]),
+            title: MANGO_RETIRED[sub],
+            meta: `Archived route /${sub}/ mapped to current destination`,
+            score: 94,
+            reason: "Archived Route"
+          });
+        } else if (sub) {
+          let bestSub = "";
+          let bestSubScore = 0;
+          for (const candidate of MANGO_SUBROUTES) {
+            const s = fuzzyTokenScore(sub, candidate);
+            if (s > bestSubScore) {
+              bestSubScore = s;
+              bestSub = candidate;
+            }
+          }
+          if (bestSubScore >= 80 && bestSub !== sub) {
+            const fixed = "/MangoMesa/" + bestSub + (tail ? "/" + tail : (bestSub.includes(".") ? "" : "/"));
+            addCandidate("mangomesa", {
+              id: "mangomesa",
+              target: withSuffix(fixed),
+              title: fixed,
+              meta: `Similar /MangoMesa/ subroute detected (${bestSub})`,
+              score: 93,
+              reason: "Typo Match"
+            });
+          } else if (bestSub && bestSub === sub && tail) {
+            const sectionRoot = "/MangoMesa/" + sub + (sub.includes(".") ? "" : "/");
+            addCandidate("mangomesa", {
+              id: "mangomesa",
+              target: sectionRoot,
+              title: sectionRoot,
+              meta: `Entry not found; return to ${sectionRoot} section`,
+              score: 86,
+              reason: "Section Root"
+            });
+          } else {
+            addCandidate("mangomesa", {
+              id: "mangomesa",
+              target: "/MangoMesa/",
+              title: "/MangoMesa/",
+              meta: "Page not found under /MangoMesa/; return to blog home",
+              score: 84,
+              reason: "Current Channel"
+            });
+          }
+        } else {
+          addCandidate("mangomesa", {
+            id: "mangomesa",
+            target: "/MangoMesa/",
+            title: "/MangoMesa/",
+            meta: "Mango Mesa blog home",
+            score: path === "/MangoMesa/" ? 84 : 95,
+            reason: path === "/MangoMesa/" ? "Current Channel" : "Case Normalized"
+          });
+        }
+      }
+
+      if (firstSeg === "repo") {
+        const rawRepoSeg = segments[1] || "";
+        const repoSeg = rawRepoSeg.toLowerCase();
+        const repoTail = segments.slice(2).join("/");
+        if (!repoSeg) {
+          addCandidate("projects", {
+            id: "projects",
+            target: withSuffix("/MangoMesa/projects/"),
+            title: "/MangoMesa/projects/",
+            meta: "/repo index maps to the Projects overview",
+            score: 96,
+            reason: "Projects Index"
+          });
+        } else {
+          for (const repo of REPO_NAMES) {
+            for (const tok of repo.tokens) {
+              const s = fuzzyTokenScore(repoSeg, tok);
+              if (s >= 80) {
+                const alreadyCanonicalPrefix = rawRepoSeg === repo.slug;
+                const rewritten = repoTail && !alreadyCanonicalPrefix
+                  ? `${repo.canonical}${repoTail}`
+                  : repo.canonical;
+                addCandidate(repo.id, {
+                  id: repo.id,
+                  target: alreadyCanonicalPrefix ? repo.canonical : withSuffix(rewritten),
+                  title: alreadyCanonicalPrefix ? repo.canonical : rewritten,
+                  meta: alreadyCanonicalPrefix && repoTail
+                    ? `File not found under ${repo.canonical}; return to project home`
+                    : `Matched repository ${repo.slug} (${repo.canonical})`,
+                  score: alreadyCanonicalPrefix ? 85 : (repoSeg === tok ? 97 : 93),
+                  reason: alreadyCanonicalPrefix ? "Current Project" : (repoSeg === tok ? "Repo Match" : "Repo Correction")
+                });
+              }
+            }
+          }
+          addCandidate("projects", {
+            id: "projects",
+            target: "/MangoMesa/projects/",
+            title: "/MangoMesa/projects/",
+            meta: "Browse all public repositories & projects",
+            score: 76,
+            reason: "Projects Overview"
+          });
+        }
+      }
+
+      // Direct repo slug without /repo/ prefix (e.g. /octave, /Octave/foo, /s26)
+      if (firstSeg && firstSeg !== "repo") {
+        for (const repo of REPO_NAMES) {
+          for (const tok of repo.tokens) {
+            const s = fuzzyTokenScore(firstSeg, tok);
+            if (s >= 80) {
+              const exact = firstSeg === tok || firstSeg === repo.slug.toLowerCase();
+              const target = exact && restJoined ? `${repo.canonical}${restJoined}` : repo.canonical;
+              addCandidate(repo.id, {
+                id: repo.id,
+                target: withSuffix(target),
+                title: target,
+                meta: `Repository is mounted under /repo/ (${repo.canonical})`,
+                score: exact ? 96 : 92,
+                reason: exact ? "Add /repo/ Prefix" : "Typo Match"
+              });
+            }
+          }
+        }
+      }
+
+      // Known MangoMesa subroutes accessed at root without /MangoMesa/
+      if (firstSeg && MANGO_RETIRED[firstSeg]) {
+        addCandidate("mangomesa", {
+          id: "mangomesa",
+          target: withSuffix(MANGO_RETIRED[firstSeg]),
+          title: MANGO_RETIRED[firstSeg],
+          meta: `Legacy section /${firstSeg} moved to ${MANGO_RETIRED[firstSeg]}`,
+          score: 93,
+          reason: "Legacy Migration"
+        });
+      }
+      if (firstSeg && !/^\/MangoMesa(\/|$)/i.test(path)) {
+        for (const sub of MANGO_SUBROUTES) {
+          const s = fuzzyTokenScore(firstSeg, sub);
+          if (s >= 80) {
+            const exact = firstSeg === sub;
+            const tail = exact && restJoined ? `/${restJoined}` : (sub.includes(".") ? "" : "/");
+            const target = `/MangoMesa/${sub}${tail}`;
+            const cid = sub === "projects" ? "projects" : "mangomesa";
+            addCandidate(cid, {
+              id: cid,
+              target: withSuffix(target),
+              title: target,
+              meta: exact
+                ? `Section /${sub}/ is hosted under /MangoMesa/`
+                : `Close match for blog section /MangoMesa/${sub}/`,
+              score: exact ? 95 : 88,
+              reason: exact ? "Blog Subroute" : "Section Typo"
+            });
+          }
+        }
+      }
+
+      // Casing / unknown subpath under /heart, /Mijo, /Bahnhof
+      if (firstSeg === "heart" || firstSeg === "core") {
+        const atCanonicalRoot = path === "/heart/" || path === "/heart";
+        addCandidate("heart", {
+          id: "heart",
+          target: atCanonicalRoot ? "/heart/" : withSuffix("/heart/"),
+          title: "/heart/",
+          meta: restJoined ? "Inside /heart/ channel; return to Core home" : "Open /heart/ sanctuary",
+          score: restJoined ? 86 : (firstSeg === "core" ? 96 : 86),
+          reason: restJoined ? "Current Channel" : "Home Entry"
+        });
+      } else if (firstSeg === "mijo") {
+        addCandidate("mijo", {
+          id: "mijo",
+          target: withSuffix("/Mijo/"),
+          title: "/Mijo/",
+          meta: restJoined ? "File not found under /Mijo/; return to Mijo home" : "Open /Mijo/ catalogue",
+          score: restJoined ? 86 : (segments[0] === "Mijo" ? 86 : 95),
+          reason: restJoined ? "Current Channel" : "Case Normalized"
+        });
+      } else if (firstSeg === "bahnhof" || firstSeg === "station" || firstSeg === "bahn") {
+        addCandidate("bahnhof", {
+          id: "bahnhof",
+          target: "/heart/#directory",
+          title: "/heart/#directory",
+          meta: "Legacy /Bahnhof/ has been integrated into /heart/ directory",
+          score: 96,
+          reason: "Integrated Directory"
+        });
+      }
+
+      // 2. Fuzzy + semantic token matching across path, search, and hash
+      const extraText = [cleanPath, searchStr || "", hashStr || ""].join(" ").toLowerCase();
+      const tokenSet = new Set();
+      for (const rawTok of extraText.split(/[^a-z0-9._-]+/i)) {
+        const t = rawTok.replace(/^\.+|\.+$/g, "");
+        if (t.length >= 2) tokenSet.add(t);
+        for (const subTok of t.split(/[-_.]+/)) {
+          if (subTok.length >= 2) tokenSet.add(subTok);
+        }
+      }
+
+      for (const dest of DESTINATIONS) {
+        if (candidates.has(dest.id)) continue;
+        let bestDestScore = 0;
+        let bestReason = "";
+        for (const tok of tokenSet) {
+          for (const ex of dest.exactTokens) {
+            const s = fuzzyTokenScore(tok, ex);
+            if (s > bestDestScore) {
+              bestDestScore = s;
+              bestReason = tok === ex ? `Keyword "${tok}"` : `Similar "${tok} -> ${ex}"`;
+            }
+          }
+          for (const kw of dest.keywords) {
+            if (tok === kw) {
+              const s = 74;
+              if (s > bestDestScore) {
+                bestDestScore = s;
+                bestReason = `Related "${kw}"`;
+              }
+            }
+          }
+        }
+        if (bestDestScore > 0) {
+          addCandidate(dest.id, {
+            id: dest.id,
+            target: dest.href,
+            title: dest.href,
+            meta: dest.desc,
+            score: bestDestScore,
+            reason: bestReason
+          });
+        }
+      }
+
+      // 3. Same-origin referrer context boost (no bias when external/direct)
+      const refSlot = getSameOriginReferrerSlot(referrerStr, originStr);
+      if (refSlot) {
+        const dest = DESTINATIONS.find(d => d.id === refSlot);
+        if (dest) {
+          const prev = candidates.get(refSlot);
+          if (prev) {
+            prev.score = Math.min(99, prev.score + 6);
+          } else {
+            addCandidate(refSlot, {
+              id: refSlot,
+              target: dest.href,
+              title: dest.href,
+              meta: `Previous page was ${dest.href}; return to that channel`,
+              score: 62,
+              reason: "Previous Channel"
+            });
+          }
+        }
+      }
+
+      const ranked = Array.from(candidates.values()).sort((a, b) => b.score - a.score);
+      return { path, cleanPath, ranked };
+    }
+
+    if (typeof globalThis !== "undefined") {
+      globalThis.__isui404Router = { normalizePath, safeHref, damerau, rankDestinations };
+    }
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = params.get("from") || params.get("path");
+    const rawInput = fromParam || window.location.pathname;
+    const rawSearch = fromParam ? "" : window.location.search;
+    const rawHash = window.location.hash;
+    const noRedirect = params.has("stay") || params.get("no_redirect") === "1";
+
+    const result = rankDestinations(
+      rawInput,
+      rawSearch,
+      rawHash,
+      document.referrer,
+      window.location.origin
+    );
+
+    const requestedPathSub = document.getElementById("requested-path-sub");
+    if (requestedPathSub && result.path) {
+      requestedPathSub.textContent = "requested: " + result.path;
+    }
+
+    const badgeEl = document.getElementById("notice-badge");
+    const msgEl = document.getElementById("notice-msg");
+    const sugEl = document.getElementById("route-suggestions");
+    const actEl = document.getElementById("route-actions");
+    const footLinksEl = document.getElementById("foot-links");
+    const filterEl = document.getElementById("route-filter");
+    const routesListEl = document.getElementById("routes-list");
+
+    if (!msgEl || !sugEl) return;
+
+    const top = result.ranked[0];
+    const second = result.ranked[1];
+    const topPathOnly = top ? safeHref(top.target).split(/[?#]/)[0] : "";
+    const isSamePath = topPathOnly === window.location.pathname;
+    const isUnambiguousAuto = Boolean(
+      !noRedirect &&
+      !isSamePath &&
+      top &&
+      top.score >= 92 &&
+      (!second || top.score - second.score >= 10)
+    );
+
+    let timerId = null;
+    function cancelRedirect(userTriggered) {
+      if (timerId !== null) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+      if (userTriggered && actEl && top) {
+        actEl.innerHTML = `<a class="route-btn is-go" href="${escapeHtml(top.target)}">Open ${escapeHtml(top.title)} →</a><span style="font-size:0.82em;opacity:0.75">Auto-redirect cancelled</span>`;
       }
     }
 
-    if (msgEl) {
-      msgEl.innerHTML = explanation;
+    if (top && top.score >= 55) {
+      if (badgeEl) {
+        badgeEl.textContent = top.score >= 90
+          ? "FAHRPLAN-AUSKUNFT · HIGH-CONFIDENCE MATCH"
+          : "FAHRPLAN-AUSKUNFT · SUGGESTED DESTINATIONS";
+      }
+      msgEl.innerHTML = `Route <code>${escapeHtml(result.path)}</code> was not found; closest destination is <a href="${escapeHtml(top.target)}">${escapeHtml(top.title)}</a>:`;
+
+      const shown = result.ranked.slice(0, 3);
+      sugEl.innerHTML = shown.map((item, idx) => `
+        <a class="route-card ${idx === 0 ? "is-primary" : ""}" href="${escapeHtml(item.target)}">
+          <div class="route-card-main">
+            <span class="route-card-target">${escapeHtml(item.title)}</span>
+            <span class="route-card-meta">${escapeHtml(item.meta)}</span>
+          </div>
+          <span class="route-card-badge">${escapeHtml(item.reason)}</span>
+        </a>
+      `).join("");
+
+      if (footLinksEl) {
+        footLinksEl.innerHTML = `
+          <a href="${escapeHtml(top.target)}">Open ${escapeHtml(top.title)} →</a>
+          <a href="/heart/">ZUM CORE →</a>
+          <a href="/heart/#directory">ZUM VERZEICHNIS →</a>
+        `;
+      }
+
+      if (isUnambiguousAuto && actEl) {
+        let remaining = 3;
+        actEl.hidden = false;
+        const renderCountdown = () => {
+          actEl.innerHTML = `
+            <a class="route-btn is-go" href="${escapeHtml(top.target)}">Open ${escapeHtml(top.title)} →</a>
+            <button type="button" class="route-btn" id="cancel-redirect-btn">Cancel (${remaining}s)</button>
+          `;
+          const btn = document.getElementById("cancel-redirect-btn");
+          if (btn) btn.addEventListener("click", () => cancelRedirect(true));
+        };
+        renderCountdown();
+        timerId = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            cancelRedirect(false);
+            window.location.replace(top.target);
+          } else {
+            renderCountdown();
+          }
+        }, 1000);
+      }
+    } else {
+      if (badgeEl) {
+        badgeEl.textContent = "FAHRPLAN-AUSKUNFT · NO DIRECT MATCH";
+      }
+      msgEl.innerHTML = `Route <code>${escapeHtml(result.path)}</code> was not found with no direct alias match; choose an active destination below (default entry is <a href="/heart/">/heart/</a>).`;
+      sugEl.innerHTML = `
+        <a class="route-card is-primary" href="/heart/">
+          <div class="route-card-main">
+            <span class="route-card-target">/heart/</span>
+            <span class="route-card-meta">Return to the default Core sanctuary &amp; site directory</span>
+          </div>
+          <span class="route-card-badge">Core Home</span>
+        </a>
+      `;
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") cancelRedirect(true);
+    });
+    document.addEventListener("click", e => {
+      const link = e.target && e.target.closest ? e.target.closest("a") : null;
+      if (link) cancelRedirect(false);
+    });
+
+    if (filterEl && routesListEl) {
+      const items = Array.from(routesListEl.querySelectorAll("li"));
+      filterEl.addEventListener("focus", () => cancelRedirect(true));
+      filterEl.addEventListener("input", () => {
+        cancelRedirect(true);
+        const q = filterEl.value.trim().toLowerCase();
+        for (const li of items) {
+          const text = li.textContent.toLowerCase();
+          li.style.display = !q || text.includes(q) ? "" : "none";
+        }
+      });
+      filterEl.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const visibleLink = items.find(li => li.style.display !== "none")?.querySelector("a");
+          if (visibleLink) {
+            window.location.href = visibleLink.getAttribute("href");
+          }
+        }
+      });
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
   })();
 </script>
