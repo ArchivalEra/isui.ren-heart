@@ -5,7 +5,6 @@ export interface HeartWasmExports {
   world_set_ssaa_scale(scale: number): void;
   world_step(dt: number): void;
   world_set_view(viewIdx: number): void;
-  world_drag_orbit(dAz: number, dEl: number): void;
   world_toggle_mech(mechIdx: number): void;
   world_tap_ndc(ndcX: number, ndcY: number, aspect: number): number;
   world_bonk_ndc(ndcX: number, ndcY: number, aspect: number): number;

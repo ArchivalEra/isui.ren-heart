@@ -198,7 +198,6 @@ pub struct CameraRig {
     pub t: f32,
     pub duration: f32,
     pub half_h: f32,
-    pub manual_orbit: bool,
 }
 
 impl CameraRig {
@@ -214,7 +213,6 @@ impl CameraRig {
             t: 1.0,
             duration: 2.45,
             half_h: views[0].half_h,
-            manual_orbit: false,
         }
     }
 
@@ -244,7 +242,6 @@ impl CameraRig {
         self.start_el = self.el;
         self.start_roll = self.roll;
         self.t = 0.0;
-        self.manual_orbit = false;
     }
 
     pub fn set_immediate(&mut self, views: &[GoldenView; VIEW_COUNT], view_idx: usize) {
@@ -257,18 +254,10 @@ impl CameraRig {
         self.start_el = self.el;
         self.start_roll = self.roll;
         self.t = 1.0;
-        self.manual_orbit = false;
-    }
-
-    pub fn drag_orbit(&mut self, d_az: f32, d_el: f32) {
-        self.az += d_az;
-        self.el = (self.el + d_el).clamp(-1.20, 1.20);
-        self.t = 1.0;
-        self.manual_orbit = true;
     }
 
     pub fn step(&mut self, views: &[GoldenView; VIEW_COUNT], dt: f32) {
-        if self.manual_orbit || self.t >= 1.0 {
+        if self.t >= 1.0 {
             return;
         }
         self.t = (self.t + dt / self.duration.max(0.05)).min(1.0);

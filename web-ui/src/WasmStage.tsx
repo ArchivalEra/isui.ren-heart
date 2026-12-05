@@ -66,30 +66,24 @@ export function WasmStage({
     let controller: StageController | null = null;
     let ro: ResizeObserver | null = null;
 
-    let dragging = false;
-    let moved = false;
-    let lx = 0;
-    let ly = 0;
+    let downId: number | null = null;
+    let downX = 0;
+    let downY = 0;
 
     const onPointerDown = (e: PointerEvent) => {
-      dragging = true;
-      moved = false;
-      lx = e.clientX;
-      ly = e.clientY;
+      downId = e.pointerId;
+      downX = e.clientX;
+      downY = e.clientY;
     };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!dragging || !controller) return;
-      const dx = e.clientX - lx;
-      const dy = e.clientY - ly;
-      if (Math.hypot(dx, dy) > 3) moved = true;
-      lx = e.clientX;
-      ly = e.clientY;
-      controller.dragOrbit(dx, dy);
+    const onPointerCancel = (e: PointerEvent) => {
+      if (downId === e.pointerId) {
+        downId = null;
+      }
     };
     const onPointerUp = (e: PointerEvent) => {
-      if (!dragging) return;
-      dragging = false;
-      if (!moved && controller) {
+      if (downId !== e.pointerId) return;
+      downId = null;
+      if (controller && Math.hypot(e.clientX - downX, e.clientY - downY) <= 8) {
         controller.tap(e.clientX, e.clientY);
       }
     };
@@ -114,7 +108,7 @@ export function WasmStage({
         ro.observe(canvas);
 
         canvas.addEventListener("pointerdown", onPointerDown);
-        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointercancel", onPointerCancel);
         window.addEventListener("pointerup", onPointerUp);
       })
       .catch((err) => {
@@ -127,7 +121,7 @@ export function WasmStage({
       disposed = true;
       ro?.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("pointerup", onPointerUp);
       ctrlRef.current = null;
       controller?.destroy();

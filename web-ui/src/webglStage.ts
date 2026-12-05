@@ -39,7 +39,6 @@ export interface StageController {
   exitInspect(): void;
   tapCenter(): void;
   tap(sx: number, sy: number): number;
-  dragOrbit(dx: number, dy: number): void;
   resetOrbs(): void;
   destroy(): void;
 }
@@ -287,10 +286,8 @@ export function createWebGLStage(
   };
   emitHud();
 
-  const render = (ts: number) => {
-    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) * 0.001));
-    lastTs = ts;
-    if (!paused) {
+  const drawFrame = (dt: number) => {
+    if (dt > 0 && !paused) {
       wasm.world_step(dt);
     }
 
@@ -400,7 +397,12 @@ export function createWebGLStage(
     gl.uniform1i(uFxaa.inkedTex, 0);
     gl.uniform2f(uFxaa.invRes, 1 / ssW, 1 / ssH);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
 
+  const render = (ts: number) => {
+    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) * 0.001));
+    lastTs = ts;
+    drawFrame(dt);
     rafId = requestAnimationFrame(render);
   };
   rafId = requestAnimationFrame(render);
@@ -408,12 +410,19 @@ export function createWebGLStage(
   return {
     resize(w: number, h: number) {
       const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.floor(w * nextDpr));
-      height = Math.max(1, Math.floor(h * nextDpr));
+      const nextW = Math.max(1, Math.floor(w * nextDpr));
+      const nextH = Math.max(1, Math.floor(h * nextDpr));
+      if (nextW === width && nextH === height) {
+        return;
+      }
+      width = nextW;
+      height = nextH;
       canvas.width = width;
       canvas.height = height;
       wasm.world_set_aspect(width / height);
       allocTargets(width, height, activeSsaa || 1.5);
+      // Redraw synchronously so buffer reallocation never flashes an empty frame.
+      drawFrame(0);
     },
     stepFace(delta: number) {
       activeView = ((activeView + delta) % 4 + 4) % 4;
@@ -476,9 +485,6 @@ export function createWebGLStage(
       }
       const res = wasm.world_tap_ndc(nx, ny, width / height);
       return res;
-    },
-    dragOrbit(dx: number, dy: number) {
-      wasm.world_drag_orbit(-dx * 0.0065, dy * 0.0065);
     },
     resetOrbs() {
       wasm.world_reset_orbs();

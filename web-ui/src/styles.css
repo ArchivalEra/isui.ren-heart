@@ -31,7 +31,7 @@ body,
   margin: 0;
   padding: 0;
   inline-size: 100%;
-  min-block-size: 100dvh;
+  min-block-size: 100svh;
   overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
@@ -89,7 +89,7 @@ button {
 .heart-shell {
   position: relative;
   inline-size: 100%;
-  min-block-size: 100dvh;
+  min-block-size: 100svh;
   background: var(--bg);
   color: var(--ink);
   transition: background-color 700ms ease, color 500ms ease;
@@ -120,7 +120,7 @@ button {
 .hero-stage {
   position: relative;
   inline-size: 100%;
-  block-size: clamp(540px, 86dvh, 900px);
+  block-size: clamp(540px, 86svh, 900px);
   overflow: clip;
   background: var(--bg-horizon);
 }
@@ -139,6 +139,8 @@ button {
 
 .hero-stage canvas {
   display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* ── Whisper-Quiet Gallery Header Chrome ────────────────────────────────── */
@@ -824,7 +826,7 @@ button {
 
 @media (max-width: 640px) {
   .hero-stage {
-    block-size: clamp(480px, 82dvh, 720px);
+    block-size: clamp(480px, 82svh, 720px);
   }
 
   .hero-title {

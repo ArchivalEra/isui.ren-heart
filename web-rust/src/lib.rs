@@ -200,14 +200,6 @@ pub extern "C" fn world_set_view(view_idx: u32) {
 }
 
 #[no_mangle]
-pub extern "C" fn world_drag_orbit(d_az: f32, d_el: f32) {
-    with_runtime(|rt| {
-        rt.world.cam.drag_orbit(d_az, d_el);
-        rt.sync_packet();
-    });
-}
-
-#[no_mangle]
 pub extern "C" fn world_toggle_mech(mech_idx: u32) {
     with_runtime(|rt| {
         rt.world.toggle_mech(mech_idx as usize);
