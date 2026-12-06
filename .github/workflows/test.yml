@@ -27,3 +27,8 @@ jobs:
 
       - name: stability run (10x)
         run: cd web-rust && for i in $(seq 1 10); do CARGO_BUILD_JOBS=2 cargo test --quiet || exit 1; done
+
+      - name: JS & /repo/ index tests
+        run: |
+          node --check site-root/middleware.js
+          node --test scripts/repo-index/test.mjs

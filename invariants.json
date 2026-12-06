@@ -40,6 +40,8 @@
         "\"/api/activity\"",
         "\"/api/geo\"",
         "\"/Bahnhof/:path*\"",
+        "\"/MangoMesa/:path*\"",
+        "\"/repo/\"",
         "\"#directory\"",
         "https://archivalera.github.io/Octave-UI/"
       ],
@@ -52,13 +54,14 @@
       "path": ".github/workflows/deploy.yml",
       "must_contain": [
         "ArchivalEra/Mijo",
+        "scripts/repo-index/build.mjs",
         "git pull --rebase origin deploy"
       ],
       "must_not_contain": [
         "git push --force",
         "git push -f"
       ],
-      "why": "deploy branch obeys single-writer incremental rebase-then-push discipline; never force-push over sibling slots."
+      "why": "deploy branch obeys single-writer incremental rebase-then-push discipline and stages /repo/ index without touching repo/* mirrors."
     },
     {
       "path": "web-ui/vite.config.ts",
@@ -116,15 +119,16 @@
     {
       "path": "web-ui/public/config.json",
       "must_contain": [
-        "/MangoMesa/",
+        "/repo/",
         "/repo/Octave/",
         "/Mijo/"
       ],
       "must_not_contain": [
         "tayori",
-        "https://isui.ren/Bahnhof"
+        "https://isui.ren/Bahnhof",
+        "/MangoMesa/"
       ],
-      "why": "Unified /heart directory absorbs Bahnhof station destinations and retires tayori and /Bahnhof links."
+      "why": "Unified /heart directory absorbs /repo/ and Bahnhof destinations while retiring tayori, /Bahnhof, and /MangoMesa links."
     }
   ]
 }

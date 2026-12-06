@@ -324,15 +324,14 @@ a:hover { border-bottom-color: var(--delay); }
     <div class="available-routes">
       <span class="routes-label">Active destinations:</span>
       <div class="route-filter-wrap">
-        <input id="route-filter" class="route-filter" type="search" placeholder="Filter destinations (heart, mijo, octave, s26, mango, projects)..." aria-label="Filter destinations" />
+        <input id="route-filter" class="route-filter" type="search" placeholder="Filter destinations (heart, repo, mijo, octave, s26)..." aria-label="Filter destinations" />
       </div>
       <ul class="routes-list" id="routes-list">
         <li><a href="/heart/">/heart/ (Heart · Sanctuary &amp; Directory)</a></li>
+        <li><a href="/repo/">/repo/ (Repositories &amp; Mirrors Index)</a></li>
         <li><a href="/Mijo/">/Mijo/ (Mijo · Catalogue)</a></li>
-        <li><a href="/MangoMesa/">/MangoMesa/ (Mango Mesa · Blog)</a></li>
         <li><a href="/repo/Octave/">/repo/Octave/ (Octave · WebAudio/WASM)</a></li>
         <li><a href="/repo/S26-1_202609/">/repo/S26-1_202609/ (S26-1 Project)</a></li>
-        <li><a href="/MangoMesa/projects/">/MangoMesa/projects/ (Projects Index)</a></li>
       </ul>
     </div>
   </div>
@@ -358,7 +357,7 @@ a:hover { border-bottom-color: var(--delay); }
     setInterval(tick, 1000);
   }
 
-  // 2. Intelligent multi-signal route matcher (never blindly funnels unknown URLs to /MangoMesa/)
+  // 2. Intelligent multi-signal route matcher (retired /MangoMesa/ maps to /repo/ or /heart/)
   (function initSmartRouter() {
     const DESTINATIONS = [
       {
@@ -367,6 +366,13 @@ a:hover { border-bottom-color: var(--delay); }
         desc: "Default landing sanctuary & unified directory",
         exactTokens: ["heart", "core", "home", "index", "index.html", "index.htm", "main", "landing", "portal", "isui", "start", "default"],
         keywords: ["3d", "tower", "webgl", "wasm", "card", "wall", "directory", "links", "nav", "homepage", "hub"]
+      },
+      {
+        id: "repo",
+        href: "/repo/",
+        desc: "Public repositories, builds, and /repo/ mirrors",
+        exactTokens: ["repo", "repos", "projects", "project", "github", "src", "source", "code"],
+        keywords: ["works", "opensource", "git", "portfolio", "work", "mirrors"]
       },
       {
         id: "mijo",
@@ -395,34 +401,15 @@ a:hover { border-bottom-color: var(--delay); }
         desc: "S26-1_202609 engineering project",
         exactTokens: ["s26-1_202609", "s26-1shitass", "s26-1", "s26", "202609", "shitass"],
         keywords: ["s261", "spring26"]
-      },
-      {
-        id: "mangomesa",
-        href: "/MangoMesa/",
-        desc: "Mango Mesa blog & essays",
-        exactTokens: ["mangomesa", "mango", "mesa", "blog", "posts", "post", "articles", "article"],
-        keywords: ["journal", "writing", "notes", "diary", "astro", "essay", "essays", "rss", "atom", "feed", "pagefind"]
-      },
-      {
-        id: "projects",
-        href: "/MangoMesa/projects/",
-        desc: "Public repositories and projects index",
-        exactTokens: ["repo", "repos", "projects", "project", "github", "src", "source", "code"],
-        keywords: ["works", "opensource", "git", "portfolio", "work"]
       }
     ];
 
-    const MANGO_SUBROUTES = [
+    const RETIRED_BLOG_SUBROUTES = [
       "about", "albums", "anime", "archive", "atom", "atom.xml",
       "categories", "compass", "devices", "friends", "games",
       "llms-full.txt", "llms.txt", "moments", "pagefind",
-      "posts", "projects", "robots.txt", "rss", "rss.xml", "series", "tags"
+      "posts", "rss", "rss.xml", "series", "skills", "tags", "timeline"
     ];
-
-    const MANGO_RETIRED = {
-      skills: "/MangoMesa/about/",
-      timeline: "/MangoMesa/archive/"
-    };
 
     const REPO_NAMES = [
       { id: "octave", slug: "Octave", canonical: "/repo/Octave/", tokens: ["octave", "oktave", "oct"] },
@@ -501,8 +488,7 @@ a:hover { border-bottom-color: var(--delay); }
         if (p.startsWith("/bahnhof")) return "bahnhof";
         if (p.startsWith("/repo/octave")) return "octave";
         if (p.startsWith("/repo/s26")) return "s26";
-        if (p.startsWith("/mangomesa/projects")) return "projects";
-        if (p.startsWith("/mangomesa")) return "mangomesa";
+        if (p.startsWith("/repo")) return "repo";
       } catch (_) {}
       return null;
     }
@@ -541,78 +527,25 @@ a:hover { border-bottom-color: var(--delay); }
         });
       }
 
-      if (/^\/Blog(\/|$)/i.test(path)) {
-        const sub = path.replace(/^\/Blog\/?/i, "");
-        addCandidate("mangomesa", {
-          id: "mangomesa",
-          target: withSuffix("/MangoMesa/" + sub),
-          title: "/MangoMesa/" + sub,
-          meta: "Legacy /Blog migrated to /MangoMesa/",
-          score: 98,
-          reason: "Legacy Migration"
-        });
-      }
-
-      if (/^\/MangoMesa(\/|$)/i.test(path)) {
+      if (/^\/(Blog|MangoMesa)(\/|$)/i.test(path)) {
         const sub = lowerSegs[1] || "";
-        const tail = segments.slice(2).join("/");
-        if (sub && MANGO_RETIRED[sub]) {
-          addCandidate("mangomesa", {
-            id: "mangomesa",
-            target: withSuffix(MANGO_RETIRED[sub]),
-            title: MANGO_RETIRED[sub],
-            meta: `Archived route /${sub}/ mapped to current destination`,
-            score: 94,
-            reason: "Archived Route"
+        if (sub === "projects") {
+          addCandidate("repo", {
+            id: "repo",
+            target: "/repo/",
+            title: "/repo/",
+            meta: "Projects showcase moved to /repo/ after Mango Mesa retirement",
+            score: 97,
+            reason: "Retired Migration"
           });
-        } else if (sub) {
-          let bestSub = "";
-          let bestSubScore = 0;
-          for (const candidate of MANGO_SUBROUTES) {
-            const s = fuzzyTokenScore(sub, candidate);
-            if (s > bestSubScore) {
-              bestSubScore = s;
-              bestSub = candidate;
-            }
-          }
-          if (bestSubScore >= 80 && bestSub !== sub) {
-            const fixed = "/MangoMesa/" + bestSub + (tail ? "/" + tail : (bestSub.includes(".") ? "" : "/"));
-            addCandidate("mangomesa", {
-              id: "mangomesa",
-              target: withSuffix(fixed),
-              title: fixed,
-              meta: `Similar /MangoMesa/ subroute detected (${bestSub})`,
-              score: 93,
-              reason: "Typo Match"
-            });
-          } else if (bestSub && bestSub === sub && tail) {
-            const sectionRoot = "/MangoMesa/" + sub + (sub.includes(".") ? "" : "/");
-            addCandidate("mangomesa", {
-              id: "mangomesa",
-              target: sectionRoot,
-              title: sectionRoot,
-              meta: `Entry not found; return to ${sectionRoot} section`,
-              score: 86,
-              reason: "Section Root"
-            });
-          } else {
-            addCandidate("mangomesa", {
-              id: "mangomesa",
-              target: "/MangoMesa/",
-              title: "/MangoMesa/",
-              meta: "Page not found under /MangoMesa/; return to blog home",
-              score: 84,
-              reason: "Current Channel"
-            });
-          }
         } else {
-          addCandidate("mangomesa", {
-            id: "mangomesa",
-            target: "/MangoMesa/",
-            title: "/MangoMesa/",
-            meta: "Mango Mesa blog home",
-            score: path === "/MangoMesa/" ? 84 : 95,
-            reason: path === "/MangoMesa/" ? "Current Channel" : "Case Normalized"
+          addCandidate("heart", {
+            id: "heart",
+            target: "/heart/",
+            title: "/heart/",
+            meta: "Mango Mesa blog has been retired; return to /heart/",
+            score: 94,
+            reason: "Retired Blog"
           });
         }
       }
@@ -622,13 +555,13 @@ a:hover { border-bottom-color: var(--delay); }
         const repoSeg = rawRepoSeg.toLowerCase();
         const repoTail = segments.slice(2).join("/");
         if (!repoSeg) {
-          addCandidate("projects", {
-            id: "projects",
-            target: withSuffix("/MangoMesa/projects/"),
-            title: "/MangoMesa/projects/",
-            meta: "/repo index maps to the Projects overview",
+          addCandidate("repo", {
+            id: "repo",
+            target: "/repo/",
+            title: "/repo/",
+            meta: "Public repositories and EdgeOne mirrors index",
             score: 96,
-            reason: "Projects Index"
+            reason: "Repo Index"
           });
         } else {
           for (const repo of REPO_NAMES) {
@@ -652,13 +585,13 @@ a:hover { border-bottom-color: var(--delay); }
               }
             }
           }
-          addCandidate("projects", {
-            id: "projects",
-            target: "/MangoMesa/projects/",
-            title: "/MangoMesa/projects/",
-            meta: "Browse all public repositories & projects",
-            score: 76,
-            reason: "Projects Overview"
+          addCandidate("repo", {
+            id: "repo",
+            target: "/repo/",
+            title: "/repo/",
+            meta: "Browse all public repositories & mirrors",
+            score: 78,
+            reason: "Repo Overview"
           });
         }
       }
@@ -684,37 +617,25 @@ a:hover { border-bottom-color: var(--delay); }
         }
       }
 
-      // Known MangoMesa subroutes accessed at root without /MangoMesa/
-      if (firstSeg && MANGO_RETIRED[firstSeg]) {
-        addCandidate("mangomesa", {
-          id: "mangomesa",
-          target: withSuffix(MANGO_RETIRED[firstSeg]),
-          title: MANGO_RETIRED[firstSeg],
-          meta: `Legacy section /${firstSeg} moved to ${MANGO_RETIRED[firstSeg]}`,
-          score: 93,
-          reason: "Legacy Migration"
+      // Legacy /projects or retired blog subroutes accessed at root
+      if (firstSeg === "projects") {
+        addCandidate("repo", {
+          id: "repo",
+          target: "/repo/",
+          title: "/repo/",
+          meta: "Projects showcase now lives at /repo/",
+          score: 96,
+          reason: "Repo Index"
         });
-      }
-      if (firstSeg && !/^\/MangoMesa(\/|$)/i.test(path)) {
-        for (const sub of MANGO_SUBROUTES) {
-          const s = fuzzyTokenScore(firstSeg, sub);
-          if (s >= 80) {
-            const exact = firstSeg === sub;
-            const tail = exact && restJoined ? `/${restJoined}` : (sub.includes(".") ? "" : "/");
-            const target = `/MangoMesa/${sub}${tail}`;
-            const cid = sub === "projects" ? "projects" : "mangomesa";
-            addCandidate(cid, {
-              id: cid,
-              target: withSuffix(target),
-              title: target,
-              meta: exact
-                ? `Section /${sub}/ is hosted under /MangoMesa/`
-                : `Close match for blog section /MangoMesa/${sub}/`,
-              score: exact ? 95 : 88,
-              reason: exact ? "Blog Subroute" : "Section Typo"
-            });
-          }
-        }
+      } else if (firstSeg && RETIRED_BLOG_SUBROUTES.includes(firstSeg)) {
+        addCandidate("heart", {
+          id: "heart",
+          target: "/heart/",
+          title: "/heart/",
+          meta: `Blog section /${firstSeg}/ retired with Mango Mesa`,
+          score: 92,
+          reason: "Retired Blog"
+        });
       }
 
       // Casing / unknown subpath under /heart, /Mijo, /Bahnhof

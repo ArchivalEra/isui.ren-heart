@@ -122,7 +122,7 @@ if (noticeChunks.length > 0) {
 }
 
 const l2Manifest = {
-  schema: "l2",
+  schema: "l2.1",
   name: String(pkg.name || "isui-ren-web").trim(),
   version: String(pkg.version || "0.1.0").trim(),
   copyright: "Copyright (C) 2026 ArchivalEra",
@@ -138,4 +138,4 @@ fs.writeFileSync(
   JSON.stringify(l2Manifest, null, 2) + "\n",
   "utf-8",
 );
-console.log("emit-rights: wrote dist/LICENSE, dist/THIRD_PARTY_LICENSES.txt, dist/licenses.json (l2)");
+console.log("emit-rights: wrote dist/LICENSE, dist/THIRD_PARTY_LICENSES.txt, dist/licenses.json (l2.1)");

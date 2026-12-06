@@ -1,0 +1,24 @@
+# Repositories excluded from /repo/ showcase (one repository name per line, "#" starts a comment).
+# Profile README repository is an account landing page rather than a project.
+ArchivalEra
+
+# Duplicate / predecessor / upstream-fork mirrors
+utls
+Onedrive-as-Origin
+omp_for_cloudflare_worker-20260707
+
+# Discussion / personal dotfile / environment repos
+isui.ren-Blog-discussion
+my-themes-on-linux
+vps-related
+
+# Octave-Full-WASM upstream dependency forks
+gl4es
+OpenBLAS
+rapidjson
+octave
+SuiteSparse
+
+# Retired blog / Bahnhof stations
+isui.ren-Bahnhof
+Shirone-personalized

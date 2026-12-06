@@ -41,6 +41,10 @@ def _check_edgeone(root):
         probs.append("site-root/edgeone.json missing 301 redirect '/' -> '/heart/'")
     if ("/mijo", "/Mijo/", 301) not in pairs:
         probs.append("site-root/edgeone.json missing 301 redirect '/mijo' -> '/Mijo/'")
+    if ("/MangoMesa", "/heart/", 301) not in pairs:
+        probs.append("site-root/edgeone.json missing 301 redirect '/MangoMesa' -> '/heart/'")
+    if ("/MangoMesa/projects", "/repo/", 301) not in pairs:
+        probs.append("site-root/edgeone.json missing 301 redirect '/MangoMesa/projects' -> '/repo/'")
     return probs
 
 
@@ -53,6 +57,8 @@ def _check_site_item(i, item):
         return [f"web-ui/public/config.json sites[{i}] contains retired tayori reference"]
     if url.rstrip("/").endswith("/bahnhof"):
         return [f"web-ui/public/config.json sites[{i}] must not link to retired /Bahnhof/"]
+    if "/mangomesa" in url:
+        return [f"web-ui/public/config.json sites[{i}] must not link to retired /MangoMesa/"]
     return []
 
 
@@ -84,6 +90,13 @@ def _check_required_and_retired(root):
         "site-root/logo.png",
         "site-root/middleware.js",
         "site-root/edge-functions/api/geo.js",
+        "scripts/repo-index/build.mjs",
+        "scripts/repo-index/inventory.mjs",
+        "scripts/repo-index/render.mjs",
+        "scripts/repo-index/curated.json",
+        "scripts/repo-index/exclusions.txt",
+        "scripts/repo-index/snapshot.json",
+        "scripts/repo-index/test.mjs",
         "web-rust/Cargo.toml",
         "web-rust/src/lib.rs",
         "web-rust/src/tower.rs",
@@ -129,8 +142,8 @@ def _check_rights_compliance(root):
         return probs
     if "AGPL-3.0" not in heart_txt or "https://github.com/ArchivalEra/isui.ren-heart" not in heart_txt:
         probs.append("web-ui/src/Heart.tsx missing AGPL-3.0 corresponding-source notice")
-    if '"l2"' not in emit_txt or "licenses.json" not in emit_txt:
-        probs.append("web-ui/scripts/emit-rights.mjs must emit Static-Contract l2 licenses.json")
+    if '"l2.1"' not in emit_txt or "licenses.json" not in emit_txt:
+        probs.append("web-ui/scripts/emit-rights.mjs must emit Static-Contract l2.1 licenses.json")
     if "heart-logo" in heart_txt or "logo.svg" in heart_txt or "logo.svg" in html_txt:
         probs.append("retired center logo reference found in web-ui/src/Heart.tsx or index.html")
     return probs
@@ -161,15 +174,24 @@ def run(_argv=()) -> int:
 
 
 def _seed_valid_repo(d):
-    for sub in ("site-root/edge-functions/api", "web-ui/public", "web-ui/scripts", "web-ui/src", "web-rust/src"):
+    for sub in (
+        "site-root/edge-functions/api",
+        "scripts/repo-index",
+        "web-ui/public",
+        "web-ui/scripts",
+        "web-ui/src",
+        "web-rust/src",
+    ):
         os.makedirs(os.path.join(d, sub), exist_ok=True)
     with open(os.path.join(d, "site-root", "edgeone.json"), "w", encoding="utf-8") as fh:
         json.dump({"redirects": [
             {"source": "/", "destination": "/heart/", "statusCode": 301},
             {"source": "/mijo", "destination": "/Mijo/", "statusCode": 301},
+            {"source": "/MangoMesa", "destination": "/heart/", "statusCode": 301},
+            {"source": "/MangoMesa/projects", "destination": "/repo/", "statusCode": 301},
         ]}, fh)
     with open(os.path.join(d, "web-ui", "public", "config.json"), "w", encoding="utf-8") as fh:
-        json.dump({"sites": [{"title": "Mango Mesa", "url": "https://isui.ren/MangoMesa/"}]}, fh)
+        json.dump({"sites": [{"title": "Repositories", "url": "https://isui.ren/repo/"}]}, fh)
     with open(os.path.join(d, "web-ui", "vite.config.ts"), "w", encoding="utf-8") as fh:
         fh.write('export default { base: "/heart/" };\n')
     for rel in (
@@ -179,6 +201,13 @@ def _seed_valid_repo(d):
         "site-root/logo.png",
         "site-root/middleware.js",
         "site-root/edge-functions/api/geo.js",
+        "scripts/repo-index/build.mjs",
+        "scripts/repo-index/inventory.mjs",
+        "scripts/repo-index/render.mjs",
+        "scripts/repo-index/curated.json",
+        "scripts/repo-index/exclusions.txt",
+        "scripts/repo-index/snapshot.json",
+        "scripts/repo-index/test.mjs",
         "web-rust/Cargo.toml",
         "web-rust/src/lib.rs",
         "web-rust/src/tower.rs",
@@ -193,7 +222,7 @@ def _seed_valid_repo(d):
         with open(os.path.join(d, rel), "w", encoding="utf-8") as fh:
             fh.write("ok\n")
     with open(os.path.join(d, "web-ui", "scripts", "emit-rights.mjs"), "w", encoding="utf-8") as fh:
-        fh.write('// schema: "l2" -> licenses.json\n')
+        fh.write('// schema: "l2.1" -> licenses.json\n')
     with open(os.path.join(d, "web-ui", "src", "Heart.tsx"), "w", encoding="utf-8") as fh:
         fh.write("// AGPL-3.0 https://github.com/ArchivalEra/isui.ren-heart\n")
 

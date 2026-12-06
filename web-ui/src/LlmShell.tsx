@@ -21,7 +21,7 @@ interface SiteConfig {
 
 const FALLBACK_CONFIG: SiteConfig = {
   sites: [
-    { title: "Mango Mesa", url: "https://isui.ren/MangoMesa/", route: "/MangoMesa/", desc: "Blog, essays, and long-form notes.", group: "station" },
+    { title: "Repositories", url: "https://isui.ren/repo/", route: "/repo/", desc: "Public repositories, builds, and EdgeOne mirrors.", group: "station" },
     { title: "Mijo", url: "https://isui.ren/Mijo/", route: "/Mijo/", desc: "Curated works and visual catalogue.", group: "station" },
     { title: "Octave", url: "https://isui.ren/repo/Octave/", route: "/repo/Octave/", desc: "WebAudio & WASM music workstation.", group: "station" },
     { title: "Source", url: "https://github.com/ArchivalEra/isui.ren-heart", route: "AGPL-3.0-only", desc: "Corresponding source repository.", group: "channel" },

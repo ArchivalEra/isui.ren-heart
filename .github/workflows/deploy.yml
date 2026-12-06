@@ -78,6 +78,13 @@ jobs:
           cp -r /tmp/mijo-src/site/. /tmp/mijo-slot/
           echo "Mijo slot staged: $(find /tmp/mijo-slot -type f | wc -l) files"
 
+      - name: Build /repo index slot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf /tmp/repo-slot
+          node scripts/repo-index/build.mjs --out-dir /tmp/repo-slot
+
       - name: Push dist to deploy branch (incremental, no force)
         run: |
           set -euo pipefail
@@ -111,13 +118,19 @@ jobs:
           # 切到 deploy 后，工作区是分支内容；再清一次，确保只剩分支自己的文件
           git clean -fdx -e .git >/dev/null 2>&1 || true
 
-          # 只清自己拥有的：heart/ 目录 + 站点根文件
-          rm -rf heart
-          for f in edgeone.json 404.html logo.png logo.svg middleware.js; do
+          # 只清自己拥有的：heart/ 目录 + 站点根文件，并回收已退役的 MangoMesa/Blog/Bahnhof
+          rm -rf heart MangoMesa Blog Bahnhof
+          for f in edgeone.json 404.html logo.png logo.svg middleware.js rewrite-for-prefix.mjs; do
             rm -f "$f"
           done
 
           cp -r /tmp/deploy-out/. .
+          # /repo/ 索引页单独拷入 repo/（仅覆写 index.html 与 snapshot.json，绝不删除 repo/* 子目录）
+          if [ -d /tmp/repo-slot ]; then
+            mkdir -p repo
+            cp /tmp/repo-slot/index.html /tmp/repo-slot/snapshot.json repo/
+            echo "Repo index slot copied into repo/"
+          fi
           # Mijo slot 单独拷（它不能被 rm -rf /tmp/deploy-out 波及）
           if [ -d /tmp/mijo-slot ]; then
             rm -rf Mijo

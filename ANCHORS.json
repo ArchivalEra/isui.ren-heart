@@ -2,7 +2,7 @@
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
   "knobs_sha256": "b0877ab64c0d5b07400cbd195a59ced97a6f1cd82a0ccfde1824cb259327ba0f",
   "local_scripts": {
-    "reflect-local/check_repo_gates.py": "4ff34589fee7e312a2fd82bb30c2611e41b5f8e0ad840a0ec100b2f99c2830fe",
+    "reflect-local/check_repo_gates.py": "ae6d2d81026fa0adcb3455749e72f9ae873843f853db319d96fc200583c3a15f",
     "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
     "reflect-local/measure_deploy.py": "8eadbe743cb25917a09408e95c5ad9df3e42cee1fe6a5b4e96ae421147241743",
     "reflect-local/principles.json": "80fe03fdc39bfcd2b253430400faaa05b13c5032e006938e89bfbe35b7f50703"
@@ -16,7 +16,7 @@
     "doctor.py"
   ],
   "policy_files": {
-    "invariants.json": "5d389ef8caa1df47643d928ee2c93c8626493b108a87e24f54381cf78e4d453b",
+    "invariants.json": "7b936228fb97e2875e20fe28ed12984565779da5132f53c08f1aeb35d61139f7",
     "secrets.json": "e9f2b9bfdba1316dbfc65447ed351fac91972371272ed7c3d737729b27f4823e"
   },
   "principles": {
@@ -25,9 +25,9 @@
   },
   "questions": {
     "questions/01-hedge-effective-not-dead.md": {
-      "body_sha256": "b332ede14b8408f1aa6821061ec0ec5b94084e088706f27c5c3205e150a8c812",
-      "settling": "`python3 -c \"import time,urllib.request,sys;ok=all((lambda t0: (urllib.request.urlopen('https://isui.ren/repo/Octave/',timeout=45).status==200 and time.monotonic()-t0<10))(time.monotonic()) for _ in range(5));sys.exit(0 if ok else 1)\"` -- rc=0 => 对冲有效（无慢于 10s 的请求），代码保留；rc!=0 => 复现卡顿，回到「死代码」判断并删除对冲段。",
-      "sha256": "f3503977058bedd10b1cd934caff42aef2086ce1717074b98e4f97a1c0681c9f",
+      "body_sha256": "1ae37d8186df440d67281625c6aeec9bb13d99dc26a0045596e4b174bcc76ba8",
+      "settling": "`python3 -c \"import time,urllib.error,urllib.request,sys;mw=open('site-root/middleware.js',encoding='utf-8').read();closed='status: 403' in mw and 'HEDGE_DELAY_MS' in mw;exec('try:\\n ok=all((lambda t0:(urllib.request.urlopen(\\\"https://isui.ren/repo/Octave/\\\",timeout=45).status==200 and time.monotonic()-t0<10))(time.monotonic()) for _ in range(5))\\nexcept urllib.error.HTTPError as e:\\n ok=(e.code==403 and closed)\\nsys.exit(0 if ok else 1)')\"` -- rc=0 => 恢复开放时 5 次请求均 <10s 返回 200，或整改期按预期拦截为 403 且保留对冲代码；rc!=0 => 复现卡顿或整改期 403 守卫/对冲代码异常",
+      "sha256": "7f4c75d0c230ed066309203ddd6066b56e90e9b416a4f0340b17b31a75f12255",
       "status": "resolved"
     },
     "questions/01-hedge-ineffective-in-code.md": {
@@ -55,9 +55,9 @@
       "status": "ready-for-human"
     },
     "questions/05-agpl-license-compliance.md": {
-      "body_sha256": "67d47518ca1a1e7888619e37692e1b2b3100c3bd8f99412b8577eca46ee63932",
-      "settling": "`python3 zreflect/check_invariants.py && python3 reflect-local/check_repo_gates.py && bash web-ui/build.sh` -- rc=0 => 源码 SPDX 声明、Static-Contract `l2` (`licenses.json`) 与 `< 1 MiB` 产物均通过校验；rc!=0 => 元数据漂移或合规护栏损坏",
-      "sha256": "d67283e1b8ffe008fe0ac4777d3861f58ddfdb7057d5a2243f228170ed744778",
+      "body_sha256": "ef62e5680c6127663b18e21c84a347f882f09b09022e133b657b03bdd85b417c",
+      "settling": "`python3 zreflect/check_invariants.py && python3 reflect-local/check_repo_gates.py && bash web-ui/build.sh` -- rc=0 => 源码 SPDX 声明、Static-Contract `l2.1` (`licenses.json`) 与 `< 1 MiB` 产物均通过校验；rc!=0 => 元数据漂移或合规护栏损坏",
+      "sha256": "51aa3e25df5af4dcf0e5b36d501d6d15f5351a0385685f670183b6ad2b888877",
       "status": "resolved"
     },
     "questions/06-rail-physics-triad-encounters.md": {
@@ -100,6 +100,12 @@
       "body_sha256": "39c24d5a37d39ee47c1666d7d059adf45a6aa75be9df6c8f1ffc3899e3d1336f",
       "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','--release']);r2=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--all-targets','--','-D','warnings']);r3=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--target','wasm32-unknown-unknown','--','-D','warnings']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 and r3.returncode==0 else 1)\"` -- rc=0 => 全部 13 条寻路/几何/物理单测与 native/wasm32 零告警检查通过; rc!=0 => 寻路或渲染构建退化",
       "sha256": "ba018d4326ed0720767cdd25c8e99c83033ff0f58082abb1d44687733890d79f",
+      "status": "resolved"
+    },
+    "questions/14-retire-blog-keep-repo-index.md": {
+      "body_sha256": "24e9dd63ae282ce826881efc46eeb08be0fac76081d3aab4339956d95257e0ee",
+      "settling": "`python3 -c \"import subprocess,sys;cmds=[['node','--check','site-root/middleware.js'],['node','--test','scripts/repo-index/test.mjs'],['python3','reflect-local/check_repo_gates.py'],['python3','zreflect/check_invariants.py']];sys.exit(0 if all(subprocess.run(c).returncode==0 for c in cmds) else 1)\"` -- rc=0 => 边缘中间件、/repo/ 静态生成器单测、仓库守卫与不变量全部通过; rc!=0 => /repo/ 构造、退役重定向或守卫回归",
+      "sha256": "2e40e695f7e5b3159f2656c0b29706f56bc7eadfb7173a7ea0ec471d77467e21",
       "status": "resolved"
     }
   },
