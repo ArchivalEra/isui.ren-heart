@@ -6,13 +6,48 @@
       "statusCode": 301
     },
     {
+      "source": "/repo",
+      "destination": "/repo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/MangoMesa/projects",
+      "destination": "/repo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/MangoMesa/projects/",
+      "destination": "/repo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/mangomesa/projects",
+      "destination": "/repo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/mangomesa/projects/",
+      "destination": "/repo/",
+      "statusCode": 301
+    },
+    {
+      "source": "/MangoMesa",
+      "destination": "/heart/",
+      "statusCode": 301
+    },
+    {
+      "source": "/MangoMesa/",
+      "destination": "/heart/",
+      "statusCode": 301
+    },
+    {
       "source": "/mangomesa",
-      "destination": "/MangoMesa",
+      "destination": "/heart/",
       "statusCode": 301
     },
     {
       "source": "/mangomesa/",
-      "destination": "/MangoMesa/",
+      "destination": "/heart/",
       "statusCode": 301
     },
     {

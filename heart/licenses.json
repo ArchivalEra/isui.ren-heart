@@ -1,12 +1,12 @@
 {
-  "schema": "l2",
+  "schema": "l2.1",
   "name": "isui-ren-web",
   "version": "0.1.0",
   "copyright": "Copyright (C) 2026 ArchivalEra",
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://spdx.org/licenses/AGPL-3.0-only.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/isui.ren-heart/commit/7777ac75f99f85a7446aff6d9e1177c2ec30ac7f",
+  "source": "https://github.com/ArchivalEra/isui.ren-heart/commit/bdb9931c85c1ce5b453d406c398b01190a4d7472",
   "components": {
     "gondel-core": {
       "name": "@gondel/core",

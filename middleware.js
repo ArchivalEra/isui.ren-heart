@@ -429,9 +429,36 @@ export async function middleware(context) {
 		return Response.redirect(redirectUrl.toString(), 301);
 	}
 
-	// Reverse-proxy /repo/<repoName>/* to https://archivalera.github.io/<repoName>/*
-	if (url.pathname === "/repo" || url.pathname === "/repo/") {
-		return Response.redirect("https://isui.ren/MangoMesa/projects/", 302);
+	// Retire /MangoMesa* and /Blog* -> 301 to /repo/ (projects) or /heart/
+	if (
+		lowerPath === "/mangomesa" ||
+		lowerPath.startsWith("/mangomesa/") ||
+		lowerPath === "/blog" ||
+		lowerPath.startsWith("/blog/")
+	) {
+		const redirectUrl = new URL(request.url);
+		const isProjects =
+			lowerPath === "/mangomesa/projects" ||
+			lowerPath.startsWith("/mangomesa/projects/") ||
+			lowerPath === "/blog/projects" ||
+			lowerPath.startsWith("/blog/projects/");
+		redirectUrl.pathname = isProjects ? "/repo/" : "/heart/";
+		redirectUrl.hash = "";
+		return Response.redirect(redirectUrl.toString(), 301);
+	}
+
+	// Serve standalone static /repo/ index directly; normalize /repo -> /repo/
+	if (url.pathname === "/repo") {
+		const redirectUrl = new URL(request.url);
+		redirectUrl.pathname = "/repo/";
+		return Response.redirect(redirectUrl.toString(), 301);
+	}
+	if (
+		url.pathname === "/repo/" ||
+		url.pathname === "/repo/index.html" ||
+		url.pathname === "/repo/snapshot.json"
+	) {
+		return next();
 	}
 
 	if (url.pathname.startsWith("/repo/")) {
@@ -843,8 +870,8 @@ export async function middleware(context) {
             <a href="https://github.com/ArchivalEra/${repoName}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                 View GitHub Source →
             </a>
-            <a href="https://isui.ren/MangoMesa/projects/" class="btn btn-secondary">
-                Back to Projects
+            <a href="/repo/" class="btn btn-secondary">
+                Back to /repo/
             </a>
         </div>
     </div>
@@ -941,6 +968,14 @@ export const config = {
 		"/Bahnhof/:path*",
 		"/bahnhof",
 		"/bahnhof/:path*",
+		"/MangoMesa",
+		"/MangoMesa/:path*",
+		"/mangomesa",
+		"/mangomesa/:path*",
+		"/Blog",
+		"/Blog/:path*",
+		"/blog",
+		"/blog/:path*",
 		// 没有 /static：站点是纯静态树直出；release 字节走 static.isui.ren
 		// （EdgeOne 规则引擎 ModifyOrigin + UpstreamFollowRedirect，见 edgeone 侧配置）。
 	],
