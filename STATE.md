@@ -9,13 +9,13 @@
 
 | key | value | measured at | replay cmd |
 |---|---|---|---|
-| `core_seal` | `216cd38715abded2...` | 2026-12-06T08:46:52+0800 | `python3 zreflect/trust.py --verify-seal` |
-| `edge_functions` | **3** | 2026-12-06T08:46:52+0800 | `test -d site-root/edge-functions && find site-root/edge-functions -name '*.js' | wc -l` |
-| `middleware_lines` | **982** | 2026-12-06T08:46:52+0800 | `wc -l < site-root/middleware.js` |
-| `middleware_routes` | **8** | 2026-12-06T08:46:52+0800 | `grep -cE 'url\.pathname[[:space:]]*===?[[:space:]]*"' site-root/middleware.js` |
-| `rust_sources` | **11** | 2026-12-06T08:46:52+0800 | `test -d web-rust/src && find web-rust/src -name '*.rs' | wc -l` |
-| `site_root_files` | **5** | 2026-12-06T08:46:52+0800 | `test -d site-root && find site-root -maxdepth 1 -type f ! -name '.*' | wc -l` |
-| `webui_sources` | **13** | 2026-12-06T08:46:52+0800 | `test -d web-ui/src && find web-ui/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) | wc -l` |
+| `core_seal` | `eb77f2450f77a38e...` | 2026-12-06T22:23:34+0800 | `python3 zreflect/trust.py --verify-seal` |
+| `edge_functions` | **3** | 2026-12-06T22:23:34+0800 | `test -d site-root/edge-functions && find site-root/edge-functions -name '*.js' | wc -l` |
+| `middleware_lines` | **982** | 2026-12-06T22:23:34+0800 | `wc -l < site-root/middleware.js` |
+| `middleware_routes` | **8** | 2026-12-06T22:23:34+0800 | `grep -cE 'url\.pathname[[:space:]]*===?[[:space:]]*"' site-root/middleware.js` |
+| `rust_sources` | **11** | 2026-12-06T22:23:34+0800 | `test -d web-rust/src && find web-rust/src -name '*.rs' | wc -l` |
+| `site_root_files` | **5** | 2026-12-06T22:23:34+0800 | `test -d site-root && find site-root -maxdepth 1 -type f ! -name '.*' | wc -l` |
+| `webui_sources` | **13** | 2026-12-06T22:23:34+0800 | `test -d web-ui/src && find web-ui/src -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) | wc -l` |
 
 7 facts.
 <!-- /AUTO:FACTS -->

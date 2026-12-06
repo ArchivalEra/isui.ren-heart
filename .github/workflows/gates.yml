@@ -20,8 +20,21 @@ jobs:
           python-version: "3.13"
           check-latest: true
 
-      - name: Install Trust v2 & lint dependencies
-        run: python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
+      - name: Setup Rust (wasm32 target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          check-latest: true
+
+      - name: Install Trust v2, lint & frontend dependencies
+        run: |
+          python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
+          cd web-ui && npm ci
 
       - name: Trust v2 seal, registry & commit/start-of-work gates
         run: |
