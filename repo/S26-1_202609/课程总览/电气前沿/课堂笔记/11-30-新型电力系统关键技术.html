@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-depth="3" data-root="../../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=cf618142e6" data-pages-path="assets/site-pages.json?v=7094d9e346">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11-30-新型电力系统关键技术 | S26-1 课程知识库</title>
+  <script>
+  /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
+  (function () {
+    try {
+      var root = document.documentElement;
+      var m = localStorage.getItem("theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", m === "dark" ? "dark" : "light");
+      var hue = localStorage.getItem("theme-hue");
+      if (hue !== null && /^\d+$/.test(hue)) {
+        root.style.setProperty("--hue", hue);
+        root.style.setProperty("--primary-h", hue);
+      }
+      // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
+      // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
+      var fs = localStorage.getItem("site-font-size");
+      if (fs !== null && /^\d+$/.test(fs)) {
+        root.style.fontSize = fs + "px";
+        root.style.setProperty("--base-font-size", fs + "px");
+      }
+    } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+  })();
+  </script>
+  <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css?v=383e7b8d45" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../../assets/theme/shirone-reader.css?v=c34a7606a6">
+  <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
+  <link rel="icon" type="image/webp" href="../../../assets/favicon/favicon.webp">
+  <link rel="apple-touch-icon" href="../../../assets/favicon/apple-touch-icon.webp">
+</head>
+<body data-site-path="课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="site-shell">
+    <!-- Left Column: Full-Height Sidebar (整列导航栏) -->
+    <aside class="m3-drawer" id="m3-drawer">
+      <div class="drawer-header-brand">
+        <a href="../../../" class="sidebar-brand">
+          <img class="site-title-icon" src="../../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
+          <span class="sidebar-brand-text">S26-1 课程知识库</span>
+        </a>
+        <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-header-toolbar">
+        <span class="drawer-section-title">课程导航目录</span>
+        <button class="drawer-action-btn" id="toggle-all-groups-btn" title="一键收起或展开所有课程分类">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="toggle-all-text">全部收起</span>
+        </button>
+      </div>
+
+      <div class="drawer-nav-scroll-area">
+        <ul class="drawer-nav-list"><li class="drawer-nav-group  expanded" data-node-id="课程总览/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/" data-path="课程总览/" class="drawer-nav-link"><span>课程总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课程总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-group  collapsed" data-node-id="课程总览/工程数学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/工程数学/" data-path="课程总览/工程数学/" class="drawer-nav-link"><span>工程数学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工程数学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电力大数据与人工智能/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电力大数据与人工智能/" data-path="课程总览/电力大数据与人工智能/" class="drawer-nav-link"><span>电力大数据与人工智能</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电力大数据与人工智能" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/形势与政策/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/形势与政策/" data-path="课程总览/形势与政策/" class="drawer-nav-link"><span>形势与政策</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 形势与政策" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电路原理/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电路原理/" data-path="课程总览/电路原理/" class="drawer-nav-link"><span>电路原理</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电路原理" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电子技术/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电子技术/" data-path="课程总览/电子技术/" class="drawer-nav-link"><span>电子技术</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电子技术" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电机学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电机学/" data-path="课程总览/电机学/" class="drawer-nav-link"><span>电机学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电机学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/劳动教育/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/劳动教育/" data-path="课程总览/劳动教育/" class="drawer-nav-link"><span>劳动教育</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 劳动教育" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/通用电气/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/通用电气/" data-path="课程总览/通用电气/" class="drawer-nav-link"><span>通用电气</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 通用电气" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电气前沿/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电气前沿/" data-path="课程总览/电气前沿/" class="drawer-nav-link"><span>电气前沿</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电气前沿" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/作业/">
+            <a href="../../../课程总览/电气前沿/作业/" data-path="课程总览/电气前沿/作业/" class="drawer-nav-link">
+              <span>作业</span>
+            </a>
+          </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电气前沿/课堂笔记/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电气前沿/课堂笔记/" data-path="课程总览/电气前沿/课堂笔记/" class="drawer-nav-link"><span>课堂笔记</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课堂笔记" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html" data-path="课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html" class="drawer-nav-link">
+              <span>11-09-新质生产力与就业前景</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html" data-path="课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html" class="drawer-nav-link">
+              <span>11-16-科技创新与双碳转型</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html" data-path="课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html" class="drawer-nav-link">
+              <span>11-23-新型电力系统建设</span>
+            </a>
+          </li><li class="drawer-nav-item active" data-node-id="课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html" data-path="课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html" class="drawer-nav-link">
+              <span>11-30-新型电力系统关键技术</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/原始资料/">
+            <a href="../../../课程总览/电气前沿/原始资料/" data-path="课程总览/电气前沿/原始资料/" class="drawer-nav-link">
+              <span>原始资料</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="符号总览/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../符号总览/" data-path="符号总览/" class="drawer-nav-link"><span>符号总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 符号总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li></ul>
+      </div>
+
+      <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
+    </aside>
+
+    <!-- Right Column: Main Content Column (主内容列) -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="m3-top-app-bar">
+        <div class="top-bar-left">
+          <button class="m3-icon-btn" id="drawer-toggle" aria-label="展开/收起侧边栏" title="展开/收起侧边栏">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <a href="../../../" class="top-bar-mobile-title">
+            <span>S26-1 课程知识库</span>
+          </a>
+          <nav class="top-bar-breadcrumbs" aria-label="当前路径">
+            <a href="../../../课程总览/" data-path="课程总览/">课程总览</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电气前沿/" data-path="课程总览/电气前沿/">电气前沿</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电气前沿/课堂笔记/" data-path="课程总览/电气前沿/课堂笔记/">课堂笔记</a><span class="m3-breadcrumb-sep">/</span><span class="current-crumb">11-30-新型电力系统关键技术</span>
+          </nav>
+        </div>
+
+        <div class="top-bar-right">
+          <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Palette Popover -->
+          <div class="palette-popover" id="palette-popover">
+            <div class="palette-header">
+              <span class="palette-title">主题强调色调色盘</span>
+              <button class="palette-reset-btn" id="palette-reset-btn" title="重置为默认色">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <div class="palette-current-row">
+              <span class="palette-hue-badge" id="palette-hue-badge">Hue 248°</span>
+              <div class="palette-color-dot" id="palette-color-dot"></div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">明暗</span>
+              <div class="palette-mode-switch" role="group" aria-label="明暗主题">
+                <button class="palette-mode-btn" data-theme-set="light" title="浅色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span>浅色</span>
+                </button>
+                <button class="palette-mode-btn" data-theme-set="dark" title="深色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">色相微调 (0° - 360°)</span>
+              <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
+            </div>
+            <!-- 字号（2026-10-29 站长定案）：全站缩放。站内所有尺寸都用 rem，
+                 所以改 html 的 font-size 一处即全站生效——正文、侧栏、代码块、
+                 连同公式字号一起缩放。范围与默认值参照 Octave-UI 的
+                 ThemeManager（12–20px，默认 16）。 -->
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">
+                字号 <span class="palette-font-sample" id="font-sample">Aa</span>
+                <span class="palette-font-value" id="font-size-value">16px</span>
+              </span>
+              <input type="range" min="14" max="25" step="1" value="16" class="palette-slider" id="font-size-slider">
+            </div>
+            <div>
+              <div class="palette-swatches-title">预设配色</div>
+              <div class="palette-swatches-grid">
+                <button class="palette-swatch-item" data-hue="315" title="经典粉紫">
+                  <span class="palette-swatch-dot" style="background: hsl(315, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">粉紫</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="280" title="紫罗兰">
+                  <span class="palette-swatch-dot" style="background: hsl(280, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">紫罗兰</span>
+                </button>
+                <button class="palette-swatch-item active" data-hue="248" title="学术深蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(248, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">深蓝</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="205" title="天青蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(205, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">天青</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="150" title="翡翠绿">
+                  <span class="palette-swatch-dot" style="background: hsl(150, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">翡翠</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="75" title="琥珀黄">
+                  <span class="palette-swatch-dot" style="background: hsl(75, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">琥珀</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="30" title="晚霞橙">
+                  <span class="palette-swatch-dot" style="background: hsl(30, 80%, 48%);"></span>
+                  <span class="palette-swatch-name">晚霞</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="355" title="绯红">
+                  <span class="palette-swatch-dot" style="background: hsl(355, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">绯红</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="182" title="青碧">
+                  <span class="palette-swatch-dot" style="background: hsl(182, 75%, 42%);"></span>
+                  <span class="palette-swatch-name">青碧</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="335" title="玫瑰红">
+                  <span class="palette-swatch-dot" style="background: hsl(335, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">玫瑰</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="225" title="靛蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(225, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">靛蓝</span>
+                </button>
+                <button class="palette-swatch-item" id="palette-random-btn" title="随机配色">
+                  <span class="palette-swatch-dot palette-swatch-mosaic"></span>
+                  <span class="palette-swatch-name">随机</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="m3-icon-btn" id="search-toggle" aria-label="全站搜索" title="全站搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- 全站搜索面板（点击顶栏放大镜展开；ESC 或点外部关闭） -->
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner" role="dialog" aria-modal="true" aria-label="全站搜索">
+          <div class="search-panel-head">
+            <svg class="search-panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="search-input" class="search-panel-input" placeholder="搜索知识点、例题、习题…" autocomplete="off" spellcheck="false">
+            <button class="m3-icon-btn" id="search-close" aria-label="关闭搜索" title="关闭（ESC）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="search-panel-body" id="search-results">
+            <p class="search-hint">输入关键词开始搜索。中文按字面子串匹配——搜「沙路法则」只出真正连着出现这四个字的地方；结果按相关度排序，回车打开第一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container">
+        <!-- Content Area -->
+        <main class="content-wrapper">
+          <article class="article-container">
+            
+            <div class="meta-chip-bar"><span class="meta-chip primary">📚 电气前沿</span><span class="meta-chip">🏷️ 课堂笔记</span><span class="meta-chip">⚡ 状态: 开课</span><span class="meta-chip">📅 更新: 2026-12-05</span><span class="meta-chip">📖 来源: 课堂转写 11-30</span></div>
+
+            <div class="article-content">
+              <h1 id="11-30-新型电力系统关键技术">11-30-新型电力系统关键技术</h1><h2 id="这节课在干什么">这节课在干什么</h2><p>「电气前沿」第四次课，承接 <a href="./11-23-%E6%96%B0%E5%9E%8B%E7%94%B5%E5%8A%9B%E7%B3%BB%E7%BB%9F%E5%BB%BA%E8%AE%BE.html">11-23 新型电力系统建设</a> 末尾开启的
+「新型电力系统 15 个关键技术问题」。录音全长 <code>00:00–1:26:20</code>，有效讲授区间为 <code>01:08–40:40</code>
+与 <code>46:19–1:25:30</code>（<code>00:00–01:08</code> 为课前就座整理，<code>40:40–46:19</code> 为课间静默空档，<code>1:25:30–1:26:20</code>
+为下课后非教学闲聊，已按规范剔除）。本讲简要回顾第 1–2 题（新能源波动性预测与数据驱动控制）后，
+依次系统展开<strong>第 3 至第 12 个关键技术问题</strong>：弱惯量稳定与 VSG、功率与电压/频率平衡、电力电子与
+构网型黑启动、数字化与透明电网、三网协同架构、系统规划转型、设备智能化、故障特征与三道防线/
+主动防御、电力市场与负电价对冲、用电侧平衡与调度岗位。<strong>本课为讲座型，无编号习题与数值算题。</strong></p>
+<h2 id="题号条目">题号条目</h2><p>本次课为讲座型，教师未报任何教材或作业题号，无数值计算例题，故无题号条目。</p>
+<h2 id="没编号但讲了的知识点">没编号但讲了的知识点</h2><h3 id="1-就业去向-专业定位与关键技术-1-2-回顾">1. 就业去向、专业定位与关键技术 1–2 回顾</h3><ul>
+<li><strong>四大对口去向</strong>：发电厂（火电、水电、新能源）、电网公司、企业供配电所（电工运维）、民营电力
+设计/建设/运维/监理企业。行业大背景紧扣「双碳」目标（2030 碳达峰、2060 碳中和），覆盖未来
+二三十年职业周期。</li>
+<li><strong>专业壁垒</strong>：传统热能与动力工程（「热动」）岗位收窄，水利水电现场虽多涉及水力机械运维，
+但校招仍普遍优先招录「电气工程及其自动化」专业；应紧扣电力系统主干能力，避免在 AI 时代仅停留在
+碎片化检索而缺乏知识组织能力。</li>
+<li><strong>关键技术 1（新能源波动性与功率预测协调）</strong>：利用气象与运行数据做功率预测，把风光出力的随机
+不确定性转化为「可预知的不稳定曲线」；工程上结合火电灵活性改造（最低出力由约 60% 压低至 15%，
+为新能源让路）、水光互补、风光火打捆兜底波动。对比城市垃圾焚烧发电：因填埋受限，属于即使依赖
+财政补贴也必须优先消纳的刚性配套电源。</li>
+<li><strong>关键技术 2（分布式高渗透与控制范式转变）</strong>：海量百千瓦级屋顶光伏分散接入后，无法沿用集中式
+百万千瓦大机组的逐台<strong>模型驱动</strong>控制方法，必须转向面向千万级节点的<strong>数据驱动</strong>与控制理论。
+⚠ 转写中「200 千瓦对应 0.0 几兆瓦」存在数量级口误（<span class="katex" role="math" aria-label="200 kW=0.2 MW" data-math-plain="200 kW=0.2 MW" data-math-tex="200\text{ kW} = 0.2\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">200</span><span class="mord text"><span class="mord"> kW</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.2</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>），见文末说明。</li>
+</ul>
+<h3 id="2-问题-3-低惯量系统的稳定理论与虚拟同步机-vsg">2. 问题 3：低惯量系统的稳定理论与虚拟同步机（VSG）</h3><ul>
+<li><strong>机械惯量的物理机制</strong>：传统同步发电机转子重达数百吨，遇负荷突增或出力不足时，靠转速微降自动
+释放储存的转动动能（类比骑车或开车上坡降档增大转矩、维持功率输出），遵循能量守恒，提供<strong>秒级</strong>
+稳定支撑。</li>
+<li><strong>时间尺度骤缩</strong>：全电力电子化新能源无机械旋转惯量，动态过程缩至<strong>微秒至纳秒级</strong>
+（<span class="katex" role="math" aria-label="10-6∼10-9 s" data-math-plain="10-6∼10-9 s" data-math-tex="10^{-6}\sim 10^{-9}\text{ s}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">6</span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span><span class="mord text"><span class="mord"> s</span></span></span></span></span>），与传统秒级相差 <span class="katex" role="math" aria-label="106∼109" data-math-plain="106∼109" data-math-tex="10^6\sim 10^9"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">6</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span></span> 倍（课堂按微秒对比口述约
+100 万倍）。缺乏惯量支撑的纯新能源系统在现有认知下无法自稳。</li>
+<li><strong>VSG 路径与局限</strong>：通过**虚拟同步机（VSG）**控制算法为逆变器人为构造等效转动惯量；但算法
+模拟无法完全替代真实物理惯量与转动动能储备。</li>
+<li><strong>算力瓶颈延伸</strong>：AI 数据中心高度受制于电力与能源供给（提及美国重型燃气轮机被提前多年抢订），
+同时大模型性能受限于高质量语料（token）规模。</li>
+</ul>
+<h3 id="3-问题-4-功率平衡与电压-频率调控重构">3. 问题 4：功率平衡与电压/频率调控重构</h3><ul>
+<li><strong>传统解耦关系</strong>：电网运行须实时维持两项基本平衡——<strong>有功功率平衡决定频率</strong>（发多用少则频率
+升高，反之降低），<strong>无功功率平衡决定电压</strong>（发出无功多、吸收少则电压升高，反之降低）。</li>
+<li><strong>新能源并网带来的耦合挑战</strong>：光伏组件发出的是直流电，原始输出本身不区分有功与无功；经逆变器
+转为交流后，通过控制电流与电压相位差即可人为灵活调节有功、无功比例，进而把频率、相位与电压耦合
+在一起，要求更高的实时精确控制能力（转写「电流平衡」「控制电流」实为功率平衡与频率控制）。</li>
+</ul>
+<h3 id="4-问题-5-电力电子技术-变流-电能质量与构网型黑启动">4. 问题 5：电力电子技术——变流、电能质量与构网型黑启动</h3><ul>
+<li><strong>大功率器件与拓扑</strong>：直流转交流依赖三相桥式逆变器，交流转直流依赖整流器；强电主回路不能使用
+弱电小信号二极管，而须选用大功率半导体开关器件（如 GTR 巨型晶体管等）。<span class="katex" role="math" aria-label="±800 kV" data-math-plain="±800 kV" data-math-tex="\pm 800\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">800</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span>、
+<span class="katex" role="math" aria-label="±1100 kV" data-math-plain="±1100 kV" data-math-tex="\pm 1100\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1100</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 特高压直流输电在送端与受端均大量配置换流设备。</li>
+<li><strong>电能质量的双重角色与 UPQC</strong>：电力电子开关高速通断会注入大量<strong>谐波与无功</strong>，恶化电能质量；
+同时无功补偿与有源滤波也依赖电力电子实现。前沿目标是在同一套三相桥式拓扑与控制算法下实现
+<strong>UPQC（统一电能质量控制器）</strong>，一站式兼顾并网、离网、无功补偿、谐波治理与电压调节。</li>
+<li><strong>构网型逆变器（Grid-forming）与黑启动电源</strong>：<ul>
+<li>全黑停电后，传统大型火电厂（如两台百万千瓦机组共 <span class="katex" role="math" aria-label="2000 MW" data-math-plain="2000 MW" data-math-tex="2000\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">2000</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>）<strong>不能直接作黑启动电源</strong>，
+因为启动前必须依靠外部厂用电完成<strong>励磁</strong>建场、<strong>球磨机磨煤</strong>、锅炉<strong>纯水处理</strong>以及
+<strong>鼓风机/引风机</strong>运行。</li>
+<li>水电站与配储能的光伏电站可通过<strong>构网型逆变器</strong>自主建立电网电压与频率基准，承担<strong>黑启动电源</strong>
+任务，从零撑起并恢复局部乃至主干电网。</li>
+</ul>
+</li>
+</ul>
+<h3 id="5-问题-6-数字化-智能化与透明电网">5. 问题 6：数字化、智能化与透明电网</h3><ul>
+<li><strong>演进关系</strong>：数字化对应第三次工业革命（传感器替代人工三班倒巡检，如 30 人产线缩减至 3 人后台
+监控），智能化对应第四次工业革命，数字化是智能化的必要底座。</li>
+<li><strong>大模型与数据底座</strong>：生成式 AI 将历史文本拆分为 token，按神经网络权重与概率组合生成输出，本身
+不理解语义，极度依赖完备的历史与实时数据。</li>
+<li><strong>透明电网四要素</strong>：<strong>可监、可见、可知、可控</strong>（类比就医：观察到异常体征为「可见」/采集感知，
+结合医学规律判断病因为「可知」/状态诊断，赴医治疗为「可控」/远程干预）。</li>
+<li><strong>工程难度</strong>：须把全网海量开关、刀闸、变压器、输电线路及组件的状态全部实时采集并上传分析，
+数据体量极大，推进周期漫长。</li>
+</ul>
+<h3 id="6-问题-7-大电网-配电网与微电网协同格局">6. 问题 7：大电网、配电网与微电网协同格局</h3><div class="table-scroll-container t-cards" role="region" aria-label="6. 问题 7：大电网、配电网与微电网协同格局" tabindex="0">
+<table>
+<thead><tr><th align="left">网络层级</th><th align="left">电压/空间定位</th><th align="left">核心作用与新型系统变化</th></tr></thead>
+<tr><td data-label="网络层级">大电网</td><td data-label="电压/空间定位"><span class="katex" role="math" aria-label="220 kV" data-math-plain="220 kV" data-math-tex="220\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">220</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 及以上主网、特高压</td><td data-label="核心作用与新型系统变化">承接西部能源基地（西南水电、三北风光）向东部负荷中心跨区外送，采用同塔双回/三回/四回输电</td></tr>
+<tr><td data-label="网络层级">配电网</td><td data-label="电压/空间定位"><span class="katex" role="math" aria-label="110 kV" data-math-plain="110 kV" data-math-tex="110\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">110</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 及以下（核心为 <span class="katex" role="math" aria-label="10 kV" data-math-plain="10 kV" data-math-tex="10\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">10</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span>、<span class="katex" role="math" aria-label="380 V" data-math-plain="380 V" data-math-tex="380\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">380</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>）</td><td data-label="核心作用与新型系统变化">逐级降压至用户；大量分布式光伏接入后出现双向潮流与电压越上限，亟须升级改造</td></tr>
+<tr><td data-label="网络层级">微电网</td><td data-label="电压/空间定位">园区、海岛、船舶/军舰等边界清晰单元</td><td data-label="核心作用与新型系统变化">集风光、燃气/柴油发电与负荷于一体实现就地平衡；典型场景为远海海岛（照明、导航与海水淡化）及独立船舶电网</td></tr>
+</table>
+</div>
+<ul>
+<li><strong>配电制式与 380 V / 220 V 物理机制</strong>：<ul>
+<li>高压输电多为三相三线制；进入低压配电必须引入**中性线（零线）**构成 Y 型接法三相四线制。</li>
+<li><strong>单相接地过电压机制</strong>：若三相三线制系统不接地且发生单相接地，非故障相对地电压会抬升至线电压，
+即变为相电压的 <span class="katex" role="math" aria-label="√3" data-math-plain="√3" data-math-tex="\sqrt{3}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord">3</span></span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span> 倍（如 <span class="katex" role="math" aria-label="10 kV" data-math-plain="10 kV" data-math-tex="10\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">10</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 系统升至约 <span class="katex" role="math" aria-label="√3×10≈17.3 kV" data-math-plain="√3×10≈17.3 kV" data-math-tex="\sqrt{3}\times 10 \approx 17.3\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord">3</span></span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">17.3</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span>，
+口述「17 千伏」），直接威胁设备绝缘并引发击穿起火。因此我国高压与低压系统采用中性点直接接地，
+中压配网（<span class="katex" role="math" aria-label="10/35 kV" data-math-plain="10/35 kV" data-math-tex="10/35\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">10/35</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span>）采用中性点经<strong>消弧线圈</strong>接地。</li>
+<li><strong>动力电与照明电</strong>：工业动力电取 A/B/C 三根火线，线电压为 <span class="katex" role="math" aria-label="380 V" data-math-plain="380 V" data-math-tex="380\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">380</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>（标称 <span class="katex" role="math" aria-label="400 V" data-math-plain="400 V" data-math-tex="400\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">400</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>）；
+居民照明电取一相火线加一根零线构成回路，相电压为 <span class="katex" role="math" aria-label="220 V" data-math-plain="220 V" data-math-tex="220\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">220</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>（<span class="katex" role="math" aria-label="380/√3≈220 V" data-math-plain="380/√3≈220 V" data-math-tex="380 / \sqrt{3} \approx 220\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">380/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord">3</span></span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">220</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>），
+全小区三相负荷在相邻用户间大致均衡分配。</li>
+</ul>
+</li>
+<li><strong>双向潮流倒送与就地消纳</strong>：<span class="katex" role="math" aria-label="400 kW" data-math-plain="400 kW" data-math-tex="400\text{ kW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">400</span><span class="mord text"><span class="mord"> kW</span></span></span></span></span> 以下屋顶光伏并入 <span class="katex" role="math" aria-label="380 V" data-math-plain="380 V" data-math-tex="380\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">380</span><span class="mord text"><span class="mord"> V</span></span></span></span></span> 配网，在本地负荷偏轻时
+造成功率反送与末端电压持续超标。国家一方面重金改造县域及以下配网双向承载能力，另一方面强力要求
+<strong>源网荷储一体化</strong>项目落地（如<strong>光储充一体化</strong>配建充电桩、<strong>光储氢一体化</strong>就地制氢或与
+<span class="katex" role="math" aria-label="CO2" data-math-plain="CO2" data-math-tex="\text{CO}_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">CO</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 合成化工原料），严格限制只管发电不管消纳的孤立项目；战略上坚持大电网与微电网并举。</li>
+</ul>
+<h3 id="7-问题-8-新型电力系统规划转型">7. 问题 8：新型电力系统规划转型</h3><ul>
+<li><strong>传统规划准则</strong>：火电选址看重燃料运输（靠海运煤如宁波北仑电厂、嘉兴电厂）与就近负荷中心
+（减少远距输电损耗）；核电需兼顾冷却水源与公众接受度（多选址沿海偏远山区，对比早期秦山核电站）。</li>
+<li><strong>新型规划多重冲击</strong>：<ul>
+<li><strong>占地与气象资源约束</strong>：大型地面光伏占地可达数千亩，集中式基地仅适合三北荒漠草原等强日照区
+（贵州等少晴省份不具备同等条件），且需配建调峰火电（如内蒙 100 万 kW 风电配 60 万 kW 调峰火电，
+仅在无风时段补位）。</li>
+<li><strong>分布式「无集中规划」冲击</strong>：由县级供电/三产服务公司推广签约屋顶光伏，导致局部工业薄弱地区
+（如温州泰顺）低压配网长期电压超标。校园内因负荷波动大且无功补偿偏过，轻载时亦出现电压超出
+<span class="katex" role="math" aria-label="230 V" data-math-plain="230 V" data-math-tex="230\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">230</span><span class="mord text"><span class="mord"> V</span></span></span></span></span> 现象（⚠ 课堂口述偏差标准与现行国标细则略有差异，见文末说明）。</li>
+<li><strong>政策与战略驱动</strong>：高耗能与基建企业为对冲碳排指标，主动收购光伏资产或利用高速公路边坡、隧道
+顶部铺设光伏；国家战略工程（如雅鲁藏布江下游 7000 万 kW 水电）在外送技术尚待攻关阶段即先行启动。
+总体规划从集中式先发后送转向离散化与<strong>源网荷储同步规划</strong>。</li>
+</ul>
+</li>
+</ul>
+<h3 id="8-问题-9-设备智能化">8. 问题 9：设备智能化</h3><ul>
+<li><strong>功能定义跃迁</strong>：从「纯功能性」（开关仅通断）转向「设备功能＋智能信息」，目标覆盖全网数千万至
+上亿台设备的<strong>可见、可感、可知、可控</strong>。</li>
+<li><strong>硬件与结构约束</strong>：家用/高压智能断路器、隔离开关、母线、变压器（内部绕组实时测温）均须传感化；
+电机定转子气隙极窄，外部加装传感器易破坏结构对称性并诱发故障，未来须走向传感与本体「智能化一体」
+集成（类比智能穿戴内置心率监测）。</li>
+<li><strong>通信与数据安全边界</strong>：采集信号须经可靠通信传至数据中心；电力与网联车运行数据涉及国家安全
+（如限制外资车企将全量测绘与行车数据传回境外），核心装备需保障数据主权。传统纯组装式小开关厂
+面临淘汰，智能装备改造对应数十万亿级长期市场。</li>
+</ul>
+<h3 id="9-问题-10-新型电力系统的故障特征-三道防线与主动防御">9. 问题 10：新型电力系统的故障特征、三道防线与主动防御</h3><p>（教师注明此方向为其本人研究领域）</p>
+<ul>
+<li><strong>故障特征模糊化</strong>：传统系统发生短路时电流急剧攀升且方向恒定，单相断线则该相失压，特征清晰；
+新型系统下潮流双向动态变化，同一监测点电流可由正向 <span class="katex" role="math" aria-label="100 A" data-math-plain="100 A" data-math-tex="100\text{ A}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">100</span><span class="mord text"><span class="mord"> A</span></span></span></span></span> 变为反向 <span class="katex" role="math" aria-label="80 A" data-math-plain="80 A" data-math-tex="80\text{ A}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">80</span><span class="mord text"><span class="mord"> A</span></span></span></span></span> 而不越限，
+正常调度切换与异常故障边界高度模糊。</li>
+<li><strong>管理范式转移</strong>：由<strong>预防性</strong>（传统机组少、参数明确，可离线穷举故障工况）转向<strong>分析性</strong>
+（百万级分散百千瓦电源无法事先穷举建模，须靠 AI 与实时状态感知在线判别）。</li>
+<li><strong>继电保护原则与三道防线</strong>：<ul>
+<li>核心要求（选择性等）：将故障就地切除在最小范围（例：宿舍充电器短路应仅跳本宿舍开关，防止蔓延至
+整层、整楼、学校 <span class="katex" role="math" aria-label="10 kV" data-math-plain="10 kV" data-math-tex="10\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">10</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 站、上级 <span class="katex" role="math" aria-label="110 kV" data-math-plain="110 kV" data-math-tex="110\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">110</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 站乃至 <span class="katex" role="math" aria-label="500 kV" data-math-plain="500 kV" data-math-tex="500\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">500</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 变电站），严防<strong>拒动</strong>
+（该跳未跳导致<strong>越级跳闸</strong>）与<strong>误动</strong>（不该跳乱跳）。</li>
+<li><strong>三道防线</strong>：① 主设备保护快速跳闸切除故障；② 自动装置补位维稳（如<strong>自动重合闸</strong>）；③ 危急时
+实施系统<strong>解列</strong>，切离失稳区域保主网安全。</li>
+</ul>
+</li>
+<li><strong>跨域耦合连锁与主动/被动防御</strong>：<ul>
+<li>传统保护按线路、母线、变压器孤立配置，忽略耦合关联；教师以「24 年西班牙/伊比利亚半岛光伏并网
+引发连锁大停电（波及约 5000 万人）」为例警示跨设备联动风险（⚠ 年份口径差异见术语表）。某地供电
+公司曾探索「<strong>电网一张图</strong>」，在单设备异常时自动推送强关联设备群联动排查。</li>
+<li>单台大机组（如长兴电厂 <span class="katex" role="math" aria-label="600 MW" data-math-plain="600 MW" data-math-tex="600\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">600</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span> 机组）跳闸可沿 <span class="katex" role="math" aria-label="500 kV" data-math-plain="500 kV" data-math-tex="500\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">500</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span> 主网及跨省 <span class="katex" role="math" aria-label="220 kV" data-math-plain="220 kV" data-math-tex="220\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">220</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span>
+联络线触发「蝴蝶效应」，纯事件驱动模型难以完备覆盖，须构建双层防御：<ul>
+<li><strong>主动防御</strong>（“没事不找事”）：类比汽车 ESP 与车道偏离预警，在事故发生前消除隐患、阻断演化。</li>
+<li><strong>被动防御</strong>（“有事不怕事”）：类比车身结构刚度与台风应急预案，在事故发生或扩大后迅速应急恢复。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h3 id="10-问题-11-电力市场与电价交易机制">10. 问题 11：电力市场与电价交易机制</h3><ul>
+<li><strong>厂网分开背景</strong>：2000 年前后国家叫停电厂向用户私拉直供及混乱自备电厂，实施<strong>厂网分开</strong>，发电端
+电能统一由电网收购输配。</li>
+<li><strong>价格机制与分时分类电价</strong>：计划电价下发电与终端电价均由发改委核定；电力市场化旨在建立反映供需的
+<strong>价格发现机制</strong>，并通过居民、农业、商业、工业分类电价以及<strong>分时电价</strong>（由「尖、峰、平、谷」四档
+细化至二十余档）实现精细调节。</li>
+<li><strong>售电公司与电力交易员</strong>：政策推动剥离电网部分售电职能成立售电公司（当前多数仍源于电网三产及供电
+服务公司）。各电厂设专职<strong>电力交易员</strong>，负责日前逐时段向电网申报发电量与竞价报价。</li>
+<li><strong>负电价与中长期协议对冲</strong>：山东、浙江、四川等省光伏大发时段频现<strong>负电价</strong>（如报 <span class="katex" role="math" aria-label="-0.10 元/度" data-math-plain="-0.10 元/度" data-math-tex="-0.10\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">0.10</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>）；
+电厂不致全盘亏损的原因在于「中长期协议电价锁定大部分电量＋少部分电量入现货竞价」的双轨机制
+（⚠ 课堂举例口径：现货占 15%、中长期 0.32 元/度、现货报 <span class="katex" role="math" aria-label="-0.10 元/度" data-math-plain="-0.10 元/度" data-math-tex="-0.10\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">0.10</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span> 时，综合结算仍为正收益，
+口述约 0.20 元/度为定性示意，精确加权差异见术语表）。<strong>电力现货交易</strong>将持续支撑新能源与储能运行。</li>
+</ul>
+<h3 id="11-问题-12-用电侧平衡与电力调度">11. 问题 12：用电侧平衡与电力调度</h3><ul>
+<li><strong>发用瞬时平衡铁律</strong>：电能无法凭空滞留网内，必须实时满足发用平衡；若无人用电，电厂无法持续外送。
+发多用少时电压与频率上升，越限后必须强制<strong>切机</strong>；用多发少时电压与频率跌落，须由调度紧急下令增发。</li>
+<li><strong>调度岗位价值</strong>：调度机构直接掌控全网功率平衡指令，权限与核心度极高，教师推荐就业优先选择<strong>调度岗</strong>。</li>
+</ul>
+<h2 id="本篇没讲的">本篇没讲的</h2><ul>
+<li><strong>关键技术问题 13–15</strong>：课初提及共有约 15 个关键技术问题，本讲推进至第 12 题后下课，其余 3 题未展开
+（另第 6–8 题在口述中未明确报号，按授课推进顺序顺延编目）。</li>
+<li><strong>课间及首尾非教学空档</strong>：<code>00:00–01:08</code> 为课前整理；<code>40:40–46:19</code> 为课间静默空档；<code>1:25:30–1:26:20</code>
+为下课后闲聊，无有效教学信息。</li>
+<li><strong>课堂演示图片原件</strong>：<code>40:27</code> 提及展示农村台区变电台、光伏及沙漠板下种草图片，无课件原文件附带。</li>
+<li><strong>市场出清与结算细则</strong>：未给出电力现货节点电价出清算法、辅助服务补偿及偏差考核计算式。</li>
+</ul>
+<h2 id="转写与术语">转写与术语</h2><p>本次语音转写同音误识较多，核对如下（存疑数据保留课堂口径，不擅自臆改）：</p>
+<ul>
+<li><strong>政策、专业与学科名</strong>：<ul>
+<li>「双方目标 / 双创目标」→ <strong>双碳目标</strong>；「瑞典国家政策扶持」→ <strong>绿电</strong>扶持；「温和膨胀」→ <strong>温和通胀</strong>。</li>
+<li>「热动 / 热衷」→ <strong>热能与动力工程</strong>；「电气工程及其材料」→ <strong>电气工程及其自动化</strong>；「艺术技术」→
+<strong>电力电子技术</strong>；「七宝课 / 红米店」→ <strong>继电保护课</strong>（可能兼指高电压或供配电课程）；「庆阳的水电站」→
+地名同音存疑，不强行定名。</li>
+</ul>
+</li>
+<li><strong>惯量、功率与电力电子术语</strong>：<ul>
+<li>「关系支撑 / 惯弹支撑 / 灌篮支撑 / 机关性」→ <strong>惯性支撑 / 惯量支撑 / 低惯量</strong>；「转距」→ <strong>转矩</strong>；
+「早晨降下来」→ <strong>转速降下来</strong>；「VS.」→ <strong>VSG（虚拟同步机）</strong>；「talking / talkback」→ <strong>token（词元）</strong>。</li>
+<li>「电流平衡问题 / 控制电流需要控制系统的有功平衡」→ <strong>功率平衡问题 / 控制频率</strong>（与无功控制电压并列）。</li>
+<li>「三项桥式开关」→ <strong>三相桥式电路</strong>；「行为给拒绝」→ <strong>谐波给滤除</strong>；「肿瘤整个 / 磨电二极管」→
+<strong>整流 / 弱电二极管</strong>；「GTR 的转圈，C 叫巨型精神」→ <strong>GTR（巨型晶体管）</strong>；「斜坡和蜈蚣」→ <strong>谐波和无功</strong>。</li>
+<li>「U76C / PQC」→ <strong>UPQC（统一电能质量控制器）</strong>；「服务补偿 / 通风医疗」→ <strong>无功补偿 / 谐波治理与低电压穿越</strong>；
+「割网型变频器 / 购网芯片 / 购物系统期间 / 过往型的逆变器」→ <strong>构网型逆变器（Grid-forming）</strong>；
+「黑体的电源 / 黑层电源」→ <strong>黑启动电源</strong>；「定磁」→ <strong>励磁</strong>；「设备都必须要赚钱」→ <strong>设备都必须要转起来</strong>。</li>
+</ul>
+</li>
+<li><strong>电网结构与规划术语</strong>：<ul>
+<li>「1000 100 千米」→ <strong><span class="katex" role="math" aria-label="±1100 kV" data-math-plain="±1100 kV" data-math-tex="\pm 1100\text{ kV}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">±</span><span class="mord">1100</span><span class="mord text"><span class="mord"> kV</span></span></span></span></span></strong>；「边缘侧到混合侧」→ <strong>送端到受端</strong>；「同塔收回 / 通达双轨 /
+通达四回」→ <strong>同塔双回 / 同塔四回</strong>；「小红线型接地」→ <strong>经消弧线圈接地</strong>。</li>
+<li>「源网和 / 原网和主一体化 / 联网同步建设」→ <strong>源网荷储一体化</strong>；「光处置一体化」→ <strong>光储充一体化</strong>；
+「氢原子的项目」→ <strong>绿氢合成甲烷/甲醇项目</strong>；「威望 / 微量环境」→ <strong>微电网</strong>；「曾母安山」→ <strong>曾母暗沙</strong>；
+「改善变电台」→ <strong>台区变电台</strong>；「在沙漠上吃上它」→ <strong>铺设光伏板</strong>；「青山核电站」→ <strong>秦山核电站</strong>；
+「三产投诉」→ <strong>三产公司 / 供电服务公司</strong>；「分电场」→ <strong>风电场</strong>；「苏泰高速」→ 疑为<strong>苏台高速</strong>。</li>
+</ul>
+</li>
+<li><strong>故障保护与电力市场术语</strong>：<ul>
+<li>「诈骗」→ <strong>故障</strong>；「越级互动 / 驱动 / 互动」→ <strong>越级跳闸 / 拒动 / 误动</strong>；「自动综合闸」→ <strong>自动重合闸</strong>；
+「三道红线」→ <strong>三道防线</strong>；「人工供电公司」→ <strong>地区供电公司</strong>；「积分毒」→ <strong>鸡瘟 / 禽流感</strong>；
+「E ESP」→ <strong>ESP（车身电子稳定程序）</strong>。</li>
+<li>「西班牙帕迪列另外一个半岛」→ <strong>西班牙 / 伊比利亚半岛大停电</strong>（波及约 5000 万人）。⚠ 教师口述时间为「24 年」，
+而伊比利亚半岛大规模停电实际发生于 2025 年 4 月，此处按课堂口述留痕并注明差异。</li>
+<li>「长网分价」→ <strong>厂网分开</strong>；「尖分评估四档」→ <strong>尖峰平谷四档</strong>；「社会公司 / 三种公司」→ <strong>售电公司 /
+三产公司</strong>；「电力调源 / 教育员」→ <strong>电力交易员</strong>；「全年付电价 / 付了一毛钱」→ <strong>负电价（<span class="katex" role="math" aria-label="-0.10 元/度" data-math-plain="-0.10 元/度" data-math-tex="-0.10\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">0.10</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>）</strong>；
+「3% 毛二」→ <strong>3 毛 2（<span class="katex" role="math" aria-label="0.32 元/度" data-math-plain="0.32 元/度" data-math-tex="0.32\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.32</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>）</strong>；「电力消费进口交易」→ <strong>电力现货交易</strong>；「有用的成本」→ <strong>用电侧</strong>。</li>
+</ul>
+</li>
+<li><strong>口述数量级与数值口径留痕</strong>（仅供课堂对照，不作精确工程计算式）：<ul>
+<li><code>06:16</code>「200 千瓦… 0.0 几兆」：按单位换算 <span class="katex" role="math" aria-label="200 kW=0.2 MW" data-math-plain="200 kW=0.2 MW" data-math-tex="200\text{ kW} = 0.2\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">200</span><span class="mord text"><span class="mord"> kW</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.2</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>，「0.0 几兆瓦」对应数十千瓦级，疑为口误。</li>
+<li><code>53:30</code> 电压偏差：口述「380 V 标准 7%、照明不超过 5% 最高 230 V、国家标准 200 到 230 V」；对照现行国标
+GB/T 12325，220 V 单相供电允许偏差为 <span class="katex" role="math" aria-label="+7%/-10%" data-math-plain="+7%/-10%" data-math-tex="+7\% / -10\%"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">+</span><span class="mord">7%/</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">10%</span></span></span></span>（<span class="katex" role="math" aria-label="198 V∼235.4 V" data-math-plain="198 V∼235.4 V" data-math-tex="198\text{ V}\sim 235.4\text{ V}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">198</span><span class="mord text"><span class="mord"> V</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">235.4</span><span class="mord text"><span class="mord"> V</span></span></span></span></span>），此处保留课堂口径。</li>
+<li><code>55:10</code>「1000000 吨级… 配 60 万」：结合语境为 <strong>100 万千瓦（<span class="katex" role="math" aria-label="1000 MW" data-math-plain="1000 MW" data-math-tex="1000\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1000</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>）级风电配 60 万千瓦（<span class="katex" role="math" aria-label="600 MW" data-math-plain="600 MW" data-math-tex="600\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">600</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>）
+调峰火电</strong>，「吨」为「千瓦」同音误识。</li>
+<li><code>1:23:24</code> 负电价结算举例：口述「现货占比 15%、中长期协议 0.32 元/度、现货报 <span class="katex" role="math" aria-label="-0.10 元/度" data-math-plain="-0.10 元/度" data-math-tex="-0.10\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">−</span><span class="mord">0.10</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>、综合结算
+约 0.20 元/度」。按严格加权计算 <span class="katex" role="math" aria-label="0.85×0.32+0.15×(-0.10)=0.257 元/度" data-math-plain="0.85×0.32+0.15×(-0.10)=0.257 元/度" data-math-tex="0.85\times 0.32 + 0.15\times(-0.10) = 0.257\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.85</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.32</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.15</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.10</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.257</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>（直接相减为
+<span class="katex" role="math" aria-label="0.22 元/度" data-math-plain="0.22 元/度" data-math-tex="0.22\text{ 元/度}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.22</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">元</span><span class="mord">/</span><span class="mord cjk_fallback">度</span></span></span></span></span>），与口述「两毛」略有出入；该例用于定性说明中长期协议对冲现货负电价机制，不作精确结算公式。</li>
+</ul>
+</li>
+</ul>
+
+            </div>
+
+            
+
+            <footer class="site-footer">
+              <p class="site-footer__legal">
+                © 2026 ArchivalEra ·
+                <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> ·
+                <a href="https://isui.ren/repo/S26-1_202609/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
+                <a href="https://github.com/ArchivalEra/S26-1_202609" target="_blank" rel="noopener">GitHub</a>
+              </p>
+              <p class="site-footer__disclaimer">
+                教材原题版权归原书作者与出版社所有，本站仅作个人学习整理。
+              </p>
+            </footer>
+          </article>
+        </main>
+
+        <!-- Table of Contents -->
+        <aside class="m3-toc">
+      <div class="toc-resizer" id="toc-resizer" title="按住拖拽调整目录宽度，双击恢复默认宽度"></div>
+      <div class="toc-title">目录</div>
+      <ul class="toc-list">
+        <li class="toc-item level-2"><a href="#这节课在干什么">这节课在干什么</a></li><li class="toc-item level-2"><a href="#题号条目">题号条目</a></li><li class="toc-item level-2"><a href="#没编号但讲了的知识点">没编号但讲了的知识点</a></li><li class="toc-item level-3"><a href="#1-就业去向-专业定位与关键技术-1-2-回顾">1. 就业去向、专业定位与关键技术 1–2 回顾</a></li><li class="toc-item level-3"><a href="#2-问题-3-低惯量系统的稳定理论与虚拟同步机-vsg">2. 问题 3：低惯量系统的稳定理论与虚拟同步机（VSG）</a></li><li class="toc-item level-3"><a href="#3-问题-4-功率平衡与电压-频率调控重构">3. 问题 4：功率平衡与电压/频率调控重构</a></li><li class="toc-item level-3"><a href="#4-问题-5-电力电子技术-变流-电能质量与构网型黑启动">4. 问题 5：电力电子技术——变流、电能质量与构网型黑启动</a></li><li class="toc-item level-3"><a href="#5-问题-6-数字化-智能化与透明电网">5. 问题 6：数字化、智能化与透明电网</a></li><li class="toc-item level-3"><a href="#6-问题-7-大电网-配电网与微电网协同格局">6. 问题 7：大电网、配电网与微电网协同格局</a></li><li class="toc-item level-3"><a href="#7-问题-8-新型电力系统规划转型">7. 问题 8：新型电力系统规划转型</a></li><li class="toc-item level-3"><a href="#8-问题-9-设备智能化">8. 问题 9：设备智能化</a></li><li class="toc-item level-3"><a href="#9-问题-10-新型电力系统的故障特征-三道防线与主动防御">9. 问题 10：新型电力系统的故障特征、三道防线与主动防御</a></li><li class="toc-item level-3"><a href="#10-问题-11-电力市场与电价交易机制">10. 问题 11：电力市场与电价交易机制</a></li><li class="toc-item level-3"><a href="#11-问题-12-用电侧平衡与电力调度">11. 问题 12：用电侧平衡与电力调度</a></li><li class="toc-item level-2"><a href="#本篇没讲的">本篇没讲的</a></li><li class="toc-item level-2"><a href="#转写与术语">转写与术语</a></li>
+      </ul>
+    </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../assets/app.js?v=fff6ce7e4c" defer></script>
+  
+  <script>(function(){
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=d16805295f",sp:"assets/plugins/spa-router.js?v=39769ecf5c",hp:"assets/plugins/site-helpers.js?v=da87264c44"};
+    var loaded={};
+    function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
+    function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
+    function addJs(rel){if(loaded[rel])return loaded[rel];loaded[rel]=new Promise(function(res){var s=document.createElement("script");s.defer=true;s.src=urlOf(rel);s.onload=res;s.onerror=res;document.body.appendChild(s);});return loaded[rel];}
+    function bootSearch(open){
+      if(window.__siteSearchLoaded){if(open&&window.__siteSearch&&window.__siteSearch.open)window.__siteSearch.open();return;}
+      window.__siteSearchWantOpen=window.__siteSearchWantOpen||!!open;
+      addCss(CFG.sc,"sc");addJs(CFG.sj);
+    }
+    var st=document.getElementById("search-toggle"),si=document.getElementById("search-input");
+    if(st)st.addEventListener("click",function(){if(!window.__siteSearchLoaded)bootSearch(true);});
+    if(si)si.addEventListener("focus",function(){if(!window.__siteSearchLoaded)bootSearch(false);});
+    document.addEventListener("keydown",function(e){
+      if(window.__siteSearchLoaded)return;
+      var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
+      if((e.key==="/"&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+    });
+    function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
+    var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
+    document.addEventListener("pointerover",onHover,{passive:true});
+    document.addEventListener("touchstart",onHover,{passive:true});
+    if(typeof requestIdleCallback==="function")requestIdleCallback(bootSpa,{timeout:2000});
+    else setTimeout(bootSpa,1500);
+    if((location.search||"").indexOf("helpers=1")>=0){try{if(new URLSearchParams(location.search).get("helpers")==="1")addJs(CFG.hp);}catch(_e){}}
+  })();</script>
+</body>
+</html>

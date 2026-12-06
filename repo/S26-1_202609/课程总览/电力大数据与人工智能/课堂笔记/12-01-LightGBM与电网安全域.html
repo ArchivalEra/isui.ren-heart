@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-depth="3" data-root="../../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=cf618142e6" data-pages-path="assets/site-pages.json?v=7094d9e346">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12-01-LightGBM与电网安全域 | S26-1 课程知识库</title>
+  <script>
+  /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
+  (function () {
+    try {
+      var root = document.documentElement;
+      var m = localStorage.getItem("theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", m === "dark" ? "dark" : "light");
+      var hue = localStorage.getItem("theme-hue");
+      if (hue !== null && /^\d+$/.test(hue)) {
+        root.style.setProperty("--hue", hue);
+        root.style.setProperty("--primary-h", hue);
+      }
+      // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
+      // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
+      var fs = localStorage.getItem("site-font-size");
+      if (fs !== null && /^\d+$/.test(fs)) {
+        root.style.fontSize = fs + "px";
+        root.style.setProperty("--base-font-size", fs + "px");
+      }
+    } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+  })();
+  </script>
+  <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css?v=383e7b8d45" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../../assets/theme/shirone-reader.css?v=c34a7606a6">
+  <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
+  <link rel="icon" type="image/webp" href="../../../assets/favicon/favicon.webp">
+  <link rel="apple-touch-icon" href="../../../assets/favicon/apple-touch-icon.webp">
+</head>
+<body data-site-path="课程总览/电力大数据与人工智能/课堂笔记/12-01-LightGBM与电网安全域.html">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="site-shell">
+    <!-- Left Column: Full-Height Sidebar (整列导航栏) -->
+    <aside class="m3-drawer" id="m3-drawer">
+      <div class="drawer-header-brand">
+        <a href="../../../" class="sidebar-brand">
+          <img class="site-title-icon" src="../../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
+          <span class="sidebar-brand-text">S26-1 课程知识库</span>
+        </a>
+        <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-header-toolbar">
+        <span class="drawer-section-title">课程导航目录</span>
+        <button class="drawer-action-btn" id="toggle-all-groups-btn" title="一键收起或展开所有课程分类">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="toggle-all-text">全部收起</span>
+        </button>
+      </div>
+
+      <div class="drawer-nav-scroll-area">
+        <ul class="drawer-nav-list"><li class="drawer-nav-group  expanded" data-node-id="课程总览/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/" data-path="课程总览/" class="drawer-nav-link"><span>课程总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课程总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-group  collapsed" data-node-id="课程总览/工程数学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/工程数学/" data-path="课程总览/工程数学/" class="drawer-nav-link"><span>工程数学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工程数学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电力大数据与人工智能/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电力大数据与人工智能/" data-path="课程总览/电力大数据与人工智能/" class="drawer-nav-link"><span>电力大数据与人工智能</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电力大数据与人工智能" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/Walkthrough.html">
+            <a href="../../../课程总览/电力大数据与人工智能/Walkthrough.html" data-path="课程总览/电力大数据与人工智能/Walkthrough.html" class="drawer-nav-link">
+              <span>Walkthrough</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/备考.html">
+            <a href="../../../课程总览/电力大数据与人工智能/备考.html" data-path="课程总览/电力大数据与人工智能/备考.html" class="drawer-nav-link">
+              <span>备考</span>
+            </a>
+          </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电力大数据与人工智能/作业/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电力大数据与人工智能/作业/" data-path="课程总览/电力大数据与人工智能/作业/" class="drawer-nav-link"><span>作业</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 作业" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电力大数据与人工智能/课堂笔记/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/" data-path="课程总览/电力大数据与人工智能/课堂笔记/" class="drawer-nav-link"><span>课堂笔记</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课堂笔记" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/09-20-开课第一讲.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/09-20-开课第一讲.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/09-20-开课第一讲.html" class="drawer-nav-link">
+              <span>09-20-开课第一讲</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/09-22-暂态稳定评估.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/09-22-暂态稳定评估.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/09-22-暂态稳定评估.html" class="drawer-nav-link">
+              <span>09-22-暂态稳定评估</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/09-29-大数据与AI算法.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/09-29-大数据与AI算法.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/09-29-大数据与AI算法.html" class="drawer-nav-link">
+              <span>09-29-大数据与AI算法</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/10-13-常用算法开篇.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/10-13-常用算法开篇.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/10-13-常用算法开篇.html" class="drawer-nav-link">
+              <span>10-13-常用算法开篇</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/10-20-聚类与神经网络.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/10-20-聚类与神经网络.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/10-20-聚类与神经网络.html" class="drawer-nav-link">
+              <span>10-20-聚类与神经网络</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/10-27-密度初筛与调频.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/10-27-密度初筛与调频.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/10-27-密度初筛与调频.html" class="drawer-nav-link">
+              <span>10-27-密度初筛与调频</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/11-03-一次调频性能评价.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/11-03-一次调频性能评价.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/11-03-一次调频性能评价.html" class="drawer-nav-link">
+              <span>11-03-一次调频性能评价</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/11-10-二次调频与无功电压.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/11-10-二次调频与无功电压.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/11-10-二次调频与无功电压.html" class="drawer-nav-link">
+              <span>11-10-二次调频与无功电压</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/11-17-特征选择与信息熵.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/11-17-特征选择与信息熵.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/11-17-特征选择与信息熵.html" class="drawer-nav-link">
+              <span>11-17-特征选择与信息熵</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/课堂笔记/11-24-特征提取与选择.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/11-24-特征提取与选择.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/11-24-特征提取与选择.html" class="drawer-nav-link">
+              <span>11-24-特征提取与选择</span>
+            </a>
+          </li><li class="drawer-nav-item active" data-node-id="课程总览/电力大数据与人工智能/课堂笔记/12-01-LightGBM与电网安全域.html">
+            <a href="../../../课程总览/电力大数据与人工智能/课堂笔记/12-01-LightGBM与电网安全域.html" data-path="课程总览/电力大数据与人工智能/课堂笔记/12-01-LightGBM与电网安全域.html" class="drawer-nav-link">
+              <span>12-01-LightGBM与电网安全域</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-item " data-node-id="课程总览/电力大数据与人工智能/原始资料/">
+            <a href="../../../课程总览/电力大数据与人工智能/原始资料/" data-path="课程总览/电力大数据与人工智能/原始资料/" class="drawer-nav-link">
+              <span>原始资料</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/形势与政策/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/形势与政策/" data-path="课程总览/形势与政策/" class="drawer-nav-link"><span>形势与政策</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 形势与政策" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电路原理/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电路原理/" data-path="课程总览/电路原理/" class="drawer-nav-link"><span>电路原理</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电路原理" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电子技术/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电子技术/" data-path="课程总览/电子技术/" class="drawer-nav-link"><span>电子技术</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电子技术" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电机学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电机学/" data-path="课程总览/电机学/" class="drawer-nav-link"><span>电机学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电机学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/劳动教育/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/劳动教育/" data-path="课程总览/劳动教育/" class="drawer-nav-link"><span>劳动教育</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 劳动教育" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/通用电气/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/通用电气/" data-path="课程总览/通用电气/" class="drawer-nav-link"><span>通用电气</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 通用电气" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电气前沿/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电气前沿/" data-path="课程总览/电气前沿/" class="drawer-nav-link"><span>电气前沿</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电气前沿" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="符号总览/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../符号总览/" data-path="符号总览/" class="drawer-nav-link"><span>符号总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 符号总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li></ul>
+      </div>
+
+      <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
+    </aside>
+
+    <!-- Right Column: Main Content Column (主内容列) -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="m3-top-app-bar">
+        <div class="top-bar-left">
+          <button class="m3-icon-btn" id="drawer-toggle" aria-label="展开/收起侧边栏" title="展开/收起侧边栏">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <a href="../../../" class="top-bar-mobile-title">
+            <span>S26-1 课程知识库</span>
+          </a>
+          <nav class="top-bar-breadcrumbs" aria-label="当前路径">
+            <a href="../../../课程总览/" data-path="课程总览/">课程总览</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电力大数据与人工智能/" data-path="课程总览/电力大数据与人工智能/">电力大数据与人工智能</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电力大数据与人工智能/课堂笔记/" data-path="课程总览/电力大数据与人工智能/课堂笔记/">课堂笔记</a><span class="m3-breadcrumb-sep">/</span><span class="current-crumb">12-01-LightGBM与电网安全域</span>
+          </nav>
+        </div>
+
+        <div class="top-bar-right">
+          <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Palette Popover -->
+          <div class="palette-popover" id="palette-popover">
+            <div class="palette-header">
+              <span class="palette-title">主题强调色调色盘</span>
+              <button class="palette-reset-btn" id="palette-reset-btn" title="重置为默认色">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <div class="palette-current-row">
+              <span class="palette-hue-badge" id="palette-hue-badge">Hue 248°</span>
+              <div class="palette-color-dot" id="palette-color-dot"></div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">明暗</span>
+              <div class="palette-mode-switch" role="group" aria-label="明暗主题">
+                <button class="palette-mode-btn" data-theme-set="light" title="浅色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span>浅色</span>
+                </button>
+                <button class="palette-mode-btn" data-theme-set="dark" title="深色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">色相微调 (0° - 360°)</span>
+              <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
+            </div>
+            <!-- 字号（2026-10-29 站长定案）：全站缩放。站内所有尺寸都用 rem，
+                 所以改 html 的 font-size 一处即全站生效——正文、侧栏、代码块、
+                 连同公式字号一起缩放。范围与默认值参照 Octave-UI 的
+                 ThemeManager（12–20px，默认 16）。 -->
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">
+                字号 <span class="palette-font-sample" id="font-sample">Aa</span>
+                <span class="palette-font-value" id="font-size-value">16px</span>
+              </span>
+              <input type="range" min="14" max="25" step="1" value="16" class="palette-slider" id="font-size-slider">
+            </div>
+            <div>
+              <div class="palette-swatches-title">预设配色</div>
+              <div class="palette-swatches-grid">
+                <button class="palette-swatch-item" data-hue="315" title="经典粉紫">
+                  <span class="palette-swatch-dot" style="background: hsl(315, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">粉紫</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="280" title="紫罗兰">
+                  <span class="palette-swatch-dot" style="background: hsl(280, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">紫罗兰</span>
+                </button>
+                <button class="palette-swatch-item active" data-hue="248" title="学术深蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(248, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">深蓝</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="205" title="天青蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(205, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">天青</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="150" title="翡翠绿">
+                  <span class="palette-swatch-dot" style="background: hsl(150, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">翡翠</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="75" title="琥珀黄">
+                  <span class="palette-swatch-dot" style="background: hsl(75, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">琥珀</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="30" title="晚霞橙">
+                  <span class="palette-swatch-dot" style="background: hsl(30, 80%, 48%);"></span>
+                  <span class="palette-swatch-name">晚霞</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="355" title="绯红">
+                  <span class="palette-swatch-dot" style="background: hsl(355, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">绯红</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="182" title="青碧">
+                  <span class="palette-swatch-dot" style="background: hsl(182, 75%, 42%);"></span>
+                  <span class="palette-swatch-name">青碧</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="335" title="玫瑰红">
+                  <span class="palette-swatch-dot" style="background: hsl(335, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">玫瑰</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="225" title="靛蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(225, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">靛蓝</span>
+                </button>
+                <button class="palette-swatch-item" id="palette-random-btn" title="随机配色">
+                  <span class="palette-swatch-dot palette-swatch-mosaic"></span>
+                  <span class="palette-swatch-name">随机</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="m3-icon-btn" id="search-toggle" aria-label="全站搜索" title="全站搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- 全站搜索面板（点击顶栏放大镜展开；ESC 或点外部关闭） -->
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner" role="dialog" aria-modal="true" aria-label="全站搜索">
+          <div class="search-panel-head">
+            <svg class="search-panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="search-input" class="search-panel-input" placeholder="搜索知识点、例题、习题…" autocomplete="off" spellcheck="false">
+            <button class="m3-icon-btn" id="search-close" aria-label="关闭搜索" title="关闭（ESC）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="search-panel-body" id="search-results">
+            <p class="search-hint">输入关键词开始搜索。中文按字面子串匹配——搜「沙路法则」只出真正连着出现这四个字的地方；结果按相关度排序，回车打开第一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container">
+        <!-- Content Area -->
+        <main class="content-wrapper">
+          <article class="article-container">
+            
+            <div class="meta-chip-bar"><span class="meta-chip primary">📚 电力大数据与人工智能</span><span class="meta-chip">🏷️ 课堂笔记</span><span class="meta-chip">⚡ 状态: 开课</span><span class="meta-chip">📅 更新: 2026-12-05</span><span class="meta-chip">📖 来源: 课堂转写 12-01</span></div>
+
+            <div class="article-content">
+              <h1 id="12-01-lightgbm与电网安全域">12-01-LightGBM与电网安全域</h1><h2 id="这节课在干什么">这节课在干什么</h2><p>前半节收尾第五章（P147 之后）的嵌入式与组合式特征选择算法，后半节开启第六章「安全域概念下的电网安全评估算法」。</p>
+<ol>
+<li>梳理嵌入式特征选择的本质与两类典型实现（决策树族模型、正则化线性模型），结合 IEEE 39 节点算例说明其筛选三类关键特征的效果。</li>
+<li>重点讲解基于 <code>LightGBM</code>（轻量级梯度提升机）的组合式特征选择方法，阐明直方图（Histogram）算法在降复杂度与防过拟合方面的优势。</li>
+<li>从高阶、高维、强耦合非线性电力系统的稳态与暂态分析切入，说明基于逐点法发展的「安全域」概念如何刻画安全裕度并支撑预防控制。</li>
+<li>厘清安全域的两种核心分类方式（按变量种类分三类空间、按安全稳定问题类型分四类安全域），提出<strong>电网实用动态安全域</strong>（PDSR），并给出基于支持向量机（SVM）离线四步挖掘边界、在线直接判稳的获取框架。</li>
+</ol>
+<h2 id="行政与考核">行政与考核</h2><ul>
+<li><strong>第 3 次平时作业收取与录入</strong>：前次课布置的 4 道书面作业在本次课下课后由学习委员收齐上交；平时作业成绩需录入系统用于本科教学评估，后续批改发回讲解。</li>
+<li><strong>期末试卷结构与考前安排</strong>：<ul>
+<li>题型共五类：<strong>名词解释、选择题（单选与多选）、判断题、简答题、计算题</strong>；其中名词解释约占 <code>20–30</code> 分，计算题含 1 道 <code>20</code> 分决策树算法大题（先画决策树再做简单代数计算，不涉及动态微分或差分方程）。</li>
+<li>期末考试前最后一次课将以例题形式讲解计算题，<strong>次日随堂考试</strong>。</li>
+</ul>
+</li>
+<li><strong>本讲点明的期末考点</strong>：<ul>
+<li><strong>名词解释</strong>：<code>LightGBM</code>（轻量级梯度提升机）——重点掌握概念、特征、适用场合及相比其他算法的优势；具体的编程实现步骤与算例分析过程不作考核要求。</li>
+<li><strong>选择题 / 多选题</strong>：<ul>
+<li>安全域是在<strong>逐点法</strong>的基础上发展出来的；</li>
+<li>按描述安全域的<strong>变量种类</strong>分为三类特征空间：注入功率空间、决策空间、割集功率空间（注意各空间的可控性与可监视性）；</li>
+<li>按研究的<strong>安全稳定问题类型</strong>分为四种安全域：静态安全域、小扰动稳定安全域、动态安全域、综合安全域（教师说明本组分类与特征空间分类将分别用于正考与补考命题）；</li>
+<li>离线阶段利用 SVM 挖掘电网实用动态安全域边界的<strong>四个步骤</strong>：批量仿真、数据降维、参数优化、规则训练。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>后续专业课衔接</strong>：IEEE 39 节点接线图及潮流计算、短路电流计算（属电磁暂态范畴）将在后续「电力系统分析」「发电厂及电力系统」等课程中使用；完整电力系统电磁暂态分析课程难度较高（一般作为高阶选修或研究生内容）。</li>
+</ul>
+<h2 id="题号条目">题号条目</h2><p><strong>本次课未讲授编号例题或习题计算，也未布置新作业题号。</strong> 课内点明的教材图号、式号与页码定位如下：</p>
+<ul>
+<li><strong>P147 之后 / 图 5-19、图 5-20</strong>（<code>02:31</code>、<code>09:30</code>、<code>12:01</code>）：IEEE 39 节点系统接线图（图 5-19）以及基于 Boosting 与嵌入式方法的关键特征分布和准确率对比（图 5-20）。</li>
+<li><strong>式 5-25</strong>（<code>17:17</code>）：<code>LightGBM</code> 直方图算法在离散化直方图中搜索特征分割点的相关步骤（⚠ 具体公式未在转写中念出）。</li>
+<li><strong>式 6-1</strong>（<code>57:22</code>）：注入功率空间上静态安全域的数学表达式（⚠ 具体不等式组未在转写中念出）。</li>
+<li><strong>图 6-1</strong>（<code>1:06:39</code>）：静态安全域、小扰动稳定安全域、动态安全域与综合安全域的关系示意图。</li>
+</ul>
+<h2 id="没编号但讲了的知识点">没编号但讲了的知识点</h2><h3 id="一-第五章收尾-嵌入式特征选择与-ieee-39-节点算例">一、第五章收尾：嵌入式特征选择与 IEEE 39 节点算例</h3><h4 id="1-嵌入式特征选择的核心思想">1. 嵌入式特征选择的核心思想</h4><p>回顾特征选择三类范式：过滤式（Filter）、封装式（Wrapper，亦称包裹式）与嵌入式（Embedded）。通用两阶段方法先经 Filter 初筛再由 Wrapper 寻优，而<strong>嵌入式算法将特征选择直接融入机器学习模型训练本身的过程之中</strong>——在训练模型完成分类或回归任务的同时输出特征筛选结果，从而缩短计算时间并兼顾泛化性能；实际工程中也常与过滤式、封装式以及提升算法综合使用。</p>
+<h4 id="2-嵌入式方法的两类典型实现">2. 嵌入式方法的两类典型实现</h4><div class="table-scroll-container t-cards" role="region" aria-label="2. 嵌入式方法的两类典型实现" tabindex="0">
+<table>
+<thead><tr><th align="left">实现路径</th><th align="left">代表算法</th><th align="left">特征筛选机制</th></tr></thead>
+<tr><td data-label="实现路径"><strong>基于树模型</strong></td><td data-label="代表算法">决策树、随机森林（RF）、极度随机树、启发式搜索树，以及结合 <code>XGBoost</code> / <code>GBDT</code> 的提升树</td><td data-label="特征筛选机制">树生长的每一步递推分裂均选取一个特征划分样本；统计各子节点中特征的使用次数或带来的增益，跨子树累加后度量特征重要度</td></tr>
+<tr><td data-label="实现路径"><strong>基于正则化线性模型</strong></td><td data-label="代表算法">正则化最小二乘（RLSQ）结合 <span class="katex" role="math" aria-label="L1" data-math-plain="L1" data-math-tex="L_1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（<code>LASSO</code>）、<span class="katex" role="math" aria-label="L2" data-math-plain="L2" data-math-tex="L_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（<code>Ridge</code>）或 <span class="katex" role="math" aria-label="L1+L2" data-math-plain="L1+L2" data-math-tex="L_1+L_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>（弹性网络 <code>Elastic Net</code>）</td><td data-label="特征筛选机制">在线性模型目标函数中加入正则化惩罚项，通过梯度下降迭代将非关键特征对应的权重压缩至零</td></tr>
+</table>
+</div>
+<h4 id="3-ieee-39-节点算例结论-图-5-19-图-5-20">3. IEEE 39 节点算例结论（图 5-19、图 5-20）</h4><p>针对 IEEE 39 节点系统节点多、维度高带来的计算复杂度问题，采用 Boosting 与嵌入式结合的方法进行特征筛选与冗余剔除，得到三类关键特征：</p>
+<ol>
+<li><strong>近故障位置特征</strong>：距离故障发生位置较近的母线和线路特征；</li>
+<li><strong>全局与区域负荷水平</strong>：表征系统整体运行水平与局部负荷状态的特征；</li>
+<li><strong>远距离关键母线与线路特征</strong>：物理距离较远但对稳定起关键作用的母线与线路量。</li>
+</ol>
+<p>在相同分类模型下，所筛选特征用于电网安全稳定判别时，分类准确率高于此前对比文献方法，验证了该方法的有效性、正确性与通用性。</p>
+<h3 id="二-基于-lightgbm-模型的组合式特征选择">二、基于 LightGBM 模型的组合式特征选择</h3><h4 id="1-概念与集成定位">1. 概念与集成定位</h4><ul>
+<li><strong>全称与提出</strong>：<code>LightGBM</code> 即<strong>轻量级梯度提升机</strong>（Light Gradient Boosting Machine），于 2017 年提出，是一种基于梯度提升决策树（<code>GBDT</code>）的集成学习算法。</li>
+<li><strong>组合式特征选择思路</strong>：先用 <code>LightGBM</code> 对高维特征进行预筛选得到初步特征子集，再结合封装式方法（如搭配 <code>SVM</code> 分类器）获取最终关键特征子集，能在更少特征数下保留原始信息，降低传统人工或单一规则的保守性、提高适用性。</li>
+</ul>
+<h4 id="2-核心机制-直方图-histogram-算法">2. 核心机制：直方图（Histogram）算法</h4><p><code>LightGBM</code> 在原理上放弃了传统 <code>GBDT</code> 的<strong>预排序（pre-sorted）算法</strong>，改用<strong>直方图算法</strong>替代：</p>
+<ol>
+<li><strong>连续特征离散化</strong>：将连续特征值离散化为 <span class="katex" role="math" aria-label="K" data-math-plain="K" data-math-tex="K"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span> 个整数分箱（bin），为每个特征构造宽度为 <span class="katex" role="math" aria-label="K" data-math-plain="K" data-math-tex="K"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span></span></span></span> 的直方图；训练时只在直方图的离散值中寻找分割点（对应式 5-25）。</li>
+<li><strong>正则化防过拟合</strong>：直方图离散化得到的分割点较粗糙、未必是全局精确最优解，但决策树本身属于弱学习器，分割点不够精确反而相当于引入了<strong>正则化效果</strong>，有助于防止过拟合。</li>
+<li><strong>内存与时间复杂度大幅下降</strong>：训练过程中无需存储预排序结果，显著减小内存占用；查找最优分割点的复杂度由原先的 <span class="katex" role="math" aria-label="O(特征数×样本量)" data-math-plain="O(特征数×样本量)" data-math-tex="O(\text{特征数} \times \text{样本量})"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">特征数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">样本量</span></span><span class="mclose">)</span></span></span></span> 降为 <span class="katex" role="math" aria-label="O(K×特征数)" data-math-plain="O(K×特征数)" data-math-tex="O(K \times \text{特征数})"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">特征数</span></span><span class="mclose">)</span></span></span></span>，时间响应更快。</li>
+<li><strong>直方图做差加速</strong>：某一阶（子节点）的直方图可由上级节点与相邻节点直方图做差直接得到，避免重新遍历全部样本构造直方图，进一步提升效率。</li>
+</ol>
+<h4 id="3-算例验证设定与结论">3. 算例验证设定与结论</h4><ul>
+<li><strong>实验设置</strong>：随机抽取 <code>70%</code> 样本作训练集、<code>30%</code> 样本作测试集，以分类准确率为评价指标，采用<strong>网格搜索</strong>与<strong>五折交叉验证</strong>寻找最优参数，对比 6 种数据挖掘分类/特征模型：支持向量机（<code>SVM</code>）、随机森林（<code>RF</code>）、K 近邻法（<code>KNN</code>）、逻辑回归（<code>LR</code>）、<code>XGBoost</code> 与 <code>LightGBM</code>。</li>
+<li><strong>对比结论</strong>：<code>LightGBM</code> 与 <code>SVM</code> 结合后，无论是训练集准确率还是测试集准确率均高于上述对比方法；仅使用 <code>LightGBM</code> 筛选出的 <code>30</code> 个特征在 <code>SVM</code> 中进行训练与测试，其分类准确率与未做特征选择（全特征）时相当甚至更高，证明其能够在有效降维的同时保留关键安全信息。</li>
+</ul>
+<h3 id="三-第六章开篇-电力系统特性与安全域基本概念">三、第六章开篇：电力系统特性与安全域基本概念</h3><h4 id="1-电网安全评估背景">1. 电网安全评估背景</h4><p>随着电网规模扩大、拓扑结构日益复杂、受控元件增多与大电网互联程度提高，局部故障可能波及全网引发大停电事故（课上提及北美大停电及欧洲希腊、西班牙大停电事故）。传统人工运行方式计算依赖人工经验、规则粗糙且难以适应在线运行方式的快速变化，因此需要结合<strong>安全域</strong>理论、电力大数据与人工智能算法实现<strong>电网在线动态安全评估</strong>。</p>
+<h4 id="2-电力系统的数学特性与分析分支">2. 电力系统的数学特性与分析分支</h4><p>电力系统是典型的<strong>高阶、高维、强耦合非线性系统</strong>，其分析分为稳态分析与暂态分析两类：</p>
+<ul>
+<li><strong>稳态分析</strong>：描述稳态的数学模型为高维非线性<strong>代数方程组</strong>；由于规模庞大难以求得解析精确解，工程中主要采用数值计算与智能优化搜索方法（如决策树、神经网络、专家系统等）求近似解，若方法选取不当可能不收敛或得到非最优解。</li>
+<li><strong>暂态分析</strong>：分为<strong>机电暂态</strong>与<strong>电磁暂态</strong>：<ul>
+<li><strong>机电暂态</strong>：研究系统在扰动后的稳定性及动态响应（关注稳、快、准特性）；</li>
+<li><strong>电磁暂态</strong>：涉及故障瞬时动态过程（如短路电流计算仅为其一部分），在代数方程基础上叠加了<strong>微分方程或差分方程</strong>，计算复杂度远高于稳态与机电暂态分析。</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-安全域的起源与核心作用">3. 安全域的起源与核心作用</h4><ul>
+<li><strong>定义与起源</strong>：安全域直观上指保证电力系统安全稳定运行的允许参数变化范围，<strong>在逐点法的基础上发展而来</strong>。</li>
+<li><strong>工程意义</strong>：引入「域」的概念后，不仅能判断当前运行点是否处于安全状态，还能通过当前运行点<strong>距离安全域边界的远近</strong>度量系统<strong>安全裕度</strong>，从而为<strong>最优预防控制</strong>提供定量依据。</li>
+</ul>
+<h3 id="四-安全域的两种分类体系">四、安全域的两种分类体系</h3><h4 id="1-按描述安全域的变量种类分类-特征空间降维">1. 按描述安全域的变量种类分类（特征空间降维）</h4><p>为降低高维电力系统特征空间维数，按所选描述变量种类不同，可将安全域定义的空间分为三类：</p>
+<div class="table-scroll-container t-cards" role="region" aria-label="1. 按描述安全域的变量种类分类（特征空间降维）" tabindex="0">
+<table>
+<thead><tr><th align="left">空间名称</th><th align="left">组成变量与物理说明</th><th align="left">可控性</th><th align="left">可监视性</th></tr></thead>
+<tr><td data-label="空间名称"><strong>注入功率空间</strong></td><td data-label="组成变量与物理说明">全部节点的有功注入功率与无功注入功率（描述节点向电网输入的复功率 <span class="katex" role="math" aria-label="S=P+jQ" data-math-plain="S=P+jQ" data-math-tex="S = P + \mathrm{j}Q"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><a class="sym-gloss" data-term="通用:sym-S" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-S" aria-label="S：视在功率"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span></a><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><a class="sym-gloss" data-term="通用:sym-P" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-P" aria-label="P：有功功率"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span></a><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">j</span></span><a class="sym-gloss" data-term="通用:sym-Q" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-Q" aria-label="Q：无功功率"><span class="mord mathnormal">Q</span></a></span></span></span>，视在功率 <span class="katex" role="math" aria-label="|S|" data-math-plain="|S|" data-math-tex="\|S\|"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∥</span><a class="sym-gloss" data-term="通用:sym-S" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-S" aria-label="S：视在功率"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span></a><span class="mord">∥</span></span></span></span> 为复功率的模；除发电机节点、负荷节点及装有无功补偿装置——如晶闸管投切电容器 TSC、晶闸管控制电抗器 TCR——的节点外，其余节点注入功率恒为零）</td><td data-label="可控性">除发电机无功功率外均便于控制</td><td data-label="可监视性">不便于监视</td></tr>
+<tr><td data-label="空间名称"><strong>决策空间</strong></td><td data-label="组成变量与物理说明">系统中发电机节点的有功出力、母线电压、关键节点的有功功率与无功功率等</td><td data-label="可控性">便于控制</td><td data-label="可监视性">不便于监视</td></tr>
+<tr><td data-label="空间名称"><strong>割集功率空间</strong></td><td data-label="组成变量与物理说明">系统中某些重要割集（断面支路集合）上的有功功率与无功功率</td><td data-label="可控性">便于控制</td><td data-label="可监视性">便于监视</td></tr>
+</table>
+</div>
+<h4 id="2-按研究的安全稳定问题类型分类-图-6-1">2. 按研究的安全稳定问题类型分类（图 6-1）</h4><p>根据所关注的安全稳定约束问题不同，安全域分为四类：</p>
+<ol>
+<li><strong>静态安全域</strong>：域内潮流（功率分配）满足<strong>线路电流不越限、节点电压不越限、发电机出力不越限</strong>等静态安全约束条件（对应注入功率空间上的静态安全域形式式 6-1）。</li>
+<li><strong>小扰动稳定安全域</strong>：域内潮流能够保证系统在小扰动下保持稳定。<ul>
+<li><strong>小扰动与大扰动的界定</strong>：小扰动指系统数学模型结构不变，仅模型参数或运行点发生小幅变化；若故障引起系统数学模型结构改变，则属大扰动（对应动态安全域）。</li>
+<li><strong>不考虑混沌时的三种分叉现象</strong>：基于状态空间特征矩阵的主导特征根与非线性动力学分析，分叉临界点位于特征值实部等于 <span class="katex" role="math" aria-label="0" data-math-plain="0" data-math-tex="0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 处（<span class="katex" role="math" aria-label="Re(λ)=0" data-math-plain="Re(λ)=0" data-math-tex="\text{Re}(\lambda) = 0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Re</span></span><span class="mopen">(</span><a class="sym-gloss" data-term="通用:sym-lambda" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-lambda" aria-label="lambda：磁导 / 特征根"><span class="mord mathnormal">λ</span></a><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>）：<ul>
+<li><strong>鞍结分叉</strong>（点集记作 <code>SNBS</code>）：系统一个<strong>实特征值</strong>（虚部 <span class="katex" role="math" aria-label="ω=0" data-math-plain="ω=0" data-math-tex="\omega = 0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><a class="sym-gloss" data-term="通用:sym-omega" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-omega" aria-label="omega：角频率"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="mspace" style="margin-right:0.2778em;"></span></a><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，对应非周期单调运动）由负变正时产生；</li>
+<li><strong>霍普夫（Hopf）分叉</strong>（点集记作 <code>HBS</code>）：系统一对<strong>共轭复特征值</strong>（虚部 <span class="katex" role="math" aria-label="ω≠0" data-math-plain="ω≠0" data-math-tex="\omega \neq 0"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><a class="sym-gloss" data-term="通用:sym-omega" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-omega" aria-label="omega：角频率"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="mspace" style="margin-right:0.2778em;"></span></a><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>，对应周期轨道运动）的实部由负变正时产生；</li>
+<li><strong>奇异诱导分叉</strong>（点集记作 <code>SIBS</code>）：系统在奇异点处诱发的分叉现象（对应特征值实部与虚部均涉及奇异退化的情形）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>动态安全域</strong>：事故前运行点位于动态安全域内时，给定的预想故障发生后（系统数学模型结构发生改变），系统仍能保持暂态稳定。</li>
+<li><strong>综合安全域</strong>：同时满足上述各类安全稳定约束的运行点集合，几何上即<strong>静态安全域、小扰动稳定安全域与动态安全域的交集</strong>（图 6-1 中三域交叠区域）。</li>
+</ol>
+<h3 id="五-电网实用动态安全域-pdsr-与基于-svm-的获取方法">五、电网实用动态安全域（PDSR）与基于 SVM 的获取方法</h3><h4 id="1-传统人工运行规则的局限性">1. 传统人工运行规则的局限性</h4><p>实际电网调度传统上基于少量关键断面（省间联络线、省内重要断面）在典型运行方式下的经验极限来划定安全范围，虽然便于监测与控制，但<strong>保守性强、适用范围狭窄</strong>，存在两大缺陷：</p>
+<ol>
+<li>用多个一维区间简单叠加来近似高维非线性安全域过于粗糙，<strong>忽略了多个关键断面之间的耦合关系</strong>，强制解耦带来较大误差；</li>
+<li>关键断面及相关特征的选择<strong>过度依赖人工经验</strong>，难以把握复杂电网的全部运行规律且容易遗漏关键约束。</li>
+</ol>
+<h4 id="2-电网实用动态安全域-pdsr-的特征空间与-实用-含义">2. 电网实用动态安全域（PDSR）的特征空间与「实用」含义</h4><ul>
+<li><strong>特征空间（纳入断面潮流的潮流空间）</strong>：基于<strong>固定的事故前拓扑结构</strong>与预想事故集，包含各节点电压幅值、电压相角、线路有功与无功功率、发电机节点有功与无功出力、负荷节点有功与无功功率以及关键断面的有功与无功功率等（课堂口述按单节点及关联量计共 <code>12</code> 类参数），规模随节点数剧增，必须依靠大数据分析与智能搜索算法求解。</li>
+<li><strong>「实用」的两层含义</strong>：<ol>
+<li><strong>表达式简明可用</strong>：应使用包含断面特征的<strong>尽可能少的特征量</strong>来描述安全域，使边界表达式尽量简单，便于调度运行人员实际监视与调控；</li>
+<li><strong>聚焦实际运行域</strong>：由于实际电网变量极多，无法生成覆盖整个理论安全域的样本；而实际运行方式与潮流变化通常集中在有限范围内，只需生成覆盖实际运行方式的样本并挖掘该局部范围内的真实安全域，即可满足工程实用要求。</li>
+</ol>
+</li>
+</ul>
+<h4 id="3-基于支持向量机-svm-的获取方法">3. 基于支持向量机（SVM）的获取方法</h4><ul>
+<li><strong>二分类拟合本质</strong>：位于安全域内的运行点在预想事故下保持暂态稳定，位于域外则失稳，因此<strong>安全域边界本质上是一个二分类分类面</strong>。拟合边界的精度与可靠性<strong>取决于样本规模</strong>（样本规模越大，拟合越准确）。</li>
+<li><strong>为何选用 SVM</strong>：SVM 通过核映射将低维空间中线性不可分（非线性可分）的样本映射到高维特征空间，并在高维空间求解<strong>最优线性超平面</strong>，该超平面在原低维空间的逆映射即为非线性安全域边界。相比依赖临界点选取的直接拟合法或解析法，SVM 更具适用性与说服力。</li>
+<li><strong>离线获取 + 在线评估应用模式</strong>：在离线阶段（日前或更早）获取实用动态安全域边界表达式；在线阶段只需将当前实时潮流代入表达式，即可快速判断当前运行状态是否安全。</li>
+<li><strong>离线阶段 SVM 挖掘边界的四步流程</strong>：<ol>
+<li><strong>批量仿真</strong>：基于安全域概念，通过批量仿真生成大量分布在边界内外的样本；</li>
+<li><strong>数据降维</strong>：从众多备选特征中选取少量关键特征用于描述安全域边界（可衔接第五章「先过滤式、再封装式」两阶段特征选择方法）；</li>
+<li><strong>参数优化</strong>：通过实验方法（如交叉验证与参数寻优）确定分类算法的最优参数；</li>
+<li><strong>规则训练</strong>：利用优化后的分类算法训练分类器，生成精细化的电网安全稳定评估规则。</li>
+</ol>
+</li>
+</ul>
+<h2 id="课件补充">课件补充</h2><ul>
+<li><strong>无配套课件文件</strong>：本讲未存档 PPTX 课件，全部知识点依据课堂录音转写整理，并结合电力系统与机器学习标准术语校正了语音误识。</li>
+<li><strong>式 5-25 与复杂度记号口径</strong>（<code>17:17</code>、<code>18:01</code>）：⚠ 转写仅提及按「5-25」在直方图中查找离散分割点，未念出具体公式；时间复杂度口述为「由 <span class="katex" role="math" aria-label="N×N" data-math-plain="N×N" data-math-tex="N \times N"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>（解释为关键特征数量 <span class="katex" role="math" aria-label="×" data-math-plain="×" data-math-tex="\times"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord">×</span></span></span></span> 数据量）降为 <span class="katex" role="math" aria-label="K×关键特征数量" data-math-plain="K×关键特征数量" data-math-tex="K \times \text{关键特征数量}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">关键特征数量</span></span></span></span></span>」，本笔记已按教师口头释义写作 <span class="katex" role="math" aria-label="O(特征数×样本量)" data-math-plain="O(特征数×样本量)" data-math-tex="O(\text{特征数} \times \text{样本量})"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">特征数</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">样本量</span></span><span class="mclose">)</span></span></span></span> 与 <span class="katex" role="math" aria-label="O(K×特征数)" data-math-plain="O(K×特征数)" data-math-tex="O(K \times \text{特征数})"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">O</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07153em;">K</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">特征数</span></span><span class="mclose">)</span></span></span></span>，原书精确记号待核对教材。</li>
+<li><strong>IEEE 39 节点与 LightGBM 算例数值表</strong>（<code>09:21</code>、<code>12:01</code>、<code>20:38</code>）：⚠ 课堂未逐项念出图 5-19 系统参数、图 5-20 特征分布数值以及 6 种数据挖掘算法的准确率对比表具体百分比
+（仅点明「70% 训练集 / 30% 测试集」「五折交叉验证」「选出 30 个特征」及对比优劣结论）；且转写 <code>09:21</code> 紧接「IEEE 39 节点」后口误出现「36 天」，已按标准系统名称记为 IEEE 39 节点并在术语表说明。</li>
+<li><strong>式 6-1 与图 6-1</strong>（<code>57:22</code>、<code>1:06:39</code>）：⚠ 静态安全域约束式 6-1 的完整数学不等式组及图 6-1 交集示意图的几何形状仅口头提及，未展示原文推导或原图。</li>
+<li><strong>潮流空间参数计数</strong>（<code>1:11:20</code>）：⚠ 教师逐项念出电压幅值、电压相角、线路有功/无功、发电机有功/无功、负荷有功/无功、关键断面有功/无功（共 10 项），随后口头汇总为「12 个参数」，差额两项未在录音中展开，本笔记不予猜补。</li>
+<li><strong>小扰动分叉点集符号</strong>（<code>1:03:32</code>–<code>1:05:31</code>）：⚠ 转写将三类分叉点集分别识为 <code>SNDS</code>、<code>SDS</code>、<code>S,I,D,S</code> / <code>SFPS</code>，按电力系统动态安全域常用符号对应鞍结分叉面 <code>SNBS</code>、霍普夫分叉面 <code>HBS</code> 与奇异诱导分叉面 <code>SIBS</code>，具体记号以教材原文为准。</li>
+</ul>
+<h2 id="本篇没讲的">本篇没讲的</h2><ul>
+<li><strong>决策树 20 分计算大题的完整例题与数值演算</strong>：教师安排在期末考前最后一次课专门讲解，本节未展开具体题目。</li>
+<li><strong>LightGBM 目标函数与增益公式推导</strong>：本节仅讲解直方图离散化、复杂度降低与做差加速原理，未给出目标函数二阶展开及分裂增益算式。</li>
+<li><strong>动态安全域的在线更新与迁移方法</strong>：<code>32:48</code> 在第六章开篇预告了「获取、在线更新、迁移」三类方法，本节只讲完第一类（基于 SVM 的获取方法）的流程概述，其算例结果与另外两类方法均未展开。</li>
+<li><strong>式 5-25、式 6-1 及实验对比表格的完整原始数据</strong>：未在课堂录音中完整念出。</li>
+</ul>
+<h2 id="转写与术语">转写与术语</h2><ul>
+<li><strong>「特殊选择 / 各种选择 / 特殊技术」</strong> → 特征选择。</li>
+<li><strong>「filter / rapper / writing / 软件」</strong> → 过滤式（<code>Filter</code>）/ 封装式（<code>Wrapper</code>，亦译包装器）。</li>
+<li><strong>「XT boost / IT 故事 / X 故事」</strong> → <code>XGBoost</code>（极限梯度提升算法）。</li>
+<li><strong>「chat gpt / GBG / 梯度增强决策部」</strong> → <code>GBDT</code>（梯度提升决策树）。</li>
+<li><strong>「最小二层算法 / L1、L2 乘法项」</strong> → 正则化最小二乘法（<code>RLSQ</code>）/ <span class="katex" role="math" aria-label="L1" data-math-plain="L1" data-math-tex="L_1"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>、<span class="katex" role="math" aria-label="L2" data-math-plain="L2" data-math-tex="L_2"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><a class="sym-gloss" data-term="通用:sym-L" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L" aria-label="L：电感"><span class="mord mathnormal">L</span></a><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> 正则化惩罚项。</li>
+<li><strong>「IQOO / Iqoo 39 节点 / 36 天」</strong> → <code>IEEE 39</code> 节点电力系统。</li>
+<li><strong>「复合水平」</strong> → 负荷水平（全局系统负荷水平与区域负荷水平）。</li>
+<li><strong>「LICHAT、GPT、M / GDM / 来自GPM / STPM / SBP / 进行IP」</strong> → <code>LightGBM</code>（轻量级梯度提升机）。</li>
+<li><strong>「名词解析题 / 电子解析 / 概念解析题」</strong> → 名词解释题。</li>
+<li><strong>「K 连接法 / SDM / STM / SEM / SBDM」</strong> → <code>KNN</code>（K 近邻法）/ <code>SVM</code>（支持向量机）。</li>
+<li><strong>「2017 年张书记提出」</strong> → <code>LightGBM</code> 于 2017 年提出（原文为语音误识，笔记中仅保留「2017 年提出」）。</li>
+<li><strong>「把免疫带进去了」</strong> → 第六章「安全域」开篇语音误识。</li>
+<li><strong>「展态 / 展开 / 状态 / 载弹 / 电池展态 / 二次站在」</strong> → 暂态 / 电磁暂态。</li>
+<li><strong>「猪点法 / 珠减法 / 触点法 / 污点」</strong> → 逐点法。</li>
+<li><strong>「安全密度 / 最优密度」</strong> → 安全裕度。</li>
+<li><strong>「注入公益 / 四代功率 / 负功率 / 400 公里」</strong> → 注入功率 / 视在功率 / 复功率（<span class="katex" role="math" aria-label="S=P+jQ" data-math-plain="S=P+jQ" data-math-tex="S = P + \mathrm{j}Q"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><a class="sym-gloss" data-term="通用:sym-S" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-S" aria-label="S：视在功率"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span></a><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><a class="sym-gloss" data-term="通用:sym-P" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-P" aria-label="P：有功功率"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span></a><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">j</span></span><a class="sym-gloss" data-term="通用:sym-Q" href="../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-Q" aria-label="Q：无功功率"><span class="mord mathnormal">Q</span></a></span></span></span>，视在功率为复功率的模）。</li>
+<li><strong>「无功故障装置 / 主控场装置 / 晶闸管孔切(孔垂)电容器(电抗器)」</strong> → 无功补偿装置 / 晶闸管投切电容器（<code>TSC</code>）与晶闸管控制电抗器（<code>TCR</code>）。</li>
+<li><strong>「角色空间 / 决策部件 / 各级(格级/歌曲/隔离控制)空间」</strong> → 决策空间 / 割集功率空间。</li>
+<li><strong>「不越线 / 发电机处理」</strong> → 不越限 / 发电机出力。</li>
+<li><strong>「小脑洞 / 销售 / 查尔文化」</strong> → 小扰动（稳定安全域）/ 综合安全域。</li>
+<li><strong>「安结(安检)分叉 / 货物增大(破五分/拓扑分叉) / 奇异诱导力(其诱导分抗)」</strong> → 鞍结分叉（<code>SNBS</code>）/ 霍普夫（Hopf）分叉（<code>HBS</code>）/ 奇异诱导分叉（<code>SIBS</code>）。</li>
+<li><strong>「电压线表」</strong> → 电压相角。</li>
+<li><strong>「债券中心 / 在线中心」</strong> → 在线更新（动态安全域在线更新方法）。</li>
+</ul>
+<h2 id="完成边界">完成边界</h2><ul>
+<li><a href="https://github.com/ArchivalEra/S26-1_202609/issues/54">issue #54</a></li>
+</ul>
+
+            </div>
+
+            
+
+            <footer class="site-footer">
+              <p class="site-footer__legal">
+                © 2026 ArchivalEra ·
+                <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> ·
+                <a href="https://isui.ren/repo/S26-1_202609/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
+                <a href="https://github.com/ArchivalEra/S26-1_202609" target="_blank" rel="noopener">GitHub</a>
+              </p>
+              <p class="site-footer__disclaimer">
+                教材原题版权归原书作者与出版社所有，本站仅作个人学习整理。
+              </p>
+            </footer>
+          </article>
+        </main>
+
+        <!-- Table of Contents -->
+        <aside class="m3-toc">
+      <div class="toc-resizer" id="toc-resizer" title="按住拖拽调整目录宽度，双击恢复默认宽度"></div>
+      <div class="toc-title">目录</div>
+      <ul class="toc-list">
+        <li class="toc-item level-2"><a href="#这节课在干什么">这节课在干什么</a></li><li class="toc-item level-2"><a href="#行政与考核">行政与考核</a></li><li class="toc-item level-2"><a href="#题号条目">题号条目</a></li><li class="toc-item level-2"><a href="#没编号但讲了的知识点">没编号但讲了的知识点</a></li><li class="toc-item level-3"><a href="#一-第五章收尾-嵌入式特征选择与-ieee-39-节点算例">一、第五章收尾：嵌入式特征选择与 IEEE 39 节点算例</a></li><li class="toc-item level-3"><a href="#二-基于-lightgbm-模型的组合式特征选择">二、基于 LightGBM 模型的组合式特征选择</a></li><li class="toc-item level-3"><a href="#三-第六章开篇-电力系统特性与安全域基本概念">三、第六章开篇：电力系统特性与安全域基本概念</a></li><li class="toc-item level-3"><a href="#四-安全域的两种分类体系">四、安全域的两种分类体系</a></li><li class="toc-item level-3"><a href="#五-电网实用动态安全域-pdsr-与基于-svm-的获取方法">五、电网实用动态安全域（PDSR）与基于 SVM 的获取方法</a></li><li class="toc-item level-2"><a href="#课件补充">课件补充</a></li><li class="toc-item level-2"><a href="#本篇没讲的">本篇没讲的</a></li><li class="toc-item level-2"><a href="#转写与术语">转写与术语</a></li><li class="toc-item level-2"><a href="#完成边界">完成边界</a></li>
+      </ul>
+    </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../assets/app.js?v=fff6ce7e4c" defer></script>
+  <script type="application/json" id="sym-glossary-json">{"env":"通用","ctx":"电力大数据与人工智能","terms":{"通用:sym-L":{"pack":"通用","id":"sym-L","title":"<span class=\"katex\" role=\"math\" aria-label=\"L\" data-math-plain=\"L\" data-math-tex=\"L\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\">L<\/span><\/span><\/span><\/span>：电感","titleText":"L：电感","text":"储能元件，单位亨（H）；<span class=\"katex\" role=\"math\" aria-label=\"u=Ldi/dt\" data-math-plain=\"u=Ldi/dt\" data-math-tex=\"u=L\\frac{\\mathrm di}{\\mathrm dt}\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\">u<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1.2251em;vertical-align:-0.345em;\"><\/span><span class=\"mord mathnormal\">L<\/span><span class=\"mord\"><span class=\"mopen nulldelimiter\"><\/span><span class=\"mfrac\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8801em;\"><span style=\"top:-2.655em;\"><span class=\"pstrut\" style=\"height:3em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">d<\/span><span class=\"mord mathnormal mtight\">t<\/span><\/span><\/span><\/span><\/span><span style=\"top:-3.23em;\"><span class=\"pstrut\" style=\"height:3em;\"><\/span><span class=\"frac-line\" style=\"border-bottom-width:0.04em;\"><\/span><\/span><span style=\"top:-3.394em;\"><span class=\"pstrut\" style=\"height:3em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\"><span class=\"mord mathrm mtight\">d<\/span><span class=\"mord mathnormal mtight\">i<\/span><\/span><\/span><\/span><\/span><\/span><span class=\"vlist-s\">​<\/span><\/span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.345em;\"><span><\/span><\/span><\/span><\/span><\/span><span class=\"mclose nulldelimiter\"><\/span><\/span><\/span><\/span><\/span>，<strong>电感电流不突变<\/strong>（换路定则），直流稳态相当于短路。","plainText":"储能元件，单位亨（H）；u=Lfracmathrm dimathrm dt，**电感电流不突变**（换路定则），直流稳态相当于短路。","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-L"},"通用:sym-S":{"pack":"通用","id":"sym-S","title":"<span class=\"katex\" role=\"math\" aria-label=\"S\" data-math-plain=\"S\" data-math-tex=\"S\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><\/span><\/span><\/span>：视在功率","titleText":"S：视在功率","text":"<span class=\"katex\" role=\"math\" aria-label=\"S=UI=√P2+Q2\" data-math-plain=\"S=UI=√P2+Q2\" data-math-tex=\"S=UI=\\sqrt{P^2+Q^2}\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1.24em;vertical-align:-0.2822em;\"><\/span><span class=\"mord sqrt\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.9578em;\"><span class=\"svg-align\" style=\"top:-3.2em;\"><span class=\"pstrut\" style=\"height:3.2em;\"><\/span><span class=\"mord\" style=\"padding-left:1em;\"><span class=\"mord\"><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.7401em;\"><span style=\"top:-2.989em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">2<\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><span class=\"mbin\">+<\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><span class=\"mord\"><span class=\"mord mathnormal\">Q<\/span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.7401em;\"><span style=\"top:-2.989em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">2<\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><span style=\"top:-2.9178em;\"><span class=\"pstrut\" style=\"height:3.2em;\"><\/span><span class=\"hide-tail\" style=\"min-width:1.02em;height:1.28em;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400em\" height=\"1.28em\" viewBox=\"0 0 400000 1296\" preserveAspectRatio=\"xMinYMin slice\"><path d=\"M263,681c0.7,0,18,39.7,52,119\nc34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120\nc340,-704.7,510.7,-1060.3,512,-1067\nl0 -0\nc4.7,-7.3,11,-11,19,-11\nH40000v40H1012.3\ns-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232\nc-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1\ns-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26\nc-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z\nM1001 80h400000v40h-400000z\"/><\/svg><\/span><\/span><\/span><span class=\"vlist-s\">​<\/span><\/span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2822em;\"><span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span>，单位伏安（VA）；设备铭牌上的容量就是它","plainText":"S=UI=sqrtP^2+Q^2，单位伏安（VA）；设备铭牌上的容量就是它","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-S","senses":[{"ctx":"电路原理","text":"<span class=\"katex\" role=\"math\" aria-label=\"S=UI=√P2+Q2\" data-math-plain=\"S=UI=√P2+Q2\" data-math-tex=\"S=UI=\\sqrt{P^2+Q^2}\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1.24em;vertical-align:-0.2822em;\"><\/span><span class=\"mord sqrt\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.9578em;\"><span class=\"svg-align\" style=\"top:-3.2em;\"><span class=\"pstrut\" style=\"height:3.2em;\"><\/span><span class=\"mord\" style=\"padding-left:1em;\"><span class=\"mord\"><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.7401em;\"><span style=\"top:-2.989em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">2<\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><span class=\"mbin\">+<\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><span class=\"mord\"><span class=\"mord mathnormal\">Q<\/span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.7401em;\"><span style=\"top:-2.989em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">2<\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><span style=\"top:-2.9178em;\"><span class=\"pstrut\" style=\"height:3.2em;\"><\/span><span class=\"hide-tail\" style=\"min-width:1.02em;height:1.28em;\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400em\" height=\"1.28em\" viewBox=\"0 0 400000 1296\" preserveAspectRatio=\"xMinYMin slice\"><path d=\"M263,681c0.7,0,18,39.7,52,119\nc34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120\nc340,-704.7,510.7,-1060.3,512,-1067\nl0 -0\nc4.7,-7.3,11,-11,19,-11\nH40000v40H1012.3\ns-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232\nc-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1\ns-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26\nc-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z\nM1001 80h400000v40h-400000z\"/><\/svg><\/span><\/span><\/span><span class=\"vlist-s\">​<\/span><\/span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.2822em;\"><span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span>，单位伏安（VA），设备铭牌容量","plainText":"S=UI=sqrtP^2+Q^2，单位伏安（VA），设备铭牌容量","here":false},{"ctx":"电机学","text":"按上下文取一个——视在功率、面积（<span class=\"katex\" role=\"math\" aria-label=\"Φ=BS\" data-math-plain=\"Φ=BS\" data-math-tex=\"\\Phi=BS\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord\">Φ<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">BS<\/span><\/span><\/span><\/span> 里的 <span class=\"katex\" role=\"math\" aria-label=\"S\" data-math-plain=\"S\" data-math-tex=\"S\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><\/span><\/span><\/span>）、每槽导体数","plainText":"按上下文取一个——视在功率、面积（Phi=BS 里的 S）、每槽导体数","here":false}],"ctx":"电力大数据与人工智能"},"通用:sym-P":{"pack":"通用","id":"sym-P","title":"<span class=\"katex\" role=\"math\" aria-label=\"P\" data-math-plain=\"P\" data-math-tex=\"P\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><\/span><\/span><\/span>：有功功率","titleText":"P：有功功率","text":"<span class=\"katex\" role=\"math\" aria-label=\"P=UIcosφ\" data-math-plain=\"P=UIcosφ\" data-math-tex=\"P=UI\\cos\\varphi\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mop\">cos<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mord mathnormal\">φ<\/span><\/span><\/span><\/span>，单位瓦（W）；只有电阻消耗有功，<span class=\"katex\" role=\"math\" aria-label=\"P=I2R\" data-math-plain=\"P=I2R\" data-math-tex=\"P=I^2R\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"><\/span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">2<\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.00773em;\">R<\/span><\/span><\/span><\/span> 恒为正（吸收）","plainText":"P=UIcosvarphi，单位瓦（W）；只有电阻消耗有功，P=I^2R 恒为正（吸收）","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-P","senses":[{"ctx":"电路原理","text":"<span class=\"katex\" role=\"math\" aria-label=\"P=UIcosφ\" data-math-plain=\"P=UIcosφ\" data-math-tex=\"P=UI\\cos\\varphi\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mop\">cos<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mord mathnormal\">φ<\/span><\/span><\/span><\/span>，单位瓦（W），只有电阻消耗有功","plainText":"P=UIcosvarphi，单位瓦（W），只有电阻消耗有功","here":false},{"ctx":"电机学","text":"有功功率，注意与 <span class=\"katex\" role=\"math\" aria-label=\"S\" data-math-plain=\"S\" data-math-tex=\"S\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><\/span><\/span><\/span>、<span class=\"katex\" role=\"math\" aria-label=\"Q\" data-math-plain=\"Q\" data-math-tex=\"Q\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\">Q<\/span><\/span><\/span><\/span> 对应","plainText":"有功功率，注意与 S、Q 对应","here":false}],"ctx":"电力大数据与人工智能"},"通用:sym-Q":{"pack":"通用","id":"sym-Q","title":"<span class=\"katex\" role=\"math\" aria-label=\"Q\" data-math-plain=\"Q\" data-math-tex=\"Q\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\">Q<\/span><\/span><\/span><\/span>：无功功率","titleText":"Q：无功功率","text":"<span class=\"katex\" role=\"math\" aria-label=\"Q=UIsinφ\" data-math-plain=\"Q=UIsinφ\" data-math-tex=\"Q=UI\\sin\\varphi\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\">Q<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mop\">sin<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mord mathnormal\">φ<\/span><\/span><\/span><\/span>，单位乏（var）；感性吸收为正、容性为负","plainText":"Q=UIsinvarphi，单位乏（var）；感性吸收为正、容性为负","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-Q","senses":[{"ctx":"电路原理","text":"<span class=\"katex\" role=\"math\" aria-label=\"Q=UIsinφ\" data-math-plain=\"Q=UIsinφ\" data-math-tex=\"Q=UI\\sin\\varphi\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\">Q<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8778em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10903em;\">U<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.07847em;\">I<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mop\">sin<\/span><span class=\"mspace\" style=\"margin-right:0.1667em;\"><\/span><span class=\"mord mathnormal\">φ<\/span><\/span><\/span><\/span>，单位乏（var），感性吸收为正","plainText":"Q=UIsinvarphi，单位乏（var），感性吸收为正","here":false},{"ctx":"电机学","text":"无功功率（与 <span class=\"katex\" role=\"math\" aria-label=\"P\" data-math-plain=\"P\" data-math-tex=\"P\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">P<\/span><\/span><\/span><\/span>、<span class=\"katex\" role=\"math\" aria-label=\"S\" data-math-plain=\"S\" data-math-tex=\"S\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.05764em;\">S<\/span><\/span><\/span><\/span> 对应），有时也指热量","plainText":"无功功率（与 P、S 对应），有时也指热量","here":false}],"ctx":"电力大数据与人工智能"},"通用:sym-lambda":{"pack":"通用","id":"sym-lambda","title":"<span class=\"katex\" role=\"math\" aria-label=\"λ\" data-math-plain=\"λ\" data-math-tex=\"\\lambda\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6944em;\"><\/span><span class=\"mord mathnormal\">λ<\/span><\/span><\/span><\/span>：磁导 / 特征根","titleText":"lambda：磁导 / 特征根","text":"同一个希腊字母在两个语境下是两样东西","plainText":"同一个希腊字母在两个语境下是两样东西","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-lambda","senses":[{"ctx":"电机学","text":"磁导（磁阻的倒数 <span class=\"katex\" role=\"math\" aria-label=\"Λ=1/Rm\" data-math-plain=\"Λ=1/Rm\" data-math-tex=\"\\Lambda=1/R_m\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6833em;\"><\/span><span class=\"mord\">Λ<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"><\/span><span class=\"mord\">1/<\/span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.00773em;\">R<\/span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.0077em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"><\/span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mathnormal mtight\">m<\/span><\/span><\/span><\/span><\/span><span class=\"vlist-s\">​<\/span><\/span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span><\/span>，单位 H）","plainText":"磁导（磁阻的倒数 Lambda=1/R_m，单位 H）","here":false},{"ctx":"电力大数据与人工智能","text":"系统矩阵的特征根（<span class=\"katex\" role=\"math\" aria-label=\"λ=σ+jω\" data-math-plain=\"λ=σ+jω\" data-math-tex=\"\\lambda=\\sigma+j\\omega\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6944em;\"><\/span><span class=\"mord mathnormal\">λ<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6667em;vertical-align:-0.0833em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">σ<\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><span class=\"mbin\">+<\/span><span class=\"mspace\" style=\"margin-right:0.2222em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.854em;vertical-align:-0.1944em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">jω<\/span><\/span><\/span><\/span>，由它判断稳定与否）","plainText":"系统矩阵的特征根（lambda=sigma+jomega，由它判断稳定与否）","here":true}],"ctx":"电力大数据与人工智能"},"通用:sym-omega":{"pack":"通用","id":"sym-omega","title":"<span class=\"katex\" role=\"math\" aria-label=\"ω\" data-math-plain=\"ω\" data-math-tex=\"\\omega\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">ω<\/span><\/span><\/span><\/span>：角频率","titleText":"omega：角频率","text":"<span class=\"katex\" role=\"math\" aria-label=\"ω=2πf=2π/T\" data-math-plain=\"ω=2πf=2π/T\" data-math-tex=\"\\omega=2\\pi f=2\\pi/T\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">ω<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"><\/span><span class=\"mord\">2<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10764em;\">f<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"><\/span><span class=\"mord\">2<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mord\">/<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">T<\/span><\/span><\/span><\/span>，单位 rad/s；工频电网 <span class=\"katex\" role=\"math\" aria-label=\"ω=100π≈314\" data-math-plain=\"ω=100π≈314\" data-math-tex=\"\\omega=100\\pi\\approx314\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">ω<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"><\/span><span class=\"mord\">100<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">≈<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"><\/span><span class=\"mord\">314<\/span><\/span><\/span><\/span> rad/s","plainText":"omega=2pi f=2pi/T，单位 rad/s；工频电网 omega=100piapprox314 rad/s","href":"../../../%E7%AC%A6%E5%8F%B7%E6%80%BB%E8%A7%88/%E9%80%9A%E7%94%A8.html#sym-omega","senses":[{"ctx":"电路原理","text":"<span class=\"katex\" role=\"math\" aria-label=\"ω=2πf=2π/T\" data-math-plain=\"ω=2πf=2π/T\" data-math-tex=\"\\omega=2\\pi f=2\\pi/T\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">ω<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.8889em;vertical-align:-0.1944em;\"><\/span><span class=\"mord\">2<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.10764em;\">f<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"><\/span><span class=\"mord\">2<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mord\">/<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.13889em;\">T<\/span><\/span><\/span><\/span>，单位 rad/s，工频 <span class=\"katex\" role=\"math\" aria-label=\"ω=100π≈314\" data-math-plain=\"ω=100π≈314\" data-math-tex=\"\\omega=100\\pi\\approx314\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.4306em;\"><\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">ω<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">=<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"><\/span><span class=\"mord\">100<\/span><span class=\"mord mathnormal\" style=\"margin-right:0.03588em;\">π<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><span class=\"mrel\">≈<\/span><span class=\"mspace\" style=\"margin-right:0.2778em;\"><\/span><\/span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"><\/span><span class=\"mord\">314<\/span><\/span><\/span><\/span> rad/s","plainText":"omega=2pi f=2pi/T，单位 rad/s，工频 omega=100piapprox314 rad/s","here":false},{"ctx":"电机学","text":"电角频率","plainText":"电角频率","here":false}],"ctx":"电力大数据与人工智能"}}}</script>
+  <script src="../../../assets/plugins/symbols-bubble.js?v=3891988232" data-opt-asset="symbols-bubble" defer></script>
+  
+  <script>(function(){
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=d16805295f",sp:"assets/plugins/spa-router.js?v=39769ecf5c",hp:"assets/plugins/site-helpers.js?v=da87264c44"};
+    var loaded={};
+    function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
+    function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
+    function addJs(rel){if(loaded[rel])return loaded[rel];loaded[rel]=new Promise(function(res){var s=document.createElement("script");s.defer=true;s.src=urlOf(rel);s.onload=res;s.onerror=res;document.body.appendChild(s);});return loaded[rel];}
+    function bootSearch(open){
+      if(window.__siteSearchLoaded){if(open&&window.__siteSearch&&window.__siteSearch.open)window.__siteSearch.open();return;}
+      window.__siteSearchWantOpen=window.__siteSearchWantOpen||!!open;
+      addCss(CFG.sc,"sc");addJs(CFG.sj);
+    }
+    var st=document.getElementById("search-toggle"),si=document.getElementById("search-input");
+    if(st)st.addEventListener("click",function(){if(!window.__siteSearchLoaded)bootSearch(true);});
+    if(si)si.addEventListener("focus",function(){if(!window.__siteSearchLoaded)bootSearch(false);});
+    document.addEventListener("keydown",function(e){
+      if(window.__siteSearchLoaded)return;
+      var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
+      if((e.key==="/"&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+    });
+    function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
+    var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
+    document.addEventListener("pointerover",onHover,{passive:true});
+    document.addEventListener("touchstart",onHover,{passive:true});
+    if(typeof requestIdleCallback==="function")requestIdleCallback(bootSpa,{timeout:2000});
+    else setTimeout(bootSpa,1500);
+    if((location.search||"").indexOf("helpers=1")>=0){try{if(new URLSearchParams(location.search).get("helpers")==="1")addJs(CFG.hp);}catch(_e){}}
+  })();</script>
+</body>
+</html>
