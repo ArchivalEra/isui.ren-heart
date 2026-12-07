@@ -1,12 +1,12 @@
 {
-  "schema": "l2",
+  "schema": "l2.1",
   "name": "S26-1_202609",
   "version": "1.0.0",
   "copyright": "Copyright (c) ArchivalEra",
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/20261130_1455",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/9604452e0d69831da61f782a712e67e7bce963fa",
   "components": {
     "site_code": {
       "name": "S26-1 站点自研代码与原创学习笔记",
@@ -14,14 +14,24 @@
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/20261130_1455",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/9604452e0d69831da61f782a712e67e7bce963fa",
       "copyright": "Copyright (c) ArchivalEra"
     },
     "shirone_reader": {
       "name": "Shirone Material 3 Reader 主题样式",
       "license": "MIT",
       "licenseUrl": "https://opensource.org/license/mit",
+      "localLicense": "assets/theme/LICENSE",
       "copyright": "Shirone Material 3 Expressive Reader Theme"
+    },
+    "stix2_math": {
+      "name": "STIX Two Math",
+      "version": "2.12b168",
+      "kind": "font",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "localLicense": "assets/fonts/OFL-1.1.txt",
+      "copyright": "Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts)"
     },
     "katex": {
       "name": "KaTeX",
