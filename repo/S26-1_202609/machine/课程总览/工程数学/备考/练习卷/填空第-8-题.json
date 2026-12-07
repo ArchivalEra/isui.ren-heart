@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/练习卷.html","title":"练习卷","section":"填空第 8 题","body":"### 填空第 8 题\n\n**题面**：设 $\\boldsymbol{\\alpha}_1=(1,2,-1),\\ \\boldsymbol{\\alpha}_2=(2,5,3)$，则 $\\boldsymbol{\\alpha}_1-2\\boldsymbol{\\alpha}_2=$ ____。\n\n:::collapse accordion\n- 提示\n  逐分量作数乘与减法。\n- 完整解答\n  $$\\boldsymbol{\\alpha}_1-2\\boldsymbol{\\alpha}_2=(1-4,\\ 2-10,\\ -1-6)=(-3,-8,-7).$$\n:::"}

@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/练习卷.html","title":"练习卷","section":"选择第 8 题","body":"### 选择第 8 题\n\n**题面**：设 $A$ 为三阶方阵，且 $|A|=-2$，则 $|3A^{\\mathrm T}A|=$（　　）\n(A) $-108$　(B) $-12$　(C) $12$　(D) $108$\n\n:::collapse accordion\n- 提示\n  套 $|kM|=k^n|M|$（$n=3$）与 $|A^{\\mathrm T}|=|A|$。\n- 完整解答\n  $$|3A^{\\mathrm T}A|=3^3|A^{\\mathrm T}||A|=27\\cdot(-2)^2=108.$$\n  选 **D**。\n:::"}

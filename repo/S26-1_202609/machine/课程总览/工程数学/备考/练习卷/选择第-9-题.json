@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/练习卷.html","title":"练习卷","section":"选择第 9 题","body":"### 选择第 9 题\n\n**题面**：若方程组 $\\begin{cases}x_1+x_2=0\\\\kx_1-x_2=0\\end{cases}$ 有非零解，则 $k=$（　　）\n(A) $-1$　(B) $0$　(C) $1$　(D) $2$\n\n:::collapse accordion\n- 提示\n  方阵齐次组有非零解 $\\iff$ 系数行列式 $=0$。\n- 完整解答\n  $\\begin{vmatrix}1&1\\\\k&-1\\end{vmatrix}=-1-k=0\\implies k=-1$，选 **A**。\n:::"}

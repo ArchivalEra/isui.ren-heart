@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/练习卷.html","title":"练习卷","section":"填空第 16 题","body":"### 填空第 16 题\n\n**题面**：设 $A,B$ 为随机事件，且 $P(A)=0.6$，$P(B\\mid A)=0.3$，则 $P(A\\text{∩} B)=$ ____。\n\n:::collapse accordion\n- 提示\n  用乘法公式 $P(A\\text{∩} B)=P(A)P(B\\mid A)$。\n- 完整解答\n  $$P(A\\text{∩} B)=P(A)P(B\\mid A)=0.6\\times 0.3=0.18.$$\n:::"}

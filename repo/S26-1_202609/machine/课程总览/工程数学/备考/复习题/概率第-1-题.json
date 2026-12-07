@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/复习题.html","title":"复习题","section":"概率第 1 题","body":"### 概率第 1 题\n\n**题面**：设 $A,B$ 表示两个事件的发生，则「$A$ 发生而 $B$ 不发生」可表示为（　　）\n(A) $AB$　(B) $A\\text{∪} B$　(C) $A-AB$　(D) $B-A$\n\n:::collapse accordion\n- 提示\n  「$A$ 发生且 $B$ 不发生」即差事件 $A-B=A-AB$。\n- 完整解答\n  $A\\overline{B}=A-B=A-AB$，选 **C**。\n:::"}

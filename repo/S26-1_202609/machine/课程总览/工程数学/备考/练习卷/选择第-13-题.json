@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/练习卷.html","title":"练习卷","section":"选择第 13 题","body":"### 选择第 13 题\n\n**题面**：极限 $\\lim_{\\substack{x\\to 0\\\\y\\to 0}}(x^2+y^2)\\sin\\frac{1}{x^2+y^2}=$（　　）\n(A) $0$　(B) $1$　(C) $2$　(D) 不存在\n\n:::collapse accordion\n- 提示\n  无穷小量乘以有界函数。\n- 完整解答\n  $x^2+y^2\\to 0$ 且 $\\left|\\sin\\frac{1}{x^2+y^2}\\right|\\le 1$ 有界，乘积极限为 $0$，选 **A**。\n:::"}

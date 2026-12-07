@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/复习题.html","title":"复习题","section":"微积分第 6 题","body":"### 微积分第 6 题\n\n**题面**：设 $u=x^2e^{2y}$，则 $\\left.du\\right|_{(2,1)}=$ ____。\n\n:::collapse accordion\n- 提示\n  分别求 $u_x(2,1)$ 与 $u_y(2,1)$ 代入 $du=u_x\\,dx+u_y\\,dy$。\n- 完整解答\n  $u_x=2xe^{2y}\\implies u_x(2,1)=4e^2$；$u_y=2x^2e^{2y}\\implies u_y(2,1)=8e^2$。故 $du|_{(2,1)}=4e^2\\,dx+8e^2\\,dy$。\n:::"}

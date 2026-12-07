@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/备考/复习题.html","title":"复习题","section":"线代第 16 题","body":"### 线代第 16 题\n\n**题面**：已知 $A$ 是四阶方阵，且 $|A|=3$，则 $|2AA^{\\mathrm T}|=$ ____。\n\n:::collapse accordion\n- 提示\n  套 $|kM|=k^4|M|$ 与 $|AA^{\\mathrm T}|=|A|^2$。\n- 完整解答\n  $$|2AA^{\\mathrm T}|=2^4|A||A^{\\mathrm T}|=16\\times 3^2=144.$$\n:::"}
