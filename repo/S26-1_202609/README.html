@@ -397,7 +397,7 @@
 <li><span class="res-degrade-badge">📘 <code>AGENTS.md</code><span class="res-degrade-note">（仓库内规程，站点不发布）</span></span>：仓内常驻规则、课表红线与工作流总路由</li>
 <li><a href="https://isui.ren/repo/S26-1_202609/HELPERS.md"><code>HELPERS.md</code></a>（仓内 <code>./站点/HELPERS.md</code>）：页面 <code>?helpers=1</code> 便利函数文档</li>
 <li><a href="https://isui.ren/repo/S26-1_202609/machine/Birthright.html"><code>Birthright.html</code></a>：全站只读源文镜像树（每页含 <code>_index.json</code> 小节目录、全文检索在 <a href="https://isui.ren/repo/S26-1_202609/search/index.json"><code>search/index.json</code></a>、页内符号数据见 <code>#sym-glossary-json</code>）</li>
-<li><a href="https://isui.ren/repo/S26-1_202609/machine/Pottage.py"><code>Pottage.py</code></a>（仓内 <code>./站点/Pottage.py</code>）：与 <code>Birthright.html</code> 并列的离线整站拉取脚本，面向无 <code>webfetch</code> 仅本地 <code>read</code> 的 Agent，仅锚定 <code>Birthright.html</code> 的识别码与 ETag 判定是否删旧重拉，并在本地保留可导航的 Birthright 树</li>
+<li><a href="https://isui.ren/repo/S26-1_202609/machine/Pottage.py"><code>Pottage.py</code></a>（仓内 <code>./站点/Pottage.py</code>）：与 <code>Birthright.html</code> 并列的离线整站同步脚本（配套 zstd 固实包 <a href="https://isui.ren/repo/S26-1_202609/machine/Pottage.tar.zst"><code>Pottage.tar.zst</code></a>），面向无 <code>webfetch</code> 仅本地 <code>read</code> 的 Agent，每次必抓 <code>Birthright.html</code> 比对同级识别码决定是否下载解压 <code>S26-1课程知识库Pottage载体</code> 子目录并保留本地树导航</li>
 </ul>
 <h2 id="维护与许可">维护与许可</h2><ul>
 <li><strong>架构定型声明</strong>：本仓库阅读站与构建管线架构已于 2026-11-27 正式收尾定型，后续<strong>不再进行架构层面改动</strong>，仅持续更新课程笔记、作业与纠错内容</li>
