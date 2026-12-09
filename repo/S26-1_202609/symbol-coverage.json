@@ -1,13 +1,13 @@
 {
-  "symbols_bubbled": 35388,
+  "symbols_bubbled": 36039,
   "symbols_uncovered": 0,
   "uncovered": [],
-  "symbols_missing_entries": 2243,
+  "symbols_missing_entries": 2268,
   "gaps": [
     {
       "label": "A",
-      "count": 3169,
-      "pages": 105
+      "count": 3170,
+      "pages": 106
     },
     {
       "label": "B",
@@ -16,13 +16,13 @@
     },
     {
       "label": "x",
-      "count": 1388,
-      "pages": 43
+      "count": 1389,
+      "pages": 44
     },
     {
       "label": "C",
-      "count": 1192,
-      "pages": 90
+      "count": 1233,
+      "pages": 95
     },
     {
       "label": "y",
@@ -31,8 +31,8 @@
     },
     {
       "label": "n",
-      "count": 771,
-      "pages": 69
+      "count": 781,
+      "pages": 70
     },
     {
       "label": "\\partial",
@@ -66,23 +66,23 @@
     },
     {
       "label": "\\Delta",
-      "count": 379,
-      "pages": 54
+      "count": 399,
+      "pages": 56
     },
     {
       "label": "f",
-      "count": 370,
-      "pages": 62
+      "count": 371,
+      "pages": 63
+    },
+    {
+      "label": "b",
+      "count": 361,
+      "pages": 51
     },
     {
       "label": "j",
       "count": 360,
       "pages": 42
-    },
-    {
-      "label": "b",
-      "count": 354,
-      "pages": 50
     },
     {
       "label": "x_1",
@@ -115,14 +115,14 @@
       "pages": 42
     },
     {
+      "label": "\\pi",
+      "count": 310,
+      "pages": 53
+    },
+    {
       "label": "\\boldsymbol{\\alpha}_1",
       "count": 304,
       "pages": 15
-    },
-    {
-      "label": "\\pi",
-      "count": 301,
-      "pages": 52
     },
     {
       "label": "r",
@@ -130,14 +130,19 @@
       "pages": 28
     },
     {
+      "label": "T",
+      "count": 294,
+      "pages": 57
+    },
+    {
       "label": "N_1",
       "count": 293,
       "pages": 25
     },
     {
-      "label": "T",
-      "count": 288,
-      "pages": 55
+      "label": "R_F",
+      "count": 273,
+      "pages": 13
     },
     {
       "label": "\\boldsymbol{\\alpha}_2",
@@ -145,19 +150,14 @@
       "pages": 15
     },
     {
-      "label": "R_F",
-      "count": 264,
-      "pages": 12
+      "label": "I_2",
+      "count": 266,
+      "pages": 47
     },
     {
       "label": "x_3",
       "count": 263,
       "pages": 22
-    },
-    {
-      "label": "I_2",
-      "count": 262,
-      "pages": 46
     },
     {
       "label": "\\beta",
@@ -166,13 +166,13 @@
     },
     {
       "label": "R_1",
-      "count": 240,
-      "pages": 31
+      "count": 250,
+      "pages": 32
     },
     {
       "label": "a",
-      "count": 227,
-      "pages": 35
+      "count": 233,
+      "pages": 36
     },
     {
       "label": "F",
@@ -180,9 +180,14 @@
       "pages": 31
     },
     {
+      "label": "u_o",
+      "count": 221,
+      "pages": 20
+    },
+    {
       "label": "I_1",
-      "count": 216,
-      "pages": 34
+      "count": 219,
+      "pages": 35
     },
     {
       "label": "x^2",
@@ -190,24 +195,19 @@
       "pages": 16
     },
     {
-      "label": "u_o",
-      "count": 206,
-      "pages": 18
-    },
-    {
       "label": "N",
       "count": 203,
       "pages": 37
     },
     {
+      "label": "R_2",
+      "count": 195,
+      "pages": 32
+    },
+    {
       "label": "90^\\circ",
       "count": 187,
       "pages": 29
-    },
-    {
-      "label": "R_2",
-      "count": 185,
-      "pages": 31
     },
     {
       "label": "\\alpha",
@@ -251,8 +251,13 @@
     },
     {
       "label": "30^\\circ",
-      "count": 157,
-      "pages": 23
+      "count": 158,
+      "pages": 24
+    },
+    {
+      "label": "Q_0",
+      "count": 152,
+      "pages": 10
     },
     {
       "label": "P",
@@ -265,19 +270,14 @@
       "pages": 14
     },
     {
-      "label": "Q_0",
-      "count": 151,
-      "pages": 9
+      "label": "I_0",
+      "count": 145,
+      "pages": 23
     },
     {
       "label": "k_1",
       "count": 144,
       "pages": 16
-    },
-    {
-      "label": "I_0",
-      "count": 143,
-      "pages": 22
     },
     {
       "label": "r_2",
@@ -325,6 +325,11 @@
       "pages": 6
     },
     {
+      "label": "\\mu",
+      "count": 117,
+      "pages": 29
+    },
+    {
       "label": "G",
       "count": 117,
       "pages": 21
@@ -343,11 +348,6 @@
       "label": "180^\\circ",
       "count": 110,
       "pages": 20
-    },
-    {
-      "label": "\\mu",
-      "count": 109,
-      "pages": 27
     },
     {
       "label": "a_{12}",
@@ -380,6 +380,11 @@
       "pages": 18
     },
     {
+      "label": "D_1",
+      "count": 97,
+      "pages": 19
+    },
+    {
       "label": "A_2",
       "count": 97,
       "pages": 18
@@ -396,8 +401,13 @@
     },
     {
       "label": "Q_3",
+      "count": 96,
+      "pages": 5
+    },
+    {
+      "label": "D_2",
       "count": 95,
-      "pages": 4
+      "pages": 19
     },
     {
       "label": "a_{21}",
@@ -410,6 +420,11 @@
       "pages": 7
     },
     {
+      "label": "120^\\circ",
+      "count": 91,
+      "pages": 17
+    },
+    {
       "label": "p",
       "count": 89,
       "pages": 12
@@ -420,9 +435,9 @@
       "pages": 14
     },
     {
-      "label": "120^\\circ",
+      "label": "c",
       "count": 88,
-      "pages": 16
+      "pages": 24
     },
     {
       "label": "s",
@@ -435,11 +450,6 @@
       "pages": 12
     },
     {
-      "label": "c",
-      "count": 83,
-      "pages": 22
-    },
-    {
       "label": "R_{eq}",
       "count": 83,
       "pages": 12
@@ -450,14 +460,9 @@
       "pages": 13
     },
     {
-      "label": "D_1",
-      "count": 81,
-      "pages": 18
-    },
-    {
-      "label": "D_2",
-      "count": 81,
-      "pages": 18
+      "label": "A_u",
+      "count": 82,
+      "pages": 10
     },
     {
       "label": "P_1",
@@ -475,9 +480,14 @@
       "pages": 14
     },
     {
-      "label": "A_u",
-      "count": 79,
+      "label": "U_R",
+      "count": 78,
       "pages": 9
+    },
+    {
+      "label": "u_I",
+      "count": 78,
+      "pages": 6
     },
     {
       "label": "\\dot I_1",
@@ -488,6 +498,11 @@
       "label": "E_2",
       "count": 74,
       "pages": 18
+    },
+    {
+      "label": "D_3",
+      "count": 73,
+      "pages": 16
     },
     {
       "label": "E_1",
@@ -520,9 +535,9 @@
       "pages": 15
     },
     {
-      "label": "u_I",
-      "count": 65,
-      "pages": 4
+      "label": "U_O",
+      "count": 68,
+      "pages": 7
     },
     {
       "label": "\\theta",
@@ -565,14 +580,19 @@
       "pages": 9
     },
     {
-      "label": "\\boldsymbol{\\alpha}_4",
-      "count": 60,
+      "label": "U_o",
+      "count": 61,
       "pages": 10
     },
     {
-      "label": "D_3",
-      "count": 59,
-      "pages": 15
+      "label": "U_Z",
+      "count": 61,
+      "pages": 6
+    },
+    {
+      "label": "\\boldsymbol{\\alpha}_4",
+      "count": 60,
+      "pages": 10
     },
     {
       "label": "Y_3",
@@ -585,6 +605,11 @@
       "pages": 11
     },
     {
+      "label": "R_0",
+      "count": 57,
+      "pages": 12
+    },
+    {
       "label": "X_m",
       "count": 57,
       "pages": 4
@@ -595,24 +620,24 @@
       "pages": 13
     },
     {
+      "label": "2^n",
+      "count": 56,
+      "pages": 10
+    },
+    {
+      "label": "I_3",
+      "count": 55,
+      "pages": 13
+    },
+    {
       "label": "r_i",
       "count": 55,
       "pages": 9
     },
     {
-      "label": "U_O",
-      "count": 55,
-      "pages": 6
-    },
-    {
       "label": "T_1",
       "count": 54,
       "pages": 9
-    },
-    {
-      "label": "R_0",
-      "count": 54,
-      "pages": 11
     },
     {
       "label": "R_4",
@@ -680,11 +705,6 @@
       "pages": 9
     },
     {
-      "label": "U_R",
-      "count": 52,
-      "pages": 8
-    },
-    {
       "label": "\\lvert",
       "count": 51,
       "pages": 15
@@ -725,11 +745,6 @@
       "pages": 12
     },
     {
-      "label": "I_3",
-      "count": 50,
-      "pages": 12
-    },
-    {
       "label": "i_B",
       "count": 50,
       "pages": 7
@@ -750,9 +765,9 @@
       "pages": 15
     },
     {
-      "label": "2^n",
-      "count": 49,
-      "pages": 9
+      "label": "U_B",
+      "count": 48,
+      "pages": 10
     },
     {
       "label": "\\overline{R}_D",
@@ -800,11 +815,6 @@
       "pages": 5
     },
     {
-      "label": "U_Z",
-      "count": 46,
-      "pages": 5
-    },
-    {
       "label": "\\dot I_0",
       "count": 46,
       "pages": 11
@@ -823,11 +833,6 @@
       "label": "\\xi",
       "count": 45,
       "pages": 7
-    },
-    {
-      "label": "U_B",
-      "count": 45,
-      "pages": 9
     },
     {
       "label": "B^{\\mathrm T}",
@@ -906,7 +911,7 @@
     },
     {
       "label": "I_B",
-      "count": 40,
+      "count": 41,
       "pages": 8
     },
     {
@@ -1000,6 +1005,11 @@
       "pages": 11
     },
     {
+      "label": "I_o",
+      "count": 38,
+      "pages": 6
+    },
+    {
       "label": "C_E",
       "count": 38,
       "pages": 8
@@ -1010,9 +1020,9 @@
       "pages": 9
     },
     {
-      "label": "U_o",
-      "count": 38,
-      "pages": 9
+      "label": "D_4",
+      "count": 37,
+      "pages": 7
     },
     {
       "label": "L_1",
@@ -1038,6 +1048,16 @@
       "label": "\\triangle",
       "count": 36,
       "pages": 5
+    },
+    {
+      "label": "U_{XX}",
+      "count": 36,
+      "pages": 3
+    },
+    {
+      "label": "R_f",
+      "count": 36,
+      "pages": 6
     },
     {
       "label": "R_{th}",
@@ -1075,14 +1095,9 @@
       "pages": 9
     },
     {
-      "label": "U_{XX}",
+      "label": "S_3",
       "count": 35,
-      "pages": 2
-    },
-    {
-      "label": "R_f",
-      "count": 35,
-      "pages": 6
+      "pages": 4
     },
     {
       "label": "\\mu_r",
@@ -1130,6 +1145,11 @@
       "pages": 4
     },
     {
+      "label": "u_C",
+      "count": 33,
+      "pages": 9
+    },
+    {
       "label": "I_k",
       "count": 33,
       "pages": 11
@@ -1148,6 +1168,11 @@
       "label": "A_{11}",
       "count": 32,
       "pages": 8
+    },
+    {
+      "label": "\\uparrow",
+      "count": 32,
+      "pages": 9
     },
     {
       "label": "G_1",
@@ -1200,6 +1225,11 @@
       "pages": 13
     },
     {
+      "label": "u_A",
+      "count": 31,
+      "pages": 7
+    },
+    {
       "label": "R_{0(1)}",
       "count": 31,
       "pages": 4
@@ -1216,11 +1246,6 @@
     },
     {
       "label": "I_b",
-      "count": 31,
-      "pages": 3
-    },
-    {
-      "label": "S_3",
       "count": 31,
       "pages": 3
     },
@@ -1410,11 +1435,6 @@
       "pages": 13
     },
     {
-      "label": "I_o",
-      "count": 27,
-      "pages": 5
-    },
-    {
       "label": "I_L",
       "count": 27,
       "pages": 8
@@ -1448,6 +1468,11 @@
       "label": "a_{n1}",
       "count": 26,
       "pages": 7
+    },
+    {
+      "label": "\\alpha_i",
+      "count": 26,
+      "pages": 6
     },
     {
       "label": "\\dot{U}_1",
@@ -1545,6 +1570,11 @@
       "pages": 3
     },
     {
+      "label": "u_2",
+      "count": 24,
+      "pages": 8
+    },
+    {
       "label": "\\varphi_P",
       "count": 24,
       "pages": 3
@@ -1558,11 +1588,6 @@
       "label": "\\varphi_B",
       "count": 24,
       "pages": 5
-    },
-    {
-      "label": "\\uparrow",
-      "count": 24,
-      "pages": 8
     },
     {
       "label": "I_l",
@@ -1595,6 +1620,11 @@
       "pages": 6
     },
     {
+      "label": "U_i",
+      "count": 24,
+      "pages": 7
+    },
+    {
       "label": "\\dot{I}_0",
       "count": 24,
       "pages": 4
@@ -1625,6 +1655,16 @@
       "pages": 7
     },
     {
+      "label": "\\downarrow",
+      "count": 23,
+      "pages": 7
+    },
+    {
+      "label": "U_I",
+      "count": 23,
+      "pages": 6
+    },
+    {
       "label": "45^\\circ",
       "count": 23,
       "pages": 7
@@ -1645,14 +1685,14 @@
       "pages": 2
     },
     {
+      "label": "I_O",
+      "count": 23,
+      "pages": 4
+    },
+    {
       "label": "R_e",
       "count": 23,
       "pages": 2
-    },
-    {
-      "label": "U_i",
-      "count": 23,
-      "pages": 6
     },
     {
       "label": "\\beta_2",
@@ -1693,6 +1733,11 @@
       "label": "U_k",
       "count": 22,
       "pages": 8
+    },
+    {
+      "label": "U_+",
+      "count": 22,
+      "pages": 4
     },
     {
       "label": "I_{DZ}",
@@ -1760,16 +1805,6 @@
       "pages": 6
     },
     {
-      "label": "u_A",
-      "count": 21,
-      "pages": 6
-    },
-    {
-      "label": "U_+",
-      "count": 21,
-      "pages": 3
-    },
-    {
       "label": "\\dot{U}_i",
       "count": 21,
       "pages": 3
@@ -1800,14 +1835,9 @@
       "pages": 7
     },
     {
-      "label": "D_4",
+      "label": "\\Sigma",
       "count": 20,
-      "pages": 6
-    },
-    {
-      "label": "u_2",
-      "count": 20,
-      "pages": 7
+      "pages": 4
     },
     {
       "label": "Q_C",
@@ -1905,9 +1935,9 @@
       "pages": 5
     },
     {
-      "label": "\\Sigma",
+      "label": "d_1",
       "count": 19,
-      "pages": 3
+      "pages": 4
     },
     {
       "label": "P_m",
@@ -1930,11 +1960,6 @@
       "pages": 4
     },
     {
-      "label": "\\downarrow",
-      "count": 19,
-      "pages": 6
-    },
-    {
       "label": "I_4",
       "count": 19,
       "pages": 5
@@ -1945,7 +1970,7 @@
       "pages": 5
     },
     {
-      "label": "I_O",
+      "label": "U_{T-}",
       "count": 19,
       "pages": 3
     },
@@ -1958,11 +1983,6 @@
       "label": "I_{CQ}",
       "count": 19,
       "pages": 5
-    },
-    {
-      "label": "u_C",
-      "count": 19,
-      "pages": 7
     },
     {
       "label": "A_v",
@@ -2010,9 +2030,19 @@
       "pages": 3
     },
     {
+      "label": "2^3",
+      "count": 18,
+      "pages": 7
+    },
+    {
       "label": "\\boldsymbol{\\eta}^*",
       "count": 18,
       "pages": 5
+    },
+    {
+      "label": "2^2",
+      "count": 18,
+      "pages": 9
     },
     {
       "label": "A_{22}",
@@ -2055,9 +2085,9 @@
       "pages": 3
     },
     {
-      "label": "U_I",
+      "label": "U_m",
       "count": 18,
-      "pages": 5
+      "pages": 7
     },
     {
       "label": "I_N",
@@ -2085,9 +2115,9 @@
       "pages": 7
     },
     {
-      "label": "U_{T-}",
+      "label": "U_{T+}",
       "count": 18,
-      "pages": 2
+      "pages": 3
     },
     {
       "label": "G_{2B}",
@@ -2205,11 +2235,6 @@
       "pages": 8
     },
     {
-      "label": "U_m",
-      "count": 17,
-      "pages": 6
-    },
-    {
       "label": "\\omega",
       "count": 17,
       "pages": 3
@@ -2225,6 +2250,11 @@
       "pages": 3
     },
     {
+      "label": "2^0",
+      "count": 17,
+      "pages": 5
+    },
+    {
       "label": "\\dot{I}_b",
       "count": 17,
       "pages": 1
@@ -2233,11 +2263,6 @@
       "label": "X_o",
       "count": 17,
       "pages": 4
-    },
-    {
-      "label": "U_{T+}",
-      "count": 17,
-      "pages": 2
     },
     {
       "label": "U_{i2}",
@@ -2288,6 +2313,16 @@
       "label": "f_x",
       "count": 16,
       "pages": 4
+    },
+    {
+      "label": "d_2",
+      "count": 16,
+      "pages": 4
+    },
+    {
+      "label": "D_n",
+      "count": 16,
+      "pages": 5
     },
     {
       "label": "P_s",
@@ -2380,9 +2415,9 @@
       "pages": 3
     },
     {
-      "label": "2^2",
+      "label": "2^4",
       "count": 15,
-      "pages": 8
+      "pages": 10
     },
     {
       "label": "\\eta",
@@ -2428,6 +2463,11 @@
       "label": "Z_3",
       "count": 15,
       "pages": 2
+    },
+    {
+      "label": "U_{\\text{DRM}}",
+      "count": 15,
+      "pages": 3
     },
     {
       "label": "U_{DRM}",
@@ -2480,11 +2520,6 @@
       "pages": 4
     },
     {
-      "label": "2^3",
-      "count": 14,
-      "pages": 6
-    },
-    {
       "label": "\\boldsymbol{\\alpha}_5",
       "count": 14,
       "pages": 3
@@ -2498,11 +2533,6 @@
       "label": "v_1",
       "count": 14,
       "pages": 1
-    },
-    {
-      "label": "D_n",
-      "count": 14,
-      "pages": 4
     },
     {
       "label": "\\varphi_T",
@@ -2555,6 +2585,11 @@
       "pages": 2
     },
     {
+      "label": "d_0",
+      "count": 14,
+      "pages": 2
+    },
+    {
       "label": "X_d",
       "count": 14,
       "pages": 4
@@ -2598,6 +2633,11 @@
       "label": "e_1",
       "count": 13,
       "pages": 8
+    },
+    {
+      "label": "d_3",
+      "count": 13,
+      "pages": 3
     },
     {
       "label": "g",
@@ -2660,11 +2700,6 @@
       "pages": 2
     },
     {
-      "label": "2^0",
-      "count": 13,
-      "pages": 4
-    },
-    {
       "label": "\\uparrow_2",
       "count": 13,
       "pages": 2
@@ -2695,6 +2730,11 @@
       "pages": 2
     },
     {
+      "label": "D_Z",
+      "count": 13,
+      "pages": 3
+    },
+    {
       "label": "Q^{n+1}",
       "count": 13,
       "pages": 2
@@ -2718,11 +2758,6 @@
       "label": "U_{BE}",
       "count": 13,
       "pages": 3
-    },
-    {
-      "label": "2^4",
-      "count": 12,
-      "pages": 9
     },
     {
       "label": "e^{x+y}",
@@ -2905,6 +2940,11 @@
       "pages": 4
     },
     {
+      "label": "u_S",
+      "count": 11,
+      "pages": 3
+    },
+    {
       "label": "\\dot{I}_L",
       "count": 11,
       "pages": 3
@@ -2928,6 +2968,11 @@
       "label": "\\dot{I}_N",
       "count": 11,
       "pages": 2
+    },
+    {
+      "label": "2^1",
+      "count": 11,
+      "pages": 4
     },
     {
       "label": "\\oplus",
@@ -3170,11 +3215,6 @@
       "pages": 1
     },
     {
-      "label": "D_Z",
-      "count": 10,
-      "pages": 2
-    },
-    {
       "label": "r_{bb'}",
       "count": 10,
       "pages": 5
@@ -3260,11 +3300,6 @@
       "pages": 1
     },
     {
-      "label": "d_1",
-      "count": 9,
-      "pages": 3
-    },
-    {
       "label": "\\vert",
       "count": 9,
       "pages": 2
@@ -3323,11 +3358,6 @@
       "label": "I_{M2}",
       "count": 9,
       "pages": 1
-    },
-    {
-      "label": "u_S",
-      "count": 9,
-      "pages": 2
     },
     {
       "label": "\\dot{U}_S",
@@ -3485,11 +3515,6 @@
       "pages": 2
     },
     {
-      "label": "d_2",
-      "count": 8,
-      "pages": 3
-    },
-    {
       "label": "t^3",
       "count": 8,
       "pages": 1
@@ -3610,11 +3635,6 @@
       "pages": 4
     },
     {
-      "label": "2^1",
-      "count": 8,
-      "pages": 3
-    },
-    {
       "label": "m_4",
       "count": 8,
       "pages": 7
@@ -3646,6 +3666,11 @@
     },
     {
       "label": "u_{+2}",
+      "count": 8,
+      "pages": 2
+    },
+    {
+      "label": "i_D",
       "count": 8,
       "pages": 2
     },
@@ -3935,14 +3960,19 @@
       "pages": 6
     },
     {
-      "label": "i_D",
+      "label": "S_0",
       "count": 7,
-      "pages": 1
+      "pages": 2
     },
     {
       "label": "R_c",
       "count": 7,
       "pages": 1
+    },
+    {
+      "label": "U_-",
+      "count": 7,
+      "pages": 2
     },
     {
       "label": "F_3",
@@ -3963,6 +3993,11 @@
       "label": "K_{CMRR}",
       "count": 7,
       "pages": 2
+    },
+    {
+      "label": "U_f",
+      "count": 7,
+      "pages": 1
     },
     {
       "label": "P_K",
@@ -4125,11 +4160,6 @@
       "pages": 3
     },
     {
-      "label": "\\alpha_i",
-      "count": 6,
-      "pages": 3
-    },
-    {
       "label": "\\lambda^n",
       "count": 6,
       "pages": 3
@@ -4180,6 +4210,11 @@
       "pages": 3
     },
     {
+      "label": "\\alpha_c",
+      "count": 6,
+      "pages": 1
+    },
+    {
       "label": "I_{sc}",
       "count": 6,
       "pages": 3
@@ -4198,6 +4233,11 @@
       "label": "P_C",
       "count": 6,
       "pages": 5
+    },
+    {
+      "label": "t_1",
+      "count": 6,
+      "pages": 2
     },
     {
       "label": "\\dot I_m",
@@ -4253,6 +4293,11 @@
       "label": "Z_B",
       "count": 6,
       "pages": 2
+    },
+    {
+      "label": "2^{n-1}",
+      "count": 6,
+      "pages": 4
     },
     {
       "label": "V_{th}",
@@ -4313,11 +4358,6 @@
       "label": "i_{+2}",
       "count": 6,
       "pages": 2
-    },
-    {
-      "label": "U_-",
-      "count": 6,
-      "pages": 1
     },
     {
       "label": "R_{b1}",
@@ -4655,6 +4695,11 @@
       "pages": 1
     },
     {
+      "label": "t_4",
+      "count": 5,
+      "pages": 2
+    },
+    {
       "label": "Z_{22}",
       "count": 5,
       "pages": 2
@@ -4760,9 +4805,19 @@
       "pages": 1
     },
     {
-      "label": "2^{n-1}",
+      "label": "f_S",
       "count": 5,
-      "pages": 3
+      "pages": 2
+    },
+    {
+      "label": "f_{I(\\max)}",
+      "count": 5,
+      "pages": 2
+    },
+    {
+      "label": "D_6",
+      "count": 5,
+      "pages": 2
     },
     {
       "label": "\\dot U_i",
@@ -5090,14 +5145,19 @@
       "pages": 1
     },
     {
-      "label": "d_3",
+      "label": "x_{r+1}",
       "count": 4,
       "pages": 2
     },
     {
-      "label": "x_{r+1}",
+      "label": "t_2",
       "count": 4,
-      "pages": 2
+      "pages": 3
+    },
+    {
+      "label": "t_3",
+      "count": 4,
+      "pages": 3
     },
     {
       "label": "\\boldsymbol{\\alpha}_s",
@@ -5238,6 +5298,11 @@
       "label": "P_R",
       "count": 4,
       "pages": 2
+    },
+    {
+      "label": "u_{ab}",
+      "count": 4,
+      "pages": 3
     },
     {
       "label": "\\varphi_{N1}",
@@ -5400,6 +5465,11 @@
       "pages": 2
     },
     {
+      "label": "U_{\\text{线}}",
+      "count": 4,
+      "pages": 2
+    },
+    {
       "label": "I_{\\max}",
       "count": 4,
       "pages": 3
@@ -5426,6 +5496,11 @@
     },
     {
       "label": "D_7",
+      "count": 4,
+      "pages": 2
+    },
+    {
+      "label": "D_5",
       "count": 4,
       "pages": 2
     },
@@ -5505,12 +5580,27 @@
       "pages": 1
     },
     {
+      "label": "C_o",
+      "count": 4,
+      "pages": 2
+    },
+    {
       "label": "\\dot{U}_+",
       "count": 4,
       "pages": 1
     },
     {
-      "label": "U_{\\text{DRM}}",
+      "label": "V_a",
+      "count": 4,
+      "pages": 2
+    },
+    {
+      "label": "V_b",
+      "count": 4,
+      "pages": 2
+    },
+    {
+      "label": "d_i",
       "count": 4,
       "pages": 1
     },
@@ -5935,11 +6025,6 @@
       "pages": 1
     },
     {
-      "label": "u_{ab}",
-      "count": 3,
-      "pages": 2
-    },
-    {
       "label": "P_{\\text{发}}",
       "count": 3,
       "pages": 3
@@ -6175,11 +6260,6 @@
       "pages": 1
     },
     {
-      "label": "S_0",
-      "count": 3,
-      "pages": 1
-    },
-    {
       "label": "R_b",
       "count": 3,
       "pages": 1
@@ -6215,11 +6295,6 @@
       "pages": 3
     },
     {
-      "label": "C_o",
-      "count": 3,
-      "pages": 1
-    },
-    {
       "label": "I_{RC1}",
       "count": 3,
       "pages": 1
@@ -6228,6 +6303,11 @@
       "label": "v_{c1}",
       "count": 3,
       "pages": 1
+    },
+    {
+      "label": "C_i",
+      "count": 3,
+      "pages": 2
     },
     {
       "label": "P_o",
@@ -6241,6 +6321,16 @@
     },
     {
       "label": "u_{1+}",
+      "count": 3,
+      "pages": 1
+    },
+    {
+      "label": "I_{\\text{OM}}",
+      "count": 3,
+      "pages": 2
+    },
+    {
+      "label": "t_5",
       "count": 3,
       "pages": 1
     },
@@ -6660,12 +6750,7 @@
       "pages": 1
     },
     {
-      "label": "t_2",
-      "count": 2,
-      "pages": 2
-    },
-    {
-      "label": "t_3",
+      "label": "d_{n-1}",
       "count": 2,
       "pages": 2
     },
@@ -6940,16 +7025,6 @@
       "pages": 1
     },
     {
-      "label": "t_1",
-      "count": 2,
-      "pages": 1
-    },
-    {
-      "label": "t_4",
-      "count": 2,
-      "pages": 1
-    },
-    {
       "label": "\\varphi_L",
       "count": 2,
       "pages": 2
@@ -7061,6 +7136,11 @@
     },
     {
       "label": "V_k",
+      "count": 2,
+      "pages": 2
+    },
+    {
+      "label": "U_F",
       "count": 2,
       "pages": 2
     },
@@ -7195,27 +7275,12 @@
       "pages": 1
     },
     {
-      "label": "D_5",
-      "count": 2,
-      "pages": 1
-    },
-    {
-      "label": "D_6",
-      "count": 2,
-      "pages": 1
-    },
-    {
       "label": "\\downarrow_1",
       "count": 2,
       "pages": 1
     },
     {
       "label": "\\downarrow_4",
-      "count": 2,
-      "pages": 1
-    },
-    {
-      "label": "d_0",
       "count": 2,
       "pages": 1
     },
@@ -7355,11 +7420,6 @@
       "pages": 1
     },
     {
-      "label": "C_i",
-      "count": 2,
-      "pages": 1
-    },
-    {
       "label": "v_{c2}",
       "count": 2,
       "pages": 1
@@ -7395,19 +7455,14 @@
       "pages": 1
     },
     {
-      "label": "V_a",
-      "count": 2,
-      "pages": 1
-    },
-    {
-      "label": "V_b",
-      "count": 2,
-      "pages": 1
-    },
-    {
       "label": "u_D",
       "count": 2,
       "pages": 1
+    },
+    {
+      "label": "U_{\\text{RWM}}",
+      "count": 2,
+      "pages": 2
     },
     {
       "label": "B_0^2",
@@ -8260,11 +8315,6 @@
       "pages": 1
     },
     {
-      "label": "d_{n-1}",
-      "count": 1,
-      "pages": 1
-    },
-    {
       "label": "x_{r-1}",
       "count": 1,
       "pages": 1
@@ -8775,6 +8825,16 @@
       "pages": 1
     },
     {
+      "label": "y_c",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "g_c",
+      "count": 1,
+      "pages": 1
+    },
+    {
       "label": "Z_\\triangle",
       "count": 1,
       "pages": 1
@@ -9081,11 +9141,6 @@
     },
     {
       "label": "I_{S\\ \\text{入}}",
-      "count": 1,
-      "pages": 1
-    },
-    {
-      "label": "U_F",
       "count": 1,
       "pages": 1
     },
@@ -9820,17 +9875,82 @@
       "pages": 1
     },
     {
-      "label": "I_{\\text{OM}}",
-      "count": 1,
-      "pages": 1
-    },
-    {
-      "label": "U_{\\text{RWM}}",
-      "count": 1,
-      "pages": 1
-    },
-    {
       "label": "u_{1-}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "u_{cb}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "u_{ac}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "u_{bc}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "u_{ba}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "S_U",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "S_I",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "t_9",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "A_V",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "d_{n-2}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "2^{n-2}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "2^{n+1}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\text{FF}_3",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\text{FF}_0",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\text{CP}_0",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\text{CP}_4",
       "count": 1,
       "pages": 1
     },
@@ -11190,6 +11310,11 @@
       "pages": 1
     },
     {
+      "label": "R_{\\text{out}}",
+      "count": 1,
+      "pages": 1
+    },
+    {
       "label": "C_L",
       "count": 1,
       "pages": 1
@@ -11609,16 +11734,16 @@
     {
       "page": "课程总览/电力大数据与人工智能/Walkthrough.md",
       "html": "课程总览/电力大数据与人工智能/Walkthrough.html",
-      "anchors": 5,
+      "anchors": 8,
       "uncovered": 0,
-      "gaps": 11
+      "gaps": 13
     },
     {
       "page": "课程总览/电力大数据与人工智能/备考.md",
       "html": "课程总览/电力大数据与人工智能/备考.html",
-      "anchors": 10,
+      "anchors": 13,
       "uncovered": 0,
-      "gaps": 19
+      "gaps": 21
     },
     {
       "page": "课程总览/电力大数据与人工智能/作业/index.md",
@@ -11717,6 +11842,13 @@
       "anchors": 16,
       "uncovered": 0,
       "gaps": 5
+    },
+    {
+      "page": "课程总览/电力大数据与人工智能/课堂笔记/12-08-动态安全域更新与迁移.md",
+      "html": "课程总览/电力大数据与人工智能/课堂笔记/12-08-动态安全域更新与迁移.html",
+      "anchors": 14,
+      "uncovered": 0,
+      "gaps": 8
     },
     {
       "page": "课程总览/电力大数据与人工智能/原始资料/index.md",
@@ -12057,9 +12189,9 @@
     {
       "page": "课程总览/电子技术/Walkthrough.md",
       "html": "课程总览/电子技术/Walkthrough.html",
-      "anchors": 249,
+      "anchors": 276,
       "uncovered": 0,
-      "gaps": 96
+      "gaps": 101
     },
     {
       "page": "课程总览/电子技术/作业/index.md",
@@ -12445,6 +12577,20 @@
       "anchors": 331,
       "uncovered": 0,
       "gaps": 42
+    },
+    {
+      "page": "课程总览/电子技术/课堂笔记/12-07-整流滤波与稳压电源.md",
+      "html": "课程总览/电子技术/课堂笔记/12-07-整流滤波与稳压电源.html",
+      "anchors": 396,
+      "uncovered": 0,
+      "gaps": 61
+    },
+    {
+      "page": "课程总览/电子技术/课堂笔记/12-09-数模与模数转换.md",
+      "html": "课程总览/电子技术/课堂笔记/12-09-数模与模数转换.html",
+      "anchors": 202,
+      "uncovered": 0,
+      "gaps": 47
     },
     {
       "page": "课程总览/电子技术/原始资料/index.md",
@@ -12995,9 +13141,9 @@
     {
       "page": "课程总览/通用电气/交叉内容/23-电子器件实测极限与特性.md",
       "html": "课程总览/通用电气/交叉内容/23-电子器件实测极限与特性.html",
-      "anchors": 98,
+      "anchors": 104,
       "uncovered": 0,
-      "gaps": 51
+      "gaps": 54
     },
     {
       "page": "课程总览/通用电气/交叉内容/24-异步电机转矩与冷态试验.md",
