@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-depth="3" data-root="../../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=a106f7a501" data-pages-path="assets/site-pages.json?v=8ef8992866">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12-14-电力现货与电价机制 | S26-1 课程知识库</title>
+  <script>
+  /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
+  (function () {
+    try {
+      var root = document.documentElement;
+      var m = localStorage.getItem("theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", m === "dark" ? "dark" : "light");
+      var hue = localStorage.getItem("theme-hue");
+      if (hue !== null && /^\d+$/.test(hue)) {
+        root.style.setProperty("--hue", hue);
+        root.style.setProperty("--primary-h", hue);
+      }
+      // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
+      // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
+      var fs = localStorage.getItem("site-font-size");
+      if (fs !== null && /^\d+$/.test(fs)) {
+        root.style.fontSize = fs + "px";
+        root.style.setProperty("--base-font-size", fs + "px");
+      }
+    } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+  })();
+  </script>
+  <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css?v=383e7b8d45" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../../assets/theme/shirone-reader.css?v=c34a7606a6">
+  <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
+  <link rel="icon" type="image/webp" href="../../../assets/favicon/favicon.webp">
+  <link rel="apple-touch-icon" href="../../../assets/favicon/apple-touch-icon.webp">
+</head>
+<body data-site-path="课程总览/电气前沿/课堂笔记/12-14-电力现货与电价机制.html">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="site-shell">
+    <!-- Left Column: Full-Height Sidebar (整列导航栏) -->
+    <aside class="m3-drawer" id="m3-drawer">
+      <div class="drawer-header-brand">
+        <a href="../../../" class="sidebar-brand">
+          <img class="site-title-icon" src="../../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
+          <span class="sidebar-brand-text">S26-1 课程知识库</span>
+        </a>
+        <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-header-toolbar">
+        <span class="drawer-section-title">课程导航目录</span>
+        <button class="drawer-action-btn" id="toggle-all-groups-btn" title="一键收起或展开所有课程分类">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="toggle-all-text">全部收起</span>
+        </button>
+      </div>
+
+      <div class="drawer-nav-scroll-area">
+        <ul class="drawer-nav-list"><li class="drawer-nav-group  expanded" data-node-id="课程总览/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/" data-path="课程总览/" class="drawer-nav-link"><span>课程总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课程总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-group  collapsed" data-node-id="课程总览/工程数学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/工程数学/" data-path="课程总览/工程数学/" class="drawer-nav-link"><span>工程数学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工程数学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电力大数据与人工智能/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电力大数据与人工智能/" data-path="课程总览/电力大数据与人工智能/" class="drawer-nav-link"><span>电力大数据与人工智能</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电力大数据与人工智能" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/形势与政策/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/形势与政策/" data-path="课程总览/形势与政策/" class="drawer-nav-link"><span>形势与政策</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 形势与政策" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电路原理/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电路原理/" data-path="课程总览/电路原理/" class="drawer-nav-link"><span>电路原理</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电路原理" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电子技术/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电子技术/" data-path="课程总览/电子技术/" class="drawer-nav-link"><span>电子技术</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电子技术" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电机学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电机学/" data-path="课程总览/电机学/" class="drawer-nav-link"><span>电机学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电机学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/劳动教育/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/劳动教育/" data-path="课程总览/劳动教育/" class="drawer-nav-link"><span>劳动教育</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 劳动教育" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/通用电气/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/通用电气/" data-path="课程总览/通用电气/" class="drawer-nav-link"><span>通用电气</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 通用电气" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电气前沿/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电气前沿/" data-path="课程总览/电气前沿/" class="drawer-nav-link"><span>电气前沿</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电气前沿" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/作业/">
+            <a href="../../../课程总览/电气前沿/作业/" data-path="课程总览/电气前沿/作业/" class="drawer-nav-link">
+              <span>作业</span>
+            </a>
+          </li><li class="drawer-nav-group  expanded" data-node-id="课程总览/电气前沿/课堂笔记/">
+          <div class="nav-group-header ">
+            <a href="../../../课程总览/电气前沿/课堂笔记/" data-path="课程总览/电气前沿/课堂笔记/" class="drawer-nav-link"><span>课堂笔记</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课堂笔记" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html" data-path="课程总览/电气前沿/课堂笔记/11-09-新质生产力与就业前景.html" class="drawer-nav-link">
+              <span>11-09-新质生产力与就业前景</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html" data-path="课程总览/电气前沿/课堂笔记/11-16-科技创新与双碳转型.html" class="drawer-nav-link">
+              <span>11-16-科技创新与双碳转型</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html" data-path="课程总览/电气前沿/课堂笔记/11-23-新型电力系统建设.html" class="drawer-nav-link">
+              <span>11-23-新型电力系统建设</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html" data-path="课程总览/电气前沿/课堂笔记/11-30-新型电力系统关键技术.html" class="drawer-nav-link">
+              <span>11-30-新型电力系统关键技术</span>
+            </a>
+          </li><li class="drawer-nav-item active" data-node-id="课程总览/电气前沿/课堂笔记/12-14-电力现货与电价机制.html">
+            <a href="../../../课程总览/电气前沿/课堂笔记/12-14-电力现货与电价机制.html" data-path="课程总览/电气前沿/课堂笔记/12-14-电力现货与电价机制.html" class="drawer-nav-link">
+              <span>12-14-电力现货与电价机制</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-item " data-node-id="课程总览/电气前沿/原始资料/">
+            <a href="../../../课程总览/电气前沿/原始资料/" data-path="课程总览/电气前沿/原始资料/" class="drawer-nav-link">
+              <span>原始资料</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="符号总览/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../../符号总览/" data-path="符号总览/" class="drawer-nav-link"><span>符号总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 符号总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li></ul>
+      </div>
+
+      <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
+    </aside>
+
+    <!-- Right Column: Main Content Column (主内容列) -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="m3-top-app-bar">
+        <div class="top-bar-left">
+          <button class="m3-icon-btn" id="drawer-toggle" aria-label="展开/收起侧边栏" title="展开/收起侧边栏">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <a href="../../../" class="top-bar-mobile-title">
+            <span>S26-1 课程知识库</span>
+          </a>
+          <nav class="top-bar-breadcrumbs" aria-label="当前路径">
+            <a href="../../../课程总览/" data-path="课程总览/">课程总览</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电气前沿/" data-path="课程总览/电气前沿/">电气前沿</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电气前沿/课堂笔记/" data-path="课程总览/电气前沿/课堂笔记/">课堂笔记</a><span class="m3-breadcrumb-sep">/</span><span class="current-crumb">12-14-电力现货与电价机制</span>
+          </nav>
+        </div>
+
+        <div class="top-bar-right">
+          <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Palette Popover -->
+          <div class="palette-popover" id="palette-popover">
+            <div class="palette-header">
+              <span class="palette-title">主题强调色调色盘</span>
+              <button class="palette-reset-btn" id="palette-reset-btn" title="重置为默认色">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <div class="palette-current-row">
+              <span class="palette-hue-badge" id="palette-hue-badge">Hue 248°</span>
+              <div class="palette-color-dot" id="palette-color-dot"></div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">明暗</span>
+              <div class="palette-mode-switch" role="group" aria-label="明暗主题">
+                <button class="palette-mode-btn" data-theme-set="light" title="浅色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span>浅色</span>
+                </button>
+                <button class="palette-mode-btn" data-theme-set="dark" title="深色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">色相微调 (0° - 360°)</span>
+              <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
+            </div>
+            <!-- 字号（2026-10-29 站长定案）：全站缩放。站内所有尺寸都用 rem，
+                 所以改 html 的 font-size 一处即全站生效——正文、侧栏、代码块、
+                 连同公式字号一起缩放。范围与默认值参照 Octave-UI 的
+                 ThemeManager（12–20px，默认 16）。 -->
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">
+                字号 <span class="palette-font-sample" id="font-sample">Aa</span>
+                <span class="palette-font-value" id="font-size-value">16px</span>
+              </span>
+              <input type="range" min="14" max="25" step="1" value="16" class="palette-slider" id="font-size-slider">
+            </div>
+            <div>
+              <div class="palette-swatches-title">预设配色</div>
+              <div class="palette-swatches-grid">
+                <button class="palette-swatch-item" data-hue="315" title="经典粉紫">
+                  <span class="palette-swatch-dot" style="background: hsl(315, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">粉紫</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="280" title="紫罗兰">
+                  <span class="palette-swatch-dot" style="background: hsl(280, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">紫罗兰</span>
+                </button>
+                <button class="palette-swatch-item active" data-hue="248" title="学术深蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(248, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">深蓝</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="205" title="天青蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(205, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">天青</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="150" title="翡翠绿">
+                  <span class="palette-swatch-dot" style="background: hsl(150, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">翡翠</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="75" title="琥珀黄">
+                  <span class="palette-swatch-dot" style="background: hsl(75, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">琥珀</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="30" title="晚霞橙">
+                  <span class="palette-swatch-dot" style="background: hsl(30, 80%, 48%);"></span>
+                  <span class="palette-swatch-name">晚霞</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="355" title="绯红">
+                  <span class="palette-swatch-dot" style="background: hsl(355, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">绯红</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="182" title="青碧">
+                  <span class="palette-swatch-dot" style="background: hsl(182, 75%, 42%);"></span>
+                  <span class="palette-swatch-name">青碧</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="335" title="玫瑰红">
+                  <span class="palette-swatch-dot" style="background: hsl(335, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">玫瑰</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="225" title="靛蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(225, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">靛蓝</span>
+                </button>
+                <button class="palette-swatch-item" id="palette-random-btn" title="随机配色">
+                  <span class="palette-swatch-dot palette-swatch-mosaic"></span>
+                  <span class="palette-swatch-name">随机</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="m3-icon-btn" id="search-toggle" aria-label="全站搜索" title="全站搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- 全站搜索面板（点击顶栏放大镜展开；ESC 或点外部关闭） -->
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner" role="dialog" aria-modal="true" aria-label="全站搜索">
+          <div class="search-panel-head">
+            <svg class="search-panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="search-input" class="search-panel-input" placeholder="搜索知识点、例题、习题…" autocomplete="off" spellcheck="false">
+            <button class="m3-icon-btn" id="search-close" aria-label="关闭搜索" title="关闭（ESC）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="search-panel-body" id="search-results">
+            <p class="search-hint">输入关键词开始搜索。中文按字面子串匹配——搜「沙路法则」只出真正连着出现这四个字的地方；结果按相关度排序，回车打开第一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container">
+        <!-- Content Area -->
+        <main class="content-wrapper">
+          <article class="article-container">
+            
+            <div class="meta-chip-bar"><span class="meta-chip primary">📚 电气前沿</span><span class="meta-chip">🏷️ 课堂笔记</span><span class="meta-chip">⚡ 状态: 开课</span><span class="meta-chip">📅 更新: 2026-12-14</span><span class="meta-chip">📖 来源: 20261214_09501115-原文.txt</span></div>
+
+            <div class="article-content">
+              <h1 id="12-14-电力现货与电价机制">12-14-电力现货与电价机制</h1><blockquote>
+<p>有效讲授覆盖 <code>01:16</code>–<code>41:05</code>（含课前实验提醒与电力现货市场三层体系、交易流程与市场主体）与 <code>46:12</code>–<code>1:25:55</code>（电网/调度定位、电价形成机制、LCOE、LMP、辅助服务与发电报价策略）；<code>41:05</code>–<code>46:12</code> 课间休整及 <code>1:26:19</code>–<code>1:26:31</code> 散场提醒已剔除。</p>
+</blockquote>
+<h2 id="这节课在干什么">这节课在干什么</h2><p>「电气前沿」第五次专题讲座，聚焦<strong>电力现货市场交易、电价形成机制与市场主体策略</strong>，把前面讲的新型电力系统物理运行映射到经济调度与定价层：</p>
+<ol>
+<li><strong>电力现货市场三层时间尺度与出清流程</strong>（<code>03:45</code>–<code>17:51</code>）：串联日前（96 点，每 15 分钟报价）、日内与实时（15 分钟内）三层市场，讲清「信息披露 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 市场申报 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> SCUC/SCED 市场出清 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 结果执行 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 电费结算」五步闭环，以及按报价从低到高排序累加确定系统边际电价（SMP）与节点边际电价（LMP）的定价逻辑。</li>
+<li><strong>电力市场三大类主体</strong>（<code>17:51</code>–<code>48:14</code>）：拆解经营主体（发电企业、直接购电/电网代理购电用户、售电公司、储能/分布式/负荷聚合商/虚拟电厂四类新兴主体）、电网企业（只按输配电价收过网费）与市场运营机构（调度机构、交易中心）的职责边界。</li>
+<li><strong>电价体系、LCOE 与节点边际电价（LMP）</strong>（<code>48:14</code>–<code>1:16:59</code>）：对比管制定价 vs 市场定价、单一制 vs 两部制电价（电量电费 + 基本/容量电费），展开「管住中间、放开两头」输配电价改革与上网电价四阶段演进；引入平准化度电成本（LCOE）、LMP 三要素（能量价格 + 阻塞成本 + 网损成本）及调频/备用/调峰三类辅助服务。</li>
+<li><strong>发电商报价曲线与机组物理约束</strong>（<code>1:17:00</code>–<code>1:25:55</code>）：讲清基于边际成本的阶梯状非递减报价（最多 10 段，单段不小于 <span class="katex" role="math" aria-label="0.1 MW" data-math-plain="0.1 MW" data-math-tex="0.1\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>）以及爬坡率、最小启停时间两项刚性物理约束。</li>
+</ol>
+<p><strong>本课为讲座型，无编号教材习题与数值算题。</strong></p>
+<h2 id="行政与考核">行政与考核</h2><ul>
+<li><strong>学风与实验动手提醒</strong>（<code>01:16</code>–<code>03:45</code>）：提醒专业课学习不能只停留在抄写作业，实验课程必须亲手操作示波器等仪器；AI 时代知识获取容易，但工程判断与专业筛选能力仍需长期积累。</li>
+</ul>
+<h2 id="题号条目">题号条目</h2><p>本次课为专题讲座，无编号教材或作业题号，无数值计算例题。</p>
+<h2 id="没编号但讲了的知识点">没编号但讲了的知识点</h2><h3 id="1-电力现货市场三层架构与五步交易流程">1. 电力现货市场三层架构与五步交易流程</h3><ul>
+<li><strong>打破垄断与保留居民电价稳定</strong>：终端居民电价受国家严格调控以稳民生；发电侧与售电侧通过市场化竞价降低成本、避免行业垄断僵化。</li>
+<li><strong>三层递进的时间维度</strong>：<ul>
+<li><strong>日前市场</strong>：运行日前一天（如前一日晚间 21:00 前）申报次日 00:00 起全天 <strong>96 个时段</strong>（每 15 分钟一点）的发电/用电计划与量价曲线，是交易体量最大、最核心的组成部分；</li>
+<li><strong>日内市场</strong>：运行当天对日前计划做滚动修正与微调，应对负荷预测偏差与新能源出力波动；</li>
+<li><strong>实时市场</strong>：运行时刻前极短时间内（15 分钟内）针对瞬时供需缺口竞价出清（顶峰发电赚取较高边际电价）。</li>
+<li>政策基调：日前预测越精准，日内与实时调节需求越小，价格波动越平稳。</li>
+</ul>
+</li>
+<li><strong>核心交易五步闭环</strong>：<ol>
+<li><strong>信息披露</strong>：运营机构公开负荷预测与电网拓扑，发电厂公开装机容量与最小技术出力（如 <span class="katex" role="math" aria-label="100 万 kW" data-math-plain="100 万 kW" data-math-tex="100\text{ 万 kW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">100</span><span class="mord text"><span class="mord"> </span><span class="mord cjk_fallback">万</span><span class="mord"> kW</span></span></span></span></span> 机组最低 <span class="katex" role="math" aria-label="30%" data-math-plain="30%" data-math-tex="30\%"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">30%</span></span></span></span>），电网公开通道阻塞余量；</li>
+<li><strong>市场申报</strong>：发电厂报各时段出力–价格曲线，售电公司与大用户报购电量价；</li>
+<li><strong>市场出清</strong>：基于 <strong>SCUC</strong>（安全约束机组组合）与 <strong>SCED</strong>（安全约束经济调度），在满足电网安全约束下以社会福利最大化为目标求解中标出力与节点电价；</li>
+<li><strong>结果发布与调度执行</strong>：调度机构下发次日发电指令（部分电厂由调度远程 AGC 直接控制，违约将受经济惩罚或取消资格）；</li>
+<li><strong>电费结算</strong>：按实际发/用电量与节点电价（LMP）核算、分摊并结算。</li>
+</ol>
+</li>
+<li><strong>统一出清定价逻辑（边际电价机制）</strong>：将所有申报机组<strong>按报价从低到高排序</strong>并依次累加出力，直至满足该时段全部负荷需求；<strong>最后一个被调用机组的报价</strong>即为该时段的统一系统边际电价（所有中标机组均按此出清价结算）。若考虑输电通道阻塞与网损约束，则细化为各节点的<strong>节点边际电价（LMP）</strong>。</li>
+</ul>
+<h3 id="2-电力市场三大类参与主体">2. 电力市场三大类参与主体</h3><div class="table-scroll-container t-cards" role="region" aria-label="2. 电力市场三大类参与主体" tabindex="0">
+<table>
+<thead><tr><th align="left">主体类别</th><th align="left">细分角色</th><th align="left">职责定位与商业模式</th></tr></thead>
+<tr><td data-label="主体类别"><strong>经营主体</strong></td><td data-label="细分角色"><strong>发电企业</strong></td><td data-label="职责定位与商业模式">火电、水电、核电、风电、光伏、燃气、潮汐等；在物理约束与检修窗口（多安排在春/秋季，避开冬夏负荷高峰）下优化报价曲线实现发电量与利润最大化</td></tr>
+<tr><td data-label="主体类别"></td><td data-label="细分角色"><strong>电力用户</strong></td><td data-label="职责定位与商业模式">工业大用户直接参与现货竞价（自担价格波动风险）；居民及一般工商业由<strong>电网企业代理购电</strong></td></tr>
+<tr><td data-label="主体类别"></td><td data-label="细分角色"><strong>售电公司</strong></td><td data-label="职责定位与商业模式">批零中介服务商（批发购电 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 零售保价供电商），赚取批零差价并提供用能优化与风险对冲</td></tr>
+<tr><td data-label="主体类别"></td><td data-label="细分角色"><strong>新兴经营主体</strong></td><td data-label="职责定位与商业模式"><strong>储能</strong>（抽水蓄能、锂电、压缩空气、二氧化碳储能等；满足连续放电时长如 4 小时条件可作独立主体套利峰谷价差）、<strong>分布式电源</strong>（<span class="katex" role="math" aria-label="&lt;400 kW" data-math-plain="&lt;400 kW" data-math-tex="&lt;400\text{ kW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5782em;vertical-align:-0.0391em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">400</span><span class="mord text"><span class="mord"> kW</span></span></span></span></span> 屋顶光伏，零碳工厂/园区/海岛）、<strong>负荷聚合商</strong>（聚合空调/充电桩参与需求侧响应）、<strong>虚拟电厂（VPP）</strong>（通信与控制聚合源储荷形成「看不见的电厂」）</td></tr>
+<tr><td data-label="主体类别"><strong>电网企业</strong></td><td data-label="细分角色">国家电网 / 南方电网 / 蒙西电网</td><td data-label="职责定位与商业模式">电力输送「高速公路」，不参与买电卖电差价博弈，仅依据政府核定<strong>输配电价</strong>收取过网费</td></tr>
+<tr><td data-label="主体类别"><strong>市场运营机构</strong></td><td data-label="细分角色"><strong>调度机构</strong> &amp; <strong>交易中心</strong></td><td data-label="职责定位与商业模式">调度机构保障电网实时安全稳定并执行出清结果（如华东总调、华南总调等片区调度）；交易中心组织交易、合同管理与结算监督</td></tr>
+</table>
+</div>
+<h3 id="3-电价体系-lcoe-与节点边际电价-lmp">3. 电价体系、LCOE 与节点边际电价（LMP）</h3><ul>
+<li><strong>终端销售电价三构成</strong>：<span class="katex" role="math" aria-label="销售电价=上网电价（发电侧）+输配电价（电网）+政府性基金及附加" data-math-plain="销售电价=上网电价（发电侧）+输配电价（电网）+政府性基金及附加" data-math-tex="\text{销售电价} = \text{上网电价（发电侧）} + \text{输配电价（电网）} + \text{政府性基金及附加}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">销售电价</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">上网电价（发电侧）</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">输配电价（电网）</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">政府性基金及附加</span></span></span></span></span>（如早年三峡建设基金、可再生能源发展附加等）。</li>
+<li><strong>电价分类与两部制</strong>：<ul>
+<li>按定价机制分：<strong>管制定价</strong>（输配电、居民、农业等保公平环节）vs <strong>市场定价</strong>（发电上网、售电零售等供需竞价环节）；</li>
+<li>按电价制度分：<strong>单一制电价</strong>（仅按实际用电量结算，适用于居民与小商铺）vs <strong>两部制电价</strong>（拆分为<strong>基本/容量电费</strong> + <strong>电量电费</strong>，倒逼工业企业合理报装变压器容量，避免大马拉小车空耗）。</li>
+</ul>
+</li>
+<li><strong>「管住中间、放开两头」与输配电价核定</strong>：<ul>
+<li>政府事先核定电网<strong>准许收入</strong><span class="katex" role="math" aria-label="=准许成本+准许收益+税金" data-math-plain="=准许成本+准许收益+税金" data-math-tex="= \text{准许成本} + \text{准许收益} + \text{税金}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">准许成本</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">准许收益</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">税金</span></span></span></span></span>，再除以总输配电量得出输配电价，切断电网压低上网价、抬高售电价的逐利通道；</li>
+<li>输配电价遵循<strong>电压等级越高、单位分摊成本越低</strong>的原则，鼓励大用户提高接入电压等级。</li>
+</ul>
+</li>
+<li><strong>上网电价四阶段演进</strong>：还本付息电价 <span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 经营期电价（按全生命周期如火电 30 年核定）<span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> 标杆电价（同省同类电源统一基准，退坡至新能源与煤电同价）<span class="katex" role="math" aria-label="→" data-math-plain="→" data-math-tex="\to"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">→</span></span></span></span> <strong>基准价 + 上下浮动</strong>（当前煤电核心模式，缓冲煤价波动）。</li>
+<li><strong>平准化度电成本（LCOE）</strong>：衡量新能源项目全生命周期经济性的国际通用指标，引入折现率将未来成本与发电量折算为现值：
+<div class="math-display katex-scroll-container"><span class="katex-display"><span class="katex" role="math" aria-label="LCOE=全生命周期总成本现值（初始投资 + 运维 + 燃料等）/全生命周期总发电量现值" data-math-plain="LCOE=全生命周期总成本现值（初始投资 + 运维 + 燃料等）/全生命周期总发电量现值" data-math-tex="\text{LCOE} = \frac{\text{全生命周期总成本现值（初始投资 + 运维 + 燃料等）}}{\text{全生命周期总发电量现值}}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">LCOE</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord text"><span class="mord cjk_fallback">全生命周期总发电量现值</span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord text"><span class="mord cjk_fallback">全生命周期总成本现值（初始投资</span><span class="mord"> + </span><span class="mord cjk_fallback">运维</span><span class="mord"> + </span><span class="mord cjk_fallback">燃料等）</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+近十余年随光伏组件价格与技术成本大幅下降，光伏、风电 LCOE 已低于早年标杆电价水平。</li>
+<li><strong>市场交易三种主要方式</strong>：双边协商（中长期协议电量，电力市场压舱石）、挂牌交易（主动挂单摘牌）、集中竞价（平台按边际出清价统一撮合）。</li>
+<li><strong>节点边际电价（LMP）三要素</strong>：定义为在满足电网安全约束下，某节点每增加单位负荷时系统增加的最小边际成本：
+<div class="math-display katex-scroll-container"><span class="katex-display"><span class="katex" role="math" aria-label="LMP=系统能量价格+输电阻塞成本+网络损耗成本" data-math-plain="LMP=系统能量价格+输电阻塞成本+网络损耗成本" data-math-tex="\text{LMP} = \text{系统能量价格} + \text{输电阻塞成本} + \text{网络损耗成本}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">LMP</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">系统能量价格</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord text"><span class="mord cjk_fallback">输电阻塞成本</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">网络损耗成本</span></span></span></span></span></span></div>
+高 LMP 区域释放供电紧缺与通道受阻信号，既引导电网与电源投资落地，也激励用户削峰填谷。</li>
+</ul>
+<h3 id="4-电力辅助服务市场与发电报价策略">4. 电力辅助服务市场与发电报价策略</h3><ul>
+<li><strong>辅助服务三大核心品种</strong>（费用由发电侧与用户侧按受益/责任共同分摊）：<ol>
+<li><strong>调频</strong>：快速响应有功缺额引发的频率下跌（一次调频靠原动机调速器自动响应，二次调频/AGC 由调度发令快速增减出力）；</li>
+<li><strong>备用</strong>：机组保留热备用/冷备用随时顶上（抽水蓄能、大水电/火电深度调峰至 15%–30% 保留上调空间，靠<strong>容量电费</strong>回收备用价值）；</li>
+<li><strong>调峰</strong>：峰增谷减平移净负荷（中小型储能、分布式、VPP 与需求侧错峰响应参与）。</li>
+</ol>
+</li>
+<li><strong>发电企业报价曲线与物理约束</strong>：<ul>
+<li><strong>阶梯状非递减报价</strong>：在最小技术出力处设定报价下限（停机再启代价极高，因此宁愿零电价/负电价也不轻易停机），其余出力区间拆分为多段（最多 <strong>10 段</strong>，每段跨度不小于 <span class="katex" role="math" aria-label="0.1 MW" data-math-plain="0.1 MW" data-math-tex="0.1\text{ MW}"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mord text"><span class="mord"> MW</span></span></span></span></span>），报价须<strong>单调非递减</strong>（防止恶意低价倾销或内卷），且贴合边际成本递增规律；</li>
+<li><strong>两项刚性物理约束</strong>：<ol>
+<li><strong>爬坡率（Ramp Rate）</strong>：机组单位时间调节出力的能力；低价但爬坡慢的机组在负荷骤增时可能落标，灵活的燃气轮机/水电机组易中标高价；</li>
+<li><strong>最小启停时间</strong>：开机后须连续运行的最短时间及停机后的冷却等待时间（燃气轮机约 1 小时内、火电需数小时至一两天），报价必须匹配物理可达性以避免违约罚款。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ul>
+<h2 id="转写与术语">转写与术语</h2><div class="table-scroll-container t-cards" role="region" aria-label="转写与术语" tabindex="0">
+<table>
+<thead><tr><th align="left">转写原话（同音/识别误写）</th><th align="left">对应准确电气/市场术语</th><th align="left">备注</th></tr></thead>
+<tr><td data-label="转写原话（同音/识别误写）">「日前 / 日内 / 实施市场」</td><td data-label="对应准确电气/市场术语">日前 / 日内 / <strong>实时</strong>市场</td><td data-label="备注">「实时」误识为「实施」</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「市场资金 / 市场初心」</td><td data-label="对应准确电气/市场术语"><strong>市场出清</strong></td><td data-label="备注">同音误识</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「编辑电价 / 节点编辑电价」</td><td data-label="对应准确电气/市场术语"><strong>边际</strong>电价 / <strong>节点边际</strong>电价（LMP）</td><td data-label="备注">「边际」误识为「编辑」</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「SCUC / SCED」</td><td data-label="对应准确电气/市场术语">安全约束机组组合 / 安全约束经济调度</td><td data-label="备注">英文缩写保留正确</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「上行电价 / 赎罪电价 / 收费电价」</td><td data-label="对应准确电气/市场术语"><strong>上网</strong>电价 / <strong>输配</strong>电价</td><td data-label="备注">同音误识</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「房本不息电价 / 平整化用电成本」</td><td data-label="对应准确电气/市场术语"><strong>还本付息</strong>电价 / <strong>平准化度电成本（LCOE）</strong></td><td data-label="备注">「LCO/LCCOE」即 LCOE</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「复合聚合商 / 徐总和小丽 / 施工面上」</td><td data-label="对应准确电气/市场术语"><strong>负荷聚合商</strong> / <strong>虚拟电厂（VPP）</strong></td><td data-label="备注">「zero powerful power plant」系 Virtual Power Plant 误识</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「哈佛律 / 最早起的时间 / 起飞时间」</td><td data-label="对应准确电气/市场术语"><strong>爬坡率</strong> / <strong>最小启停时间</strong></td><td data-label="备注">机组物理约束术语误识</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「抽取 / 搜索智能 / 透明去发电」</td><td data-label="对应准确电气/市场术语"><strong>抽水蓄能</strong> / **透平（Turbine）**发电</td><td data-label="备注">储能与原动机术语误识</td></tr>
+<tr><td data-label="转写原话（同音/识别误写）">「调温 / 调幅图 / 交通服务 / 错误分离」</td><td data-label="对应准确电气/市场术语"><strong>调峰</strong> / <strong>调峰服务</strong> / <strong>错峰</strong></td><td data-label="备注">负荷调节术语误识</td></tr>
+</table>
+</div>
+<h2 id="本篇没讲的">本篇没讲的</h2><ul>
+<li>本次转写无配套 PPT 原件对照，个别口述行业举例与省区电价细节仅据音频记录核心概念，不补充未确认的精确政策条款。</li>
+</ul>
+
+            </div>
+
+            
+
+            <footer class="site-footer">
+              <p class="site-footer__legal">
+                © 2026 ArchivalEra ·
+                <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> ·
+                <a href="https://isui.ren/repo/S26-1_202609/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
+                <a href="https://github.com/ArchivalEra/S26-1_202609" target="_blank" rel="noopener">GitHub</a>
+              </p>
+              <p class="site-footer__disclaimer">
+                教材原题版权归原书作者与出版社所有，本站仅作个人学习整理。
+              </p>
+            </footer>
+          </article>
+        </main>
+
+        <!-- Table of Contents -->
+        <aside class="m3-toc">
+      <div class="toc-resizer" id="toc-resizer" title="按住拖拽调整目录宽度，双击恢复默认宽度"></div>
+      <div class="toc-title">目录</div>
+      <ul class="toc-list">
+        <li class="toc-item level-2"><a href="#这节课在干什么">这节课在干什么</a></li><li class="toc-item level-2"><a href="#行政与考核">行政与考核</a></li><li class="toc-item level-2"><a href="#题号条目">题号条目</a></li><li class="toc-item level-2"><a href="#没编号但讲了的知识点">没编号但讲了的知识点</a></li><li class="toc-item level-3"><a href="#1-电力现货市场三层架构与五步交易流程">1. 电力现货市场三层架构与五步交易流程</a></li><li class="toc-item level-3"><a href="#2-电力市场三大类参与主体">2. 电力市场三大类参与主体</a></li><li class="toc-item level-3"><a href="#3-电价体系-lcoe-与节点边际电价-lmp">3. 电价体系、LCOE 与节点边际电价（LMP）</a></li><li class="toc-item level-3"><a href="#4-电力辅助服务市场与发电报价策略">4. 电力辅助服务市场与发电报价策略</a></li><li class="toc-item level-2"><a href="#转写与术语">转写与术语</a></li><li class="toc-item level-2"><a href="#本篇没讲的">本篇没讲的</a></li>
+      </ul>
+    </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../../assets/app.js?v=fff6ce7e4c" defer></script>
+  
+  <script>(function(){
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=d16805295f",sp:"assets/plugins/spa-router.js?v=39769ecf5c",hp:"assets/plugins/site-helpers.js?v=da87264c44"};
+    var loaded={};
+    function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
+    function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
+    function addJs(rel){if(loaded[rel])return loaded[rel];loaded[rel]=new Promise(function(res){var s=document.createElement("script");s.defer=true;s.src=urlOf(rel);s.onload=res;s.onerror=res;document.body.appendChild(s);});return loaded[rel];}
+    function bootSearch(open){
+      if(window.__siteSearchLoaded){if(open&&window.__siteSearch&&window.__siteSearch.open)window.__siteSearch.open();return;}
+      window.__siteSearchWantOpen=window.__siteSearchWantOpen||!!open;
+      addCss(CFG.sc,"sc");addJs(CFG.sj);
+    }
+    var st=document.getElementById("search-toggle"),si=document.getElementById("search-input");
+    if(st)st.addEventListener("click",function(){if(!window.__siteSearchLoaded)bootSearch(true);});
+    if(si)si.addEventListener("focus",function(){if(!window.__siteSearchLoaded)bootSearch(false);});
+    document.addEventListener("keydown",function(e){
+      if(window.__siteSearchLoaded)return;
+      var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
+      if((e.key==="/"&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+    });
+    function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
+    var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
+    document.addEventListener("pointerover",onHover,{passive:true});
+    document.addEventListener("touchstart",onHover,{passive:true});
+    if(typeof requestIdleCallback==="function")requestIdleCallback(bootSpa,{timeout:2000});
+    else setTimeout(bootSpa,1500);
+    if((location.search||"").indexOf("helpers=1")>=0){try{if(new URLSearchParams(location.search).get("helpers")==="1")addJs(CFG.hp);}catch(_e){}}
+  })();</script>
+</body>
+</html>
