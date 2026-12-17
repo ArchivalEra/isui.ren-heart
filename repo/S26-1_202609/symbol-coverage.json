@@ -1,8 +1,8 @@
 {
-  "symbols_bubbled": 36883,
+  "symbols_bubbled": 37082,
   "symbols_uncovered": 0,
   "uncovered": [],
-  "symbols_missing_entries": 2279,
+  "symbols_missing_entries": 2291,
   "gaps": [
     {
       "label": "A",
@@ -55,6 +55,11 @@
       "pages": 45
     },
     {
+      "label": "\\Delta",
+      "count": 433,
+      "pages": 59
+    },
+    {
       "label": "X",
       "count": 430,
       "pages": 54
@@ -65,14 +70,9 @@
       "pages": 28
     },
     {
-      "label": "\\Delta",
-      "count": 405,
-      "pages": 58
-    },
-    {
       "label": "f",
-      "count": 385,
-      "pages": 64
+      "count": 399,
+      "pages": 66
     },
     {
       "label": "b",
@@ -116,8 +116,8 @@
     },
     {
       "label": "\\pi",
-      "count": 315,
-      "pages": 56
+      "count": 316,
+      "pages": 57
     },
     {
       "label": "\\boldsymbol{\\alpha}_1",
@@ -206,8 +206,8 @@
     },
     {
       "label": "90^\\circ",
-      "count": 187,
-      "pages": 29
+      "count": 191,
+      "pages": 30
     },
     {
       "label": "\\alpha",
@@ -935,6 +935,11 @@
       "pages": 5
     },
     {
+      "label": "10^3",
+      "count": 41,
+      "pages": 14
+    },
+    {
       "label": "I_B",
       "count": 41,
       "pages": 8
@@ -1080,11 +1085,6 @@
       "pages": 7
     },
     {
-      "label": "10^3",
-      "count": 36,
-      "pages": 13
-    },
-    {
       "label": "\\triangle",
       "count": 36,
       "pages": 5
@@ -1210,6 +1210,11 @@
       "pages": 8
     },
     {
+      "label": "U^2",
+      "count": 32,
+      "pages": 14
+    },
+    {
       "label": "\\uparrow",
       "count": 32,
       "pages": 9
@@ -1273,11 +1278,6 @@
       "label": "u_1",
       "count": 31,
       "pages": 10
-    },
-    {
-      "label": "U^2",
-      "count": 31,
-      "pages": 13
     },
     {
       "label": "u_A",
@@ -2220,6 +2220,11 @@
       "pages": 8
     },
     {
+      "label": "P_N",
+      "count": 17,
+      "pages": 7
+    },
+    {
       "label": "I_A",
       "count": 17,
       "pages": 5
@@ -2430,6 +2435,11 @@
       "pages": 4
     },
     {
+      "label": "10^6",
+      "count": 16,
+      "pages": 7
+    },
+    {
       "label": "E_\\Phi",
       "count": 16,
       "pages": 8
@@ -2446,6 +2456,11 @@
     },
     {
       "label": "T_{\\max}",
+      "count": 16,
+      "pages": 3
+    },
+    {
+      "label": "E_0",
       "count": 16,
       "pages": 3
     },
@@ -2653,6 +2668,11 @@
       "label": "P_{DC}",
       "count": 14,
       "pages": 3
+    },
+    {
+      "label": "\\theta_N",
+      "count": 14,
+      "pages": 2
     },
     {
       "label": "p_e",
@@ -3073,11 +3093,6 @@
       "label": "I_{C1}",
       "count": 11,
       "pages": 2
-    },
-    {
-      "label": "10^6",
-      "count": 11,
-      "pages": 6
     },
     {
       "label": "P_{om}",
@@ -3613,11 +3628,6 @@
       "label": "e^u",
       "count": 8,
       "pages": 1
-    },
-    {
-      "label": "P_N",
-      "count": 8,
-      "pages": 5
     },
     {
       "label": "U_R^2",
@@ -4465,6 +4475,11 @@
       "pages": 2
     },
     {
+      "label": "U_\\phi",
+      "count": 6,
+      "pages": 4
+    },
+    {
       "label": "μ",
       "count": 6,
       "pages": 6
@@ -4945,11 +4960,6 @@
       "pages": 3
     },
     {
-      "label": "U_\\phi",
-      "count": 5,
-      "pages": 3
-    },
-    {
       "label": "l_{Fe}",
       "count": 5,
       "pages": 3
@@ -5043,6 +5053,11 @@
       "label": "T_{\\text{st},\\Delta}",
       "count": 5,
       "pages": 2
+    },
+    {
+      "label": "\\dot{E}_0",
+      "count": 5,
+      "pages": 1
     },
     {
       "label": "\\Psi_{21}",
@@ -5693,6 +5708,11 @@
       "label": "5^2",
       "count": 4,
       "pages": 3
+    },
+    {
+      "label": "R_a",
+      "count": 4,
+      "pages": 1
     },
     {
       "label": "\\eta_{\\max}",
@@ -6496,11 +6516,6 @@
     },
     {
       "label": "P_{\\text{em}}",
-      "count": 3,
-      "pages": 2
-    },
-    {
-      "label": "E_0",
       "count": 3,
       "pages": 2
     },
@@ -7656,6 +7671,16 @@
     },
     {
       "label": "r_{2,\\text{内}}",
+      "count": 2,
+      "pages": 1
+    },
+    {
+      "label": "\\delta_0",
+      "count": 2,
+      "pages": 1
+    },
+    {
+      "label": "\\dot{I}_c",
       "count": 2,
       "pages": 1
     },
@@ -10190,6 +10215,41 @@
       "pages": 1
     },
     {
+      "label": "f_{\\text{发}}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "f_{\\text{网}}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "5^\\circ",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "10^\\circ",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\omega_{\\text{发}}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "\\omega_{\\text{网}}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "E_0^2",
+      "count": 1,
+      "pages": 1
+    },
+    {
       "label": "U_{kN}^*",
       "count": 1,
       "pages": 1
@@ -12685,9 +12745,9 @@
     {
       "page": "课程总览/电机学/Walkthrough.md",
       "html": "课程总览/电机学/Walkthrough.html",
-      "anchors": 264,
+      "anchors": 273,
       "uncovered": 0,
-      "gaps": 67
+      "gaps": 69
     },
     {
       "page": "课程总览/电机学/作业/index.md",
@@ -12807,6 +12867,20 @@
       "anchors": 626,
       "uncovered": 0,
       "gaps": 68
+    },
+    {
+      "page": "课程总览/电机学/作业/4.1同步发电机原理.md",
+      "html": "课程总览/电机学/作业/4.1同步发电机原理.html",
+      "anchors": 91,
+      "uncovered": 0,
+      "gaps": 5
+    },
+    {
+      "page": "课程总览/电机学/作业/4.2.1同步发电机并网.md",
+      "html": "课程总览/电机学/作业/4.2.1同步发电机并网.html",
+      "anchors": 99,
+      "uncovered": 0,
+      "gaps": 18
     },
     {
       "page": "课程总览/电机学/作业/期中考卷解析.md",
