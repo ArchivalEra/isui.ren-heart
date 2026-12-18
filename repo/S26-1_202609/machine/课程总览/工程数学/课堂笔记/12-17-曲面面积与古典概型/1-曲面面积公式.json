@@ -1,0 +1,1 @@
+{"url":"课程总览/工程数学/课堂笔记/12-17-曲面面积与古典概型.html","title":"12-17-曲面面积与古典概型","section":"1. 曲面面积公式（3.3.1）","body":"### 1. 曲面面积公式（3.3.1）\n\n- 光滑曲面 $z = f(x,y)$ 在 $xOy$ 面投影为 $D$（同理可向 $yOz$ 或 $zOx$ 面投影），其面积为：\n  $$A = \\int\\!\\!\\int_D \\sqrt{1 + \\left(\\frac{\\partial z}{\\partial x}\\right)^2 + \\left(\\frac{\\partial z}{\\partial y}\\right)^2}\\,\\mathrm{d}x\\,\\mathrm{d}y$$"}
