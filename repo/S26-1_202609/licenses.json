@@ -2,20 +2,20 @@
   "schema": "l2.1",
   "name": "S26-1_202609",
   "version": "1.0.0",
-  "copyright": "Copyright (c) ArchivalEra",
+  "copyright": "Copyright (c) 2026 ArchivalEra",
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/0ae10afd501aaddce88e15fdd11aa3b3890d3ba8",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/7141fd8c9b56ef5e86c4a51826d759235c74198b",
   "components": {
     "site_code": {
-      "name": "S26-1 站点自研代码与原创学习笔记",
+      "name": "S26-1 站点自研代码",
       "version": "1.0.0",
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/0ae10afd501aaddce88e15fdd11aa3b3890d3ba8",
-      "copyright": "Copyright (c) ArchivalEra"
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/7141fd8c9b56ef5e86c4a51826d759235c74198b",
+      "copyright": "Copyright (c) 2026 ArchivalEra"
     },
     "shirone_reader": {
       "name": "Shirone Material 3 Reader 主题样式",
