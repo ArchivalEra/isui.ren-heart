@@ -498,7 +498,8 @@ export async function middleware(context) {
 			// 2026-10-21 回退：该事件当天已自愈且平台侧无规则误拦，而 Pages 管线
 			// 与 deploy.yml 两条线同一次 push 各自部署、中间件反代与静态树互相
 			// 覆盖（竞态），回归单一管线——deploy.yml 推 deploy 分支。
-			// 缓存由 EdgeOne 静态层自身策略管（全站 max-age=0 短缓存惯例）。
+			// 缓存由 EdgeOne 静态层与 edgeone.json headers 规则管（/repo/S26-1_202609/
+			// 对 assets/* 下发 immutable 强缓存，对 HTML 页面下发 SWR 懒校验）。
 			if (repoName === "S26-1_202609") {
 				return next();
 			}
