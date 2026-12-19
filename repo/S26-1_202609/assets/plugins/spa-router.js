@@ -142,12 +142,20 @@ function navigate(rawUrl, hash, push, opts4) {
     var nextCrumb = doc.querySelector(".top-bar-breadcrumbs");
     var curCrumb = document.querySelector(".top-bar-breadcrumbs");
     if (nextCrumb && curCrumb) curCrumb.replaceWith(nextCrumb);
-    // meta chip 条可能在新页不存在（例如 README / 课程索引没有 course 字段）——
-    // 那种情况要**删掉旧页的**，否则会挂着上一页的课程/状态标签。
+    // meta chip 条做完整三态同步：有→有替换、有→无删除（免得挂上一页标签）、
+    // 无→有插在正文 .article-content 之前（否则从 index/README/符号总览跳进课程页永远不出泡泡）。
     var nextChips = doc.querySelector(".meta-chip-bar");
     var curChips = document.querySelector(".meta-chip-bar");
     if (nextChips && curChips) curChips.replaceWith(nextChips);
     else if (curChips && !nextChips) curChips.remove();
+    else if (nextChips && !curChips) nextMain.before(nextChips);
+
+    // 分页卡片（上一节/下一节）同样在 .article-content 之外，必须三态同步。
+    var nextPaging = doc.querySelector(".m3-paging-container");
+    var curPaging = document.querySelector(".m3-paging-container");
+    if (nextPaging && curPaging) curPaging.replaceWith(nextPaging);
+    else if (curPaging && !nextPaging) curPaging.remove();
+    else if (nextPaging && !curPaging) nextMain.after(nextPaging);
 
     // ③e 按页烘焙的 JSON 数据块：它们在 main 之后、article-content 之外，
     // SPA 不换就永远停留在初页那份。2026-11-06 站长实测的
