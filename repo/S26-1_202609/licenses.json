@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/c7acd799e859a5c33592d4ef0efc1f906ac8c570",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/41c33edafad998c2368e00d5e2feacf6667ad02a",
   "components": {
     "site_code": {
       "name": "S26-1 站点自研代码",
@@ -14,7 +14,7 @@
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/c7acd799e859a5c33592d4ef0efc1f906ac8c570",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/41c33edafad998c2368e00d5e2feacf6667ad02a",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     },
     "shirone_reader": {
