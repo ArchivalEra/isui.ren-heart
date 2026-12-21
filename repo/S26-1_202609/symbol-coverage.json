@@ -6,17 +6,17 @@
   "gaps": [
     {
       "label": "A",
-      "count": 3236,
+      "count": 3242,
       "pages": 111
     },
     {
       "label": "B",
-      "count": 1819,
+      "count": 1822,
       "pages": 92
     },
     {
       "label": "x",
-      "count": 1554,
+      "count": 1557,
       "pages": 46
     },
     {
@@ -26,12 +26,12 @@
     },
     {
       "label": "y",
-      "count": 1240,
+      "count": 1243,
       "pages": 22
     },
     {
       "label": "n",
-      "count": 796,
+      "count": 797,
       "pages": 73
     },
     {
@@ -41,8 +41,13 @@
     },
     {
       "label": "z",
-      "count": 456,
+      "count": 457,
       "pages": 12
+    },
+    {
+      "label": "D",
+      "count": 449,
+      "pages": 32
     },
     {
       "label": "\\Delta",
@@ -50,24 +55,19 @@
       "pages": 61
     },
     {
-      "label": "D",
-      "count": 447,
-      "pages": 32
-    },
-    {
       "label": "X",
       "count": 435,
       "pages": 55
     },
     {
+      "label": "f",
+      "count": 435,
+      "pages": 73
+    },
+    {
       "label": "k",
       "count": 434,
       "pages": 45
-    },
-    {
-      "label": "f",
-      "count": 434,
-      "pages": 72
     },
     {
       "label": "R",
@@ -226,8 +226,8 @@
     },
     {
       "label": "P",
-      "count": 170,
-      "pages": 11
+      "count": 171,
+      "pages": 12
     },
     {
       "label": "U_1",
@@ -271,7 +271,7 @@
     },
     {
       "label": "m",
-      "count": 156,
+      "count": 157,
       "pages": 41
     },
     {
@@ -500,6 +500,11 @@
       "pages": 22
     },
     {
+      "label": "O",
+      "count": 74,
+      "pages": 18
+    },
+    {
       "label": "E_2",
       "count": 74,
       "pages": 18
@@ -513,11 +518,6 @@
       "label": "\\infty",
       "count": 74,
       "pages": 23
-    },
-    {
-      "label": "O",
-      "count": 73,
-      "pages": 17
     },
     {
       "label": "I^2",
@@ -4680,6 +4680,11 @@
       "pages": 1
     },
     {
+      "label": "A_m^n",
+      "count": 5,
+      "pages": 3
+    },
+    {
       "label": "k_{n-r}",
       "count": 5,
       "pages": 3
@@ -5215,9 +5220,9 @@
       "pages": 2
     },
     {
-      "label": "A_m^n",
+      "label": "C_m^n",
       "count": 4,
-      "pages": 2
+      "pages": 3
     },
     {
       "label": "|^3",
@@ -5970,9 +5975,14 @@
       "pages": 2
     },
     {
-      "label": "C_m^n",
+      "label": "z_x^2",
       "count": 3,
-      "pages": 2
+      "pages": 3
+    },
+    {
+      "label": "z_y^2",
+      "count": 3,
+      "pages": 3
     },
     {
       "label": "e^x",
@@ -6138,6 +6148,11 @@
       "label": "u^v",
       "count": 3,
       "pages": 1
+    },
+    {
+      "label": "C_m",
+      "count": 3,
+      "pages": 3
     },
     {
       "label": "F_{set}",
@@ -6780,16 +6795,6 @@
       "pages": 2
     },
     {
-      "label": "z_x^2",
-      "count": 2,
-      "pages": 2
-    },
-    {
-      "label": "z_y^2",
-      "count": 2,
-      "pages": 2
-    },
-    {
       "label": "\\xi_1",
       "count": 2,
       "pages": 2
@@ -7151,11 +7156,6 @@
     },
     {
       "label": "S_f",
-      "count": 2,
-      "pages": 2
-    },
-    {
-      "label": "C_m",
       "count": 2,
       "pages": 2
     },
@@ -11758,7 +11758,7 @@
       "html": "课程总览/工程数学/备考.html",
       "anchors": 12,
       "uncovered": 0,
-      "gaps": 42
+      "gaps": 49
     },
     {
       "page": "课程总览/工程数学/备考/练习卷.md",
@@ -12129,7 +12129,7 @@
       "html": "课程总览/电力大数据与人工智能/备考.html",
       "anchors": 13,
       "uncovered": 0,
-      "gaps": 21
+      "gaps": 22
     },
     {
       "page": "课程总览/电力大数据与人工智能/作业/index.md",
