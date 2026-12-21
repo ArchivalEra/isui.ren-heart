@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="S26-1 本地 JSONL 自定义题库检索工具，支持选择或拖入 .jsonl 题库文件，附极简 JSONL 格式规范与示例。">
-  <meta name="page-ver" content="a92b732171">
+  <meta name="page-ver" content="3ad753176a">
   <meta name="machine-hash" content="3a1ceb9c6e906f99">
   <title>自定义题库 | S26-1 课程知识库</title>
   <script>
@@ -456,14 +456,13 @@
             <tr><td><code>choices</code></td><td>是</td><td>字符串数组（至少 2 项）；<code>boolean</code> 固定为 <code>["正确","错误"]</code></td></tr>
             <tr><td><code>answer</code></td><td>是</td><td>0-based 升序不重复整数数组；<code>single</code> / <code>boolean</code> 仅 1 项</td></tr>
             <tr><td><code>category</code></td><td>是</td><td>分类字符串（可为空串 <code>""</code>）</td></tr>
-            <tr><td><code>tags</code></td><td>是</td><td>标签字符串数组（可为 <code>[]</code>）</td></tr>
-            <tr><td><code>context</code> / <code>explanation</code> / <code>source</code> / <code>duplicates</code> / <code>examOnly</code> / <code>altAnswers</code></td><td>否</td><td>可选扩展：材料、解析、出处、合并计数、仅考试标记、备选答案数组</td></tr>
+            <tr><td><code>duplicates</code> / <code>examOnly</code> / <code>altAnswers</code></td><td>否</td><td>可选扩展：合并计数、仅考试标记、备选答案数组</td></tr>
           </tbody>
         </table>
       </div>
-      <pre class="spec-code"><code id="jsonl-example">{"id":"demo-0001","type":"single","question":"水的沸点（标准大气压）是多少?","choices":["90°C","100°C","110°C","120°C"],"answer":[1],"category":"示例","tags":[]}
-{"id":"demo-0002","type":"multi","question":"以下哪些属于三原色（色光）?","choices":["红","绿","蓝","黄"],"answer":[0,1,2],"category":"示例","tags":["光学"]}
-{"id":"demo-0003","type":"boolean","question":"地球是太阳系中距离太阳最近的行星。","choices":["正确","错误"],"answer":[1],"category":"示例","tags":[]}</code></pre>
+      <pre class="spec-code"><code id="jsonl-example">{"id":"demo-0001","type":"single","question":"水的沸点（标准大气压）是多少?","choices":["90°C","100°C","110°C","120°C"],"answer":[1],"category":"示例"}
+{"id":"demo-0002","type":"multi","question":"以下哪些属于三原色（色光）?","choices":["红","绿","蓝","黄"],"answer":[0,1,2],"category":"示例"}
+{"id":"demo-0003","type":"boolean","question":"地球是太阳系中距离太阳最近的行星。","choices":["正确","错误"],"answer":[1],"category":"示例"}</code></pre>
       <div class="spec-actions">
         <button type="button" class="btn btn-sm" id="copy-example-btn">复制示例 JSONL</button>
         <button type="button" class="btn btn-sm" id="download-example-btn">下载示例 (.jsonl)</button>
@@ -495,12 +494,12 @@
               <p class="site-footer__legal">
                 © 2026 ArchivalEra ·
                 内容 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a> ·
-                外壳 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> / 工具 <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="license noopener">MPL-2.0</a> ·
+                主站代码 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> / 工具 <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="license noopener">MPL-2.0</a> ·
                 <a href="https://isui.ren/repo/S26-1_202609/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
                 <a href="https://github.com/ArchivalEra/S26-1_202609" target="_blank" rel="noopener">GitHub</a>
               </p>
               <p class="site-footer__disclaimer">
-                纯本地离线解析，文件不会离开浏览器。
+                本站仅作个人学习整理，原题与教材版权归原权属方所有；工具均为纯本地离线运行，导入文件不会离开浏览器。
               </p>
             </footer>
           </article>
@@ -513,10 +512,10 @@
   </div>
 
   <script src="../../assets/app.js?v=92a40cb54f" defer></script>
-  <script src="../../工具包/自定义题库/tool.js?v=07ed616144" defer></script>
+  <script src="../../工具包/自定义题库/tool.js?v=062931bb5c" defer></script>
   
   <script>(function(){
-    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=edc2023ef2",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=b28944c206",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
     var loaded={};
     function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
     function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
