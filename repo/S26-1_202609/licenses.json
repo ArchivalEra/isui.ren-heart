@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/cba22fcfa367b03fac3cdc43b43de985d75421c0",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/1182a46adfa62b61a03eca15fdaa95aa176325b4",
   "components": {
     "site_code": {
       "name": "S26-1 站点自研代码",
@@ -14,7 +14,7 @@
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/cba22fcfa367b03fac3cdc43b43de985d75421c0",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/1182a46adfa62b61a03eca15fdaa95aa176325b4",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     },
     "shirone_reader": {
@@ -62,8 +62,17 @@
       "version": "0.1.0",
       "license": "MPL-2.0",
       "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
-      "localLicense": "tool/qsearch_labor/LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/cba22fcfa367b03fac3cdc43b43de985d75421c0",
+      "localLicense": "工具包/劳动教育题库/LICENSE",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/1182a46adfa62b61a03eca15fdaa95aa176325b4",
+      "copyright": "Copyright (c) 2026 ArchivalEra"
+    },
+    "qsearch_custom": {
+      "name": "qbank-search 自定义题库（JSONL）离线搜索",
+      "version": "0.1.0",
+      "license": "MPL-2.0",
+      "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
+      "localLicense": "工具包/自定义题库/LICENSE",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/1182a46adfa62b61a03eca15fdaa95aa176325b4",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     }
   }

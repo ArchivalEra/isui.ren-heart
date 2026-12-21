@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=0710505513" data-pages-path="assets/site-pages.json?v=c0a6982306">
+<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=8f898b1826" data-pages-path="assets/site-pages.json?v=c0a6982306">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="S26-1 纯本地离线劳动教育题库检索工具，支持关键词分词、全角半角与数字连接符对齐与题型筛选。">
-  <meta name="page-ver" content="5269e61396">
-  <meta name="machine-hash" content="c5114630484dde01">
+  <meta name="description" content="S26-1 内置劳动教育题库离线检索工具（只读，170 题），支持关键词分词、全角半角与数字连接符对齐与题型筛选。">
+  <meta name="page-ver" content="a79f94396e">
+  <meta name="machine-hash" content="3a1ceb9c6e906f99">
   <title>劳动教育题库 | S26-1 课程知识库</title>
   <script>
   /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
@@ -31,13 +31,13 @@
   })();
   </script>
   <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
-  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=8c4b7ba79b">
-  <link rel="stylesheet" href="../../tool/qsearch_labor/tool.css?v=aca56819c6">
+  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=8142f4223d">
+  <link rel="stylesheet" href="../../工具包/劳动教育题库/tool.css?v=941900fb49">
   <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
   <link rel="icon" type="image/webp" href="../../assets/favicon/favicon.webp">
   <link rel="apple-touch-icon" href="../../assets/favicon/apple-touch-icon.webp">
 </head>
-<body data-site-path="tool/qsearch_labor/" data-slash-owner="tool">
+<body data-site-path="工具包/劳动教育题库/" data-slash-owner="tool">
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
 
   <div class="site-shell">
@@ -198,11 +198,27 @@
               
             </div>
           </div>
-        </li><li class="drawer-nav-item active" data-node-id="工具包/">
-            <a href="../../工具包/" data-path="工具包/" class="drawer-nav-link">
-              <span>工具包</span>
+        </li><li class="drawer-nav-group  expanded" data-node-id="工具包/">
+          <div class="nav-group-header ">
+            <a href="../../工具包/" data-path="工具包/" class="drawer-nav-link"><span>工具包</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工具包" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item active" data-node-id="工具包/劳动教育题库/">
+            <a href="../../工具包/劳动教育题库/" data-path="工具包/劳动教育题库/" class="drawer-nav-link">
+              <span>劳动教育题库</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="工具包/自定义题库/">
+            <a href="../../工具包/自定义题库/" data-path="工具包/自定义题库/" class="drawer-nav-link">
+              <span>自定义题库</span>
             </a>
           </li></ul>
+            </div>
+          </div>
+        </li></ul>
       </div>
 
       <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
@@ -370,18 +386,13 @@
             
 
             <div class="article-content">
-              <div class="shirone-tool-qsearch">
+              <div class="shirone-tool-qsearch" data-bank-mode="builtin">
   <a href="#results-heading" class="skip-link visually-hidden">跳到题目列表</a>
 
   <div class="page-header">
     <div>
       <h1 id="bank-title">劳动教育题库</h1>
       <p class="subtitle" id="bank-subtitle">加载中…</p>
-    </div>
-    <div class="bank-actions">
-      <input id="file-input" type="file" accept=".jsonl,application/x-ndjson" hidden />
-      <button type="button" class="btn" id="import-btn">导入本地题库 (.jsonl)</button>
-      <button type="button" class="btn" id="reset-btn" hidden>切回内置题库</button>
     </div>
   </div>
 
@@ -417,7 +428,7 @@
         <div class="controls">
           <div class="chips" id="type-chips" role="group" aria-label="题型筛选"></div>
           <p class="hint" id="search-hint">
-            快捷键 <span class="kbd">/</span> 搜题 · <span class="kbd">Ctrl</span>/<span class="kbd">⌘</span>+<span class="kbd">K</span> 搜全站 · <span class="kbd">Esc</span> 清空 · 支持拖入题库文件
+            快捷键 <span class="kbd">/</span> 搜题 · <span class="kbd">Ctrl</span>/<span class="kbd">⌘</span>+<span class="kbd">K</span> 搜全站 · <span class="kbd">Esc</span> 清空
           </p>
         </div>
       </form>
@@ -434,9 +445,6 @@
     <button type="button" class="btn" id="load-more-btn" hidden>显示更多</button>
   </div>
 
-  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
-    <div class="drop-box">松开以在本地载入题库（.jsonl）</div>
-  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -465,7 +473,7 @@
     </div>
   </div>
 
-  <script src="../../assets/app.js?v=9ac8fa4653" defer></script>
+  <script src="../../assets/app.js?v=92a40cb54f" defer></script>
   <script id="bank-data" type="application/x-ndjson">{"id":"labor-0001","type":"single","question":"劳动教育必修课程中，理论教学和实践教学各占多少学时?","choices":["16学时理论，16学时实践","10学时理论，22学时实践","20学时理论，12学时实践","24学时理论，8学时实践"],"answer":[0],"category":"劳动教育","tags":[],"duplicates":2}
 {"id":"labor-0002","type":"single","question":"用人单位自用工之日起未订立书面劳动合同，应在多久内补订?","choices":["半个月内","一个月内","两个月内","三个月内"],"answer":[1],"category":"劳动教育","tags":[]}
 {"id":"labor-0003","type":"single","question":"劳动教育的本质是什么?","choices":["生产实践","教育实践","休闲活动","体力锻炼"],"answer":[1],"category":"劳动教育","tags":[]}
@@ -637,10 +645,10 @@
 {"id":"labor-0169","type":"boolean","question":"新时代劳动教育只需基于谋生的逻辑进行设计。","choices":["正确","错误"],"answer":[1],"category":"劳动教育","tags":[]}
 {"id":"labor-0170","type":"boolean","question":"与劳动者签订书面劳动合同是用人单位的法定义务。","choices":["正确","错误"],"answer":[0],"category":"劳动教育","tags":[]}
 </script>
-  <script src="../../tool/qsearch_labor/tool.js?v=adadfc4369" defer></script>
+  <script src="../../工具包/劳动教育题库/tool.js?v=07ed616144" defer></script>
   
   <script>(function(){
-    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=23f5dbd92e",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=edc2023ef2",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
     var loaded={};
     function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
     function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}

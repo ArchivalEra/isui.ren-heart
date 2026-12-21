@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-depth="1" data-root="../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=0710505513" data-pages-path="assets/site-pages.json?v=c0a6982306">
+<html lang="zh-CN" data-depth="1" data-root="../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=8f898b1826" data-pages-path="assets/site-pages.json?v=c0a6982306">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="page-ver" content="54911611aa">
-  <meta name="machine-hash" content="c5114630484dde01">
+  <meta name="page-ver" content="bd2cdf00dd">
+  <meta name="machine-hash" content="3a1ceb9c6e906f99">
   <title>工具包 | S26-1 课程知识库</title>
   <script>
   /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
@@ -30,7 +30,7 @@
   })();
   </script>
   <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
-  <link rel="stylesheet" href="../assets/theme/shirone-reader.css?v=8c4b7ba79b">
+  <link rel="stylesheet" href="../assets/theme/shirone-reader.css?v=8142f4223d">
   <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
   <link rel="icon" type="image/webp" href="../assets/favicon/favicon.webp">
   <link rel="apple-touch-icon" href="../assets/favicon/apple-touch-icon.webp">
@@ -196,11 +196,27 @@
               
             </div>
           </div>
-        </li><li class="drawer-nav-item active" data-node-id="工具包/">
-            <a href="../工具包/" data-path="工具包/" class="drawer-nav-link">
-              <span>工具包</span>
+        </li><li class="drawer-nav-group active expanded" data-node-id="工具包/">
+          <div class="nav-group-header ">
+            <a href="../工具包/" data-path="工具包/" class="drawer-nav-link"><span>工具包</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工具包" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="工具包/劳动教育题库/">
+            <a href="../工具包/劳动教育题库/" data-path="工具包/劳动教育题库/" class="drawer-nav-link">
+              <span>劳动教育题库</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="工具包/自定义题库/">
+            <a href="../工具包/自定义题库/" data-path="工具包/自定义题库/" class="drawer-nav-link">
+              <span>自定义题库</span>
             </a>
           </li></ul>
+            </div>
+          </div>
+        </li></ul>
       </div>
 
       <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
@@ -372,7 +388,8 @@
 <div class="table-scroll-container t-cards" role="region" aria-label="工具包" tabindex="0">
 <table>
 <thead><tr><th align="left">工具</th><th align="left">入口</th><th align="left">说明</th></tr></thead>
-<tr><td data-label="工具">劳动教育题库</td><td data-label="入口"><a href="https://isui.ren/repo/S26-1_202609/tool/qsearch_labor/">打开工具</a></td><td data-label="说明">纯本地离线检索工具（170 题），支持关键词分词、全角/半角/分数对齐、题型筛选与明暗主题切换</td></tr>
+<tr><td data-label="工具">劳动教育题库</td><td data-label="入口"><a href="https://isui.ren/repo/S26-1_202609/%E5%B7%A5%E5%85%B7%E5%8C%85/%E5%8A%B3%E5%8A%A8%E6%95%99%E8%82%B2%E9%A2%98%E5%BA%93/">打开工具</a></td><td data-label="说明">内置 170 题离线只读检索，支持关键词分词、全角/半角/分数对齐与题型筛选（不提供导入）</td></tr>
+<tr><td data-label="工具">自定义题库</td><td data-label="入口"><a href="https://isui.ren/repo/S26-1_202609/%E5%B7%A5%E5%85%B7%E5%8C%85/%E8%87%AA%E5%AE%9A%E4%B9%89%E9%A2%98%E5%BA%93/">打开工具</a></td><td data-label="说明">纯本地导入 / 拖入 <code>.jsonl</code> 题库离线检索，附极简 JSONL 规范与示例</td></tr>
 </table>
 </div>
 
@@ -401,10 +418,10 @@
     </div>
   </div>
 
-  <script src="../assets/app.js?v=9ac8fa4653" defer></script>
+  <script src="../assets/app.js?v=92a40cb54f" defer></script>
   
   <script>(function(){
-    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=23f5dbd92e",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=edc2023ef2",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
     var loaded={};
     function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
     function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}

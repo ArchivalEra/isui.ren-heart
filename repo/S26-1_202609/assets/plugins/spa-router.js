@@ -16,6 +16,7 @@ function isPageLink(a) {
   var u = new URL(href, location.href);
   if (/\.(png|jpe?g|webp|gif|svg|jxl|pdf|zip|doc|docx|txt|mp3|mp4)$/i.test(u.pathname)) return false;
   if (/(?:^|\/)tool(?:\/|$)/.test(u.pathname)) return false;
+  if (/(?:^|\/)(?:工具包|%E5%B7%A5%E5%85%B7%E5%8C%85)\/(?!index\.html?$)[^/]+(?:\/|$)/i.test(u.pathname)) return false;
   return true;
 }
 
