@@ -2,21 +2,21 @@
   "symbols_bubbled": 38364,
   "symbols_uncovered": 0,
   "uncovered": [],
-  "symbols_missing_entries": 2341,
+  "symbols_missing_entries": 2342,
   "gaps": [
     {
       "label": "A",
-      "count": 3242,
+      "count": 3256,
       "pages": 111
     },
     {
       "label": "B",
-      "count": 1822,
+      "count": 1836,
       "pages": 92
     },
     {
       "label": "x",
-      "count": 1557,
+      "count": 1558,
       "pages": 46
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "label": "y",
-      "count": 1243,
+      "count": 1244,
       "pages": 22
     },
     {
@@ -46,7 +46,7 @@
     },
     {
       "label": "D",
-      "count": 449,
+      "count": 451,
       "pages": 32
     },
     {
@@ -226,7 +226,7 @@
     },
     {
       "label": "P",
-      "count": 171,
+      "count": 173,
       "pages": 12
     },
     {
@@ -390,6 +390,11 @@
       "pages": 8
     },
     {
+      "label": "D_1",
+      "count": 99,
+      "pages": 21
+    },
+    {
       "label": "Z_2",
       "count": 99,
       "pages": 18
@@ -400,18 +405,13 @@
       "pages": 13
     },
     {
-      "label": "D_1",
-      "count": 98,
-      "pages": 21
-    },
-    {
       "label": "u_-",
       "count": 98,
       "pages": 15
     },
     {
       "label": "D_2",
-      "count": 96,
+      "count": 97,
       "pages": 21
     },
     {
@@ -865,6 +865,11 @@
       "pages": 16
     },
     {
+      "label": "\\sigma",
+      "count": 45,
+      "pages": 5
+    },
+    {
       "label": "\\xi",
       "count": 45,
       "pages": 7
@@ -888,11 +893,6 @@
       "label": "B^{\\mathrm T}",
       "count": 44,
       "pages": 8
-    },
-    {
-      "label": "\\sigma",
-      "count": 44,
-      "pages": 5
     },
     {
       "label": "\\boldsymbol{\\beta}_1",
@@ -4688,6 +4688,11 @@
       "label": "k_{n-r}",
       "count": 5,
       "pages": 3
+    },
+    {
+      "label": "\\varnothing",
+      "count": 5,
+      "pages": 2
     },
     {
       "label": "z_x",
@@ -11758,7 +11763,7 @@
       "html": "课程总览/工程数学/备考.html",
       "anchors": 12,
       "uncovered": 0,
-      "gaps": 49
+      "gaps": 50
     },
     {
       "page": "课程总览/工程数学/备考/练习卷.md",
@@ -12101,7 +12106,7 @@
       "html": "课程总览/工程数学/课堂笔记/12-17-曲面面积与古典概型.html",
       "anchors": 0,
       "uncovered": 0,
-      "gaps": 51
+      "gaps": 52
     },
     {
       "page": "课程总览/工程数学/原始资料/index.md",
