@@ -1,8 +1,8 @@
 {
-  "symbols_bubbled": 38364,
+  "symbols_bubbled": 38490,
   "symbols_uncovered": 0,
   "uncovered": [],
-  "symbols_missing_entries": 2342,
+  "symbols_missing_entries": 2350,
   "gaps": [
     {
       "label": "A",
@@ -55,14 +55,14 @@
       "pages": 61
     },
     {
+      "label": "f",
+      "count": 441,
+      "pages": 74
+    },
+    {
       "label": "X",
       "count": 435,
       "pages": 55
-    },
-    {
-      "label": "f",
-      "count": 435,
-      "pages": 73
     },
     {
       "label": "k",
@@ -85,6 +85,11 @@
       "pages": 43
     },
     {
+      "label": "\\pi",
+      "count": 358,
+      "pages": 60
+    },
+    {
       "label": "E",
       "count": 357,
       "pages": 41
@@ -93,11 +98,6 @@
       "label": "x_1",
       "count": 351,
       "pages": 36
-    },
-    {
-      "label": "\\pi",
-      "count": 351,
-      "pages": 59
     },
     {
       "label": "x_2",
@@ -196,8 +196,8 @@
     },
     {
       "label": "90^\\circ",
-      "count": 221,
-      "pages": 32
+      "count": 229,
+      "pages": 33
     },
     {
       "label": "R_2",
@@ -261,8 +261,8 @@
     },
     {
       "label": "30^\\circ",
-      "count": 163,
-      "pages": 25
+      "count": 165,
+      "pages": 26
     },
     {
       "label": "Q_0",
@@ -311,13 +311,18 @@
     },
     {
       "label": "180^\\circ",
-      "count": 134,
-      "pages": 24
+      "count": 136,
+      "pages": 25
     },
     {
       "label": "A_1",
       "count": 128,
       "pages": 21
+    },
+    {
+      "label": "0^\\circ",
+      "count": 127,
+      "pages": 29
     },
     {
       "label": "u_+",
@@ -338,11 +343,6 @@
       "label": "G",
       "count": 121,
       "pages": 22
-    },
-    {
-      "label": "0^\\circ",
-      "count": 121,
-      "pages": 28
     },
     {
       "label": "u",
@@ -1655,6 +1655,11 @@
       "pages": 3
     },
     {
+      "label": "Q_C",
+      "count": 24,
+      "pages": 10
+    },
+    {
       "label": "I_S",
       "count": 24,
       "pages": 10
@@ -1723,11 +1728,6 @@
       "label": "X_1",
       "count": 23,
       "pages": 5
-    },
-    {
-      "label": "Q_C",
-      "count": 23,
-      "pages": 9
     },
     {
       "label": "U_I",
@@ -1935,6 +1935,11 @@
       "pages": 4
     },
     {
+      "label": "P_s",
+      "count": 20,
+      "pages": 5
+    },
+    {
       "label": "e^{j\\omega t}",
       "count": 20,
       "pages": 5
@@ -2115,6 +2120,11 @@
       "pages": 3
     },
     {
+      "label": "\\dot{E}_0",
+      "count": 19,
+      "pages": 3
+    },
+    {
       "label": "D_i",
       "count": 18,
       "pages": 7
@@ -2245,6 +2255,11 @@
       "pages": 5
     },
     {
+      "label": "I_f",
+      "count": 18,
+      "pages": 5
+    },
+    {
       "label": "\\dot{F}_2",
       "count": 18,
       "pages": 1
@@ -2293,6 +2308,11 @@
       "label": "F_1",
       "count": 17,
       "pages": 8
+    },
+    {
+      "label": "Q_L",
+      "count": 17,
+      "pages": 7
     },
     {
       "label": "I_A",
@@ -2448,16 +2468,6 @@
       "label": "D_n",
       "count": 16,
       "pages": 5
-    },
-    {
-      "label": "P_s",
-      "count": 16,
-      "pages": 4
-    },
-    {
-      "label": "Q_L",
-      "count": 16,
-      "pages": 6
     },
     {
       "label": "u_s",
@@ -2626,11 +2636,6 @@
     },
     {
       "label": "K_i",
-      "count": 15,
-      "pages": 2
-    },
-    {
-      "label": "\\dot{E}_0",
       "count": 15,
       "pages": 2
     },
@@ -3185,11 +3190,6 @@
       "pages": 2
     },
     {
-      "label": "I_f",
-      "count": 11,
-      "pages": 3
-    },
-    {
       "label": "z_{k1}^*",
       "count": 11,
       "pages": 4
@@ -3445,6 +3445,11 @@
       "pages": 3
     },
     {
+      "label": "R_M",
+      "count": 10,
+      "pages": 3
+    },
+    {
       "label": "\\tau",
       "count": 9,
       "pages": 3
@@ -3621,6 +3626,11 @@
     },
     {
       "label": "\\varphi_K",
+      "count": 9,
+      "pages": 4
+    },
+    {
+      "label": "k_{d1}",
       "count": 9,
       "pages": 4
     },
@@ -3855,12 +3865,12 @@
       "pages": 4
     },
     {
-      "label": "z_k",
+      "label": "F_f",
       "count": 8,
       "pages": 3
     },
     {
-      "label": "k_{d1}",
+      "label": "z_k",
       "count": 8,
       "pages": 3
     },
@@ -4158,6 +4168,11 @@
       "label": "I_{ST\\_Y}",
       "count": 7,
       "pages": 2
+    },
+    {
+      "label": "F_a",
+      "count": 7,
+      "pages": 3
     },
     {
       "label": "N_1^2",
@@ -5190,11 +5205,6 @@
       "pages": 2
     },
     {
-      "label": "R_M",
-      "count": 5,
-      "pages": 1
-    },
-    {
       "label": "I_{ZM}",
       "count": 5,
       "pages": 1
@@ -5223,6 +5233,11 @@
       "label": "J",
       "count": 5,
       "pages": 2
+    },
+    {
+      "label": "Q_c",
+      "count": 5,
+      "pages": 1
     },
     {
       "label": "C_m^n",
@@ -5978,6 +5993,11 @@
       "label": "\\text{CO}_2",
       "count": 4,
       "pages": 2
+    },
+    {
+      "label": "Q_a",
+      "count": 4,
+      "pages": 1
     },
     {
       "label": "z_x^2",
@@ -6791,6 +6811,11 @@
     },
     {
       "label": "X_\\sigma^2",
+      "count": 3,
+      "pages": 1
+    },
+    {
+      "label": "P_c",
       "count": 3,
       "pages": 1
     },
@@ -11085,6 +11110,21 @@
       "pages": 1
     },
     {
+      "label": "F_{ad}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "F_{aq}",
+      "count": 1,
+      "pages": 1
+    },
+    {
+      "label": "F_{a1}",
+      "count": 1,
+      "pages": 1
+    },
+    {
       "label": "\\phi_m",
       "count": 1,
       "pages": 1
@@ -13042,9 +13082,9 @@
     {
       "page": "课程总览/电机学/Walkthrough.md",
       "html": "课程总览/电机学/Walkthrough.html",
-      "anchors": 317,
+      "anchors": 331,
       "uncovered": 0,
-      "gaps": 78
+      "gaps": 81
     },
     {
       "page": "课程总览/电机学/作业/index.md",
@@ -13369,11 +13409,18 @@
       "gaps": 20
     },
     {
+      "page": "课程总览/电机学/课堂笔记/12-18-电枢反应与调相机.md",
+      "html": "课程总览/电机学/课堂笔记/12-18-电枢反应与调相机.html",
+      "anchors": 106,
+      "uncovered": 0,
+      "gaps": 17
+    },
+    {
       "page": "课程总览/电机学/原始资料/index.md",
       "html": "课程总览/电机学/原始资料/index.html",
-      "anchors": 110,
+      "anchors": 116,
       "uncovered": 0,
-      "gaps": 39
+      "gaps": 42
     },
     {
       "page": "课程总览/劳动教育/index.md",
@@ -13406,6 +13453,13 @@
     {
       "page": "课程总览/劳动教育/课堂笔记/11-23-劳动关系与保障.md",
       "html": "课程总览/劳动教育/课堂笔记/11-23-劳动关系与保障.html",
+      "anchors": 0,
+      "uncovered": 0,
+      "gaps": 0
+    },
+    {
+      "page": "课程总览/劳动教育/课堂笔记/12-21-专业劳动教育与结课.md",
+      "html": "课程总览/劳动教育/课堂笔记/12-21-专业劳动教育与结课.html",
       "anchors": 0,
       "uncovered": 0,
       "gaps": 0
@@ -13668,6 +13722,13 @@
       "anchors": 0,
       "uncovered": 0,
       "gaps": 0
+    },
+    {
+      "page": "课程总览/电气前沿/课堂笔记/12-21-电力交易与量化决策.md",
+      "html": "课程总览/电气前沿/课堂笔记/12-21-电力交易与量化决策.html",
+      "anchors": 0,
+      "uncovered": 0,
+      "gaps": 4
     },
     {
       "page": "课程总览/电气前沿/原始资料/index.md",
