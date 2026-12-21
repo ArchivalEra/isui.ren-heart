@@ -1244,13 +1244,9 @@
   }
 
   function readVersionFromDoc(doc) {
-    const root = doc?.documentElement;
     return {
-      machineHash: readMetaVal(doc, "machine-hash"),
       pageVer: readMetaVal(doc, "page-ver"),
-      navVer: root ? (root.getAttribute("data-nav-path") || "") : "",
-      pagesVer: root ? (root.getAttribute("data-pages-path") || "") : "",
-      cssVer: extractQueryVer(readAttr(doc, 'link[href*="shirone-reader.css?v="]', "href")),
+      machineHash: readMetaVal(doc, "machine-hash"),
       jsVer: extractQueryVer(readAttr(doc, 'script[src*="assets/app.js?v="]', "src")),
     };
   }
@@ -1262,34 +1258,33 @@
 
   function readVersionFromHtml(html) {
     return {
-      machineHash: matchAttr(html, /<meta\s+name="machine-hash"\s+content="([^"]+)"/i),
       pageVer: matchAttr(html, /<meta\s+name="page-ver"\s+content="([^"]+)"/i),
-      navVer: matchAttr(html, /data-nav-path="([^"]+)"/i),
-      pagesVer: matchAttr(html, /data-pages-path="([^"]+)"/i),
-      cssVer: extractQueryVer(matchAttr(html, /<link[^>]+href="([^"]*shirone-reader\.css\?v=[^"]+)"/i)),
+      machineHash: matchAttr(html, /<meta\s+name="machine-hash"\s+content="([^"]+)"/i),
       jsVer: extractQueryVer(matchAttr(html, /<script[^>]+src="([^"]*assets\/app\.js\?v=[^"]+)"/i)),
     };
   }
 
-  function isContentStale(cached, remote) {
-    if (!cached.machineHash || !remote.machineHash) return true;
-    return cached.machineHash !== remote.machineHash || cached.pageVer !== remote.pageVer;
-  }
-
-  function isAssetStale(a, b) {
-    return Boolean(a && b && a !== b);
+  // 只用两个量判定：html 自哈希（page-ver）管「内容」，Birthright 哈希（machine-hash）管「非内容」。
+  function isJsChanged(cached, remote) {
+    return Boolean(cached.jsVer && remote.jsVer && cached.jsVer !== remote.jsVer);
   }
 
   function diffVersionModules(cached, remote) {
     const changed = [];
-    if (isContentStale(cached, remote)) changed.push("content");
-    if (cached.navVer !== remote.navVer || cached.pagesVer !== remote.pagesVer) changed.push("nav");
-    if (isAssetStale(cached.cssVer, remote.cssVer)) changed.push("css");
-    if (isAssetStale(cached.jsVer, remote.jsVer)) changed.push("js");
+    const hasBothPageVer = Boolean(cached.pageVer && remote.pageVer);
+    const hasBothMachine = Boolean(cached.machineHash && remote.machineHash);
+    if (hasBothPageVer ? cached.pageVer !== remote.pageVer : !hasBothMachine) changed.push("content");
+    if (hasBothMachine && cached.machineHash !== remote.machineHash) changed.push("shell");
+    if (isJsChanged(cached, remote)) changed.push("js");
     return changed;
   }
 
-  const MODULE_LABELS = { content: "正文", nav: "导航", css: "样式", js: "脚本" };
+  function isToolPage() {
+    if (document.body?.getAttribute?.("data-slash-owner") === "tool") return true;
+    return /(?:^|\/)tool(?:\/|$)/.test(location.pathname || "");
+  }
+
+  const MODULE_LABELS = { content: "内容", shell: "非内容", js: "脚本" };
 
   function buildStaleLabel(changed) {
     const parts = changed.map((m) => MODULE_LABELS[m]).filter(Boolean);
@@ -1313,10 +1308,16 @@
     } catch (_e) { return; }
   }
 
+  function needsHardReload(changed) {
+    if (changed.includes("js")) return true;
+    if (isToolPage() && changed.includes("content")) return true;
+    return false;
+  }
+
   function applyModularRefresh(state, btn) {
     const { changed, html, path } = state;
     const stillSame = (location.pathname + location.search) === path;
-    if (changed.includes("js") || changed.includes("nav") || !stillSame || !html || typeof window.__spaApplyHtml !== "function") {
+    if (needsHardReload(changed) || !stillSame || !html || typeof window.__spaApplyHtml !== "function") {
       saveReloadScroll();
       location.reload();
       return;
@@ -1356,7 +1357,7 @@
     let inFlight = false;
     const checkLocalMissing = () => {
       const cached = readVersionFromDoc(document);
-      if (!cached.machineHash) {
+      if (!cached.pageVer && !cached.machineHash) {
         state.changed = ["content"];
         state.html = "";
         state.path = location.pathname + location.search;
@@ -1364,7 +1365,32 @@
       }
       return cached;
     };
-    const run = (force) => {
+    const setStaleState = (changed, html, checkPath) => {
+      state.changed = changed;
+      state.html = changed.length ? html : "";
+      state.path = checkPath;
+      updateStaleIndicator(state);
+    };
+    const clearState = () => setStaleState([], "", location.pathname + location.search);
+    // 只有非内容（shell）变化时始终静默原地替换，不打扰读者；
+    // SPA 切页刚进入时连 content 也一并无感应用。js 变更和工具页正文变更只提示不强刷。
+    const canSilentApply = (changed, opts) => {
+      if (!changed.length || needsHardReload(changed) || typeof window.__spaApplyHtml !== "function") return false;
+      const shellOnly = changed.every((m) => m === "shell");
+      return shellOnly || Boolean(opts?.autoApply);
+    };
+    const handleRemoteHtml = (html, cached, checkPath, opts) => {
+      if (!html || (location.pathname + location.search) !== checkPath) return;
+      const remote = readVersionFromHtml(html);
+      const changed = diffVersionModules(cached, remote);
+      if (canSilentApply(changed, opts)) {
+        Promise.resolve(window.__spaApplyHtml(html, { keepScroll: true, modules: changed }))
+          .then((ok) => (ok ? clearState() : setStaleState(changed, html, checkPath)));
+        return;
+      }
+      setStaleState(changed, html, checkPath);
+    };
+    const run = (force, opts) => {
       const now = Date.now();
       if (inFlight || (!force && now - lastCheckAt < 15000)) return;
       const cached = checkLocalMissing();
@@ -1373,19 +1399,12 @@
       lastCheckAt = now;
       fetch(checkPath, { cache: "reload", credentials: "same-origin" })
         .then((r) => (r.ok ? r.text() : ""))
-        .then((html) => {
-          if (!html || (location.pathname + location.search) !== checkPath) return;
-          const remote = readVersionFromHtml(html);
-          const changed = diffVersionModules(cached, remote);
-          state.changed = changed;
-          state.html = changed.length ? html : "";
-          state.path = checkPath;
-          updateStaleIndicator(state);
-        })
+        .then((html) => handleRemoteHtml(html, cached, checkPath, opts))
         .catch(() => {})
         .finally(() => { inFlight = false; });
     };
-    window.__staleCheck = (force) => run(Boolean(force));
+    window.__staleCheck = (force, opts) => run(Boolean(force), opts);
+    window.__staleDiffModules = diffVersionModules;
     const schedule = () => setTimeout(() => run(true), 1500);
     if (document.readyState === "complete") schedule();
     else window.addEventListener("load", schedule, { once: true });
@@ -1804,6 +1823,13 @@ function hydrateAll() {
   });
 }
 
+function resetCache() {
+  window.__siteNavData = null;
+  window.__sitePagesData = null;
+  navPromise = null;
+  pagesPromise = null;
+}
+
 window.__navStructure = {
   NAV_JSON_ID: NAV_JSON_ID,
   PAGES_JSON_ID: PAGES_JSON_ID,
@@ -1811,6 +1837,7 @@ window.__navStructure = {
   readPagesJson: readPagesJson,
   loadNavJson: loadNavJson,
   loadPagesJson: loadPagesJson,
+  resetCache: resetCache,
   collectActive: collectActive,
   hydrateIdsSync: hydrateIdsSync,
   ensureHydrated: ensureHydrated,

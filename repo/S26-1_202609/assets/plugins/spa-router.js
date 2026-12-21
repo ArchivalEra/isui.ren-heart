@@ -98,6 +98,17 @@ function syncDocAttrs(doc) {
   if (sp) document.body.setAttribute("data-site-path", sp);
 }
 
+function swapDrawerNav(doc) {
+  var nextNav = doc.querySelector(".drawer-nav-scroll-area");
+  var curNav = document.querySelector(".drawer-nav-scroll-area");
+  if (!nextNav || !curNav) return false;
+  var savedTop = curNav.scrollTop || 0;
+  curNav.replaceWith(nextNav);
+  nextNav.scrollTop = savedTop;
+  try { if (window.__navStructure && window.__navStructure.resetCache) window.__navStructure.resetCache(); } catch (e) {}
+  return true;
+}
+
 function syncOptionalBlock(doc, sel, placeFn) {
   var nextEl = doc.querySelector(sel);
   var curEl = document.querySelector(sel);
@@ -110,8 +121,7 @@ function applyDocModules(doc, baseUrl, opts) {
   var o = opts || {};
   var modules = Array.isArray(o.modules) ? o.modules : null;
   var wantContent = !modules || modules.indexOf("content") >= 0;
-  var wantNav = !modules || modules.indexOf("nav") >= 0;
-  var wantCss = !modules || modules.indexOf("css") >= 0;
+  var wantShell = !modules || modules.indexOf("shell") >= 0;
   if (wantContent) {
     var nextMain = doc.querySelector(".article-content");
     var curMain = document.querySelector(".article-content");
@@ -125,7 +135,6 @@ function applyDocModules(doc, baseUrl, opts) {
     });
     if (doc.title) document.title = doc.title;
     syncMetaTag(doc, "page-ver");
-    syncMetaTag(doc, "machine-hash");
     var nextCrumb = doc.querySelector(".top-bar-breadcrumbs");
     var curCrumb = document.querySelector(".top-bar-breadcrumbs");
     if (nextCrumb && curCrumb) curCrumb.replaceWith(nextCrumb);
@@ -142,8 +151,18 @@ function applyDocModules(doc, baseUrl, opts) {
     }
     syncOptAssets(doc, baseUrl);
   }
-  if (wantNav || wantContent) syncDocAttrs(doc);
-  if (wantCss) swapThemeCss(doc, baseUrl);
+  if (wantShell) {
+    var curNp = document.documentElement.getAttribute("data-nav-path") || "";
+    var nextNp = (doc.documentElement && doc.documentElement.getAttribute("data-nav-path")) || "";
+    var curPp = document.documentElement.getAttribute("data-pages-path") || "";
+    var nextPp = (doc.documentElement && doc.documentElement.getAttribute("data-pages-path")) || "";
+    if ((curNp && nextNp && curNp !== nextNp) || (curPp && nextPp && curPp !== nextPp)) {
+      swapDrawerNav(doc);
+    }
+    syncMetaTag(doc, "machine-hash");
+    swapThemeCss(doc, baseUrl);
+  }
+  if (wantShell || wantContent) syncDocAttrs(doc);
   return true;
 }
 
@@ -151,7 +170,12 @@ window.__spaApplyHtml = function (html, opts) {
   var savedY = window.scrollY || window.pageYOffset || 0;
   var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
   if (!applyDocModules(doc, location.href, opts)) return false;
-  try { if (window.__drawerSync) window.__drawerSync.onNavigate(); } catch (e) {}
+  try {
+    if (window.__drawerSync) {
+      if (opts && opts.keepScroll && window.__drawerSync.sync) window.__drawerSync.sync();
+      else if (window.__drawerSync.onNavigate) window.__drawerSync.onNavigate();
+    }
+  } catch (e) {}
   try { if (window.__glossaryReset) window.__glossaryReset(); } catch (e) {}
   try { if (window.__figuresReset) window.__figuresReset(); } catch (e) {}
   try { if (window.__readerRescan) window.__readerRescan(); } catch (e) {}
@@ -192,7 +216,7 @@ function navigate(rawUrl, hash, push, opts4) {
     if (inflight !== ctl) return; // 已被更新的一次导航取代
     inflight = null;
     var doc = new DOMParser().parseFromString(html, "text/html");
-    var ok = applyDocModules(doc, u.href, { modules: ["content", "nav"] });
+    var ok = applyDocModules(doc, u.href, { modules: ["content", "shell"] });
     if (!ok) {
       // 结构不符 → 整页跳转兜底（soft 模式改为上报失败，见函数头）
       if (soft) throw new Error("not_a_site_page");
@@ -220,8 +244,8 @@ function navigate(rawUrl, hash, push, opts4) {
     try { if (window.__glossaryReset) window.__glossaryReset(); } catch (e) {}
     try { if (window.__figuresReset) window.__figuresReset(); } catch (e) {}
     try { if (window.__readerRescan) window.__readerRescan(); } catch (e) {}
-    // 前台切页已完成（秒开）；后台异步 reload 比对当前页版本并顺手刷新缓存
-    try { if (window.__staleCheck) window.__staleCheck(true); } catch (e) {}
+    // 前台切页已完成（秒开）；后台异步 reload 按两个量（page-ver / machine-hash）无感更新
+    try { if (window.__staleCheck) window.__staleCheck(true, { autoApply: true }); } catch (e) {}
     if (restoreY === null && hash) {
       if (typeof window.__focusAnchorTarget === "function") {
         if (!document.getElementById(hash)) window.scrollTo(0, 0);
