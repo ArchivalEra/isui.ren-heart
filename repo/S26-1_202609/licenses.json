@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/4d9b6436bbadfb717c76e166481e738827cce8d5",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/73ca3acaeebd66007ee84ca36e143d63d69f31e2",
   "components": {
     "site_code": {
       "name": "S26-1 站点自研代码",
@@ -14,7 +14,7 @@
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/4d9b6436bbadfb717c76e166481e738827cce8d5",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/73ca3acaeebd66007ee84ca36e143d63d69f31e2",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     },
     "shirone_reader": {
@@ -35,7 +35,7 @@
     },
     "katex": {
       "name": "KaTeX",
-      "version": "0.16.28",
+      "version": "0.19.1",
       "license": "MIT",
       "licenseUrl": "https://github.com/KaTeX/KaTeX/blob/main/LICENSE",
       "localLicense": "assets/katex/LICENSE",
@@ -43,7 +43,7 @@
     },
     "marked": {
       "name": "marked",
-      "version": "18.0.13",
+      "version": "18.4.2",
       "license": "MIT",
       "licenseUrl": "https://github.com/markedjs/marked/blob/main/LICENSE.md",
       "localLicense": "assets/marked/LICENSE",
@@ -51,7 +51,7 @@
     },
     "js_yaml": {
       "name": "js-yaml",
-      "version": "5.4.2",
+      "version": "5.6.1",
       "license": "MIT",
       "licenseUrl": "https://github.com/nodeca/js-yaml/blob/main/LICENSE",
       "localLicense": "assets/js-yaml/LICENSE",
@@ -63,7 +63,7 @@
       "license": "MPL-2.0",
       "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
       "localLicense": "工具包/劳动教育题库/LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/4d9b6436bbadfb717c76e166481e738827cce8d5",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/73ca3acaeebd66007ee84ca36e143d63d69f31e2",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     }
   }

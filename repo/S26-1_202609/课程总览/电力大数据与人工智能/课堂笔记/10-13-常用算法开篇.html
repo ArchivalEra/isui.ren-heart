@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="page-ver" content="03ad4bcc9a">
+  <meta name="page-ver" content="ee15de61dd">
   <meta name="machine-hash" content="f2c54667a5024e36">
   <title>10-13-常用算法开篇 | S26-1 课程知识库</title>
   <script>
@@ -30,7 +30,7 @@
   })();
   </script>
   <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
-  <link rel="stylesheet" href="../../../assets/katex/katex.min.css?v=383e7b8d45" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../../assets/katex/katex.min.css?v=00e0b09417" data-opt-asset="katex-css">
   <link rel="stylesheet" href="../../../assets/theme/shirone-reader.css?v=8142f4223d">
   <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
   <link rel="icon" type="image/webp" href="../../../assets/favicon/favicon.webp">
@@ -547,8 +547,8 @@ GBDT、LightGBM、深度信念网络、堆栈自动编码器、卷积神经网�
 <strong>梯度提升决策树</strong>。</li>
 <li><strong>构造方式</strong>：由<strong>一系列子模型的线性组合</strong>构成，<strong>基于迭代</strong>算法，<strong>以回归树作为子模型</strong>，
 <strong>逐一添加子模型</strong>，使学习器的<strong>损失函数不断减小</strong>。</li>
-<li><strong>原理要点</strong>：目标函数是一个<strong>概率分布</strong>（条件分布）——条件变量是样本 <span class="katex" role="math" aria-label="X" data-math-plain="X" data-math-tex="X"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span>，
-参数 <span class="katex" role="math" aria-label="θ" data-math-plain="θ" data-math-tex="\theta"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span> 由<strong>损失函数最小化</strong>求得。用到概率论的知识。</li>
+<li><strong>原理要点</strong>：目标函数是一个<strong>概率分布</strong>（条件分布）——条件变量是样本 <span class="katex" role="math" aria-label="X" data-math-plain="X" data-math-tex="X"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span>，
+参数 <span class="katex" role="math" aria-label="θ" data-math-plain="θ" data-math-tex="\theta"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> 由<strong>损失函数最小化</strong>求得。用到概率论的知识。</li>
 <li><strong>特征与分裂点选择</strong>：采用<strong>预排序算法</strong>——对所有特征的数值<strong>预排序</strong>、遍历所有数值，
 在一个特征上<strong>寻找最好的分割点</strong>，再基于该分割点把数据分成左右两个子节点。</li>
 <li><strong>优缺点</strong>：<strong>精度高、不易过拟合</strong>，采用预排序能<strong>精确找到最佳分割点</strong>；
@@ -571,7 +571,7 @@ GBDT、LightGBM、深度信念网络、堆栈自动编码器、卷积神经网�
 <strong>分裂特征时排除大部分小梯度样本</strong>，用<strong>剩下的样本</strong>计算信息增益，在<strong>减小数据量</strong>与<strong>保护精度</strong>之间取得平衡。
 丢掉小梯度样本会<strong>改变数据分布</strong>，故用乘常数补偿。思路五步：① 按梯度对样本<strong>降序排列</strong>；
 ② 取梯度最大的前 A 个样本；③ 从剩下的小梯度数据集中<strong>随机选 B 个样本</strong>；
-④ 把这 B 个样本<strong>乘以常数</strong> <span class="katex" role="math" aria-label="(1-A)/B" data-math-plain="(1-A)/B" data-math-tex="(1-A)/B"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span>（一个概率量，用于控制概率不小于 0）；
+④ 把这 B 个样本<strong>乘以常数</strong> <span class="katex" role="math" aria-label="(1-A)/B" data-math-plain="(1-A)/B" data-math-tex="(1-A)/B"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span>（一个概率量，用于控制概率不小于 0）；
 ⑤ 用这些数据<strong>计算信息增益</strong>。</li>
 <li><strong>互斥特征绑定</strong>：把互斥的特征绑定在一起，减少特征数。</li>
 </ol>
