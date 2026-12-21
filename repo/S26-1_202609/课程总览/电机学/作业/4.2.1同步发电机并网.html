@@ -359,7 +359,7 @@
             <span>S26-1 课程知识库</span>
           </a>
           <nav class="top-bar-breadcrumbs" aria-label="当前路径">
-            <a href="../../../课程总览/" data-path="课程总览/">课程总览</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电机学/" data-path="课程总览/电机学/">电机学</a><span class="m3-breadcrumb-sep">/</span><a href="../../../课程总览/电机学/作业/" data-path="课程总览/电机学/作业/">作业</a><span class="m3-breadcrumb-sep">/</span><span class="current-crumb">4.2.1同步发电机并网</span>
+            <a href="../../../课程总览/" data-path="课程总览/">课程总览</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><a href="../../../课程总览/电机学/" data-path="课程总览/电机学/">电机学</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><a href="../../../课程总览/电机学/作业/" data-path="课程总览/电机学/作业/">作业</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><span class="current-crumb" aria-current="page">4.2.1同步发电机并网</span>
           </nav>
         </div>
 
@@ -780,7 +780,7 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
   <script src="../../../assets/plugins/symbols-bubble.js?v=3891988232" data-opt-asset="symbols-bubble" defer></script>
   
   <script>(function(){
-    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=d16805295f",sp:"assets/plugins/spa-router.js?v=4341c3eaa8",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=4341c3eaa8",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
     var loaded={};
     function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
     function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
@@ -796,7 +796,8 @@ M1001 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
     document.addEventListener("keydown",function(e){
       if(window.__siteSearchLoaded)return;
       var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
-      if((e.key==="/"&&!typing)||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+      var slashToSite=e.key==="/"&&!typing&&document.body.getAttribute("data-slash-owner")!=="tool";
+      if(slashToSite||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
     });
     function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
     var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
