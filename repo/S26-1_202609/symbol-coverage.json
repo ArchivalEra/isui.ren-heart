@@ -1,5 +1,5 @@
 {
-  "symbols_bubbled": 38490,
+  "symbols_bubbled": 38499,
   "symbols_uncovered": 0,
   "uncovered": [],
   "symbols_missing_entries": 2377,
@@ -26,8 +26,8 @@
     },
     {
       "label": "C",
-      "count": 1337,
-      "pages": 104
+      "count": 1340,
+      "pages": 105
     },
     {
       "label": "n",
@@ -75,14 +75,14 @@
       "pages": 28
     },
     {
+      "label": "b",
+      "count": 368,
+      "pages": 54
+    },
+    {
       "label": "\\pi",
       "count": 368,
       "pages": 61
-    },
-    {
-      "label": "b",
-      "count": 367,
-      "pages": 53
     },
     {
       "label": "j",
@@ -1215,6 +1215,11 @@
       "pages": 7
     },
     {
+      "label": "\\alpha_i",
+      "count": 33,
+      "pages": 8
+    },
+    {
       "label": "\\boldsymbol\\xi_1",
       "count": 33,
       "pages": 2
@@ -1433,11 +1438,6 @@
       "label": "x_j",
       "count": 28,
       "pages": 10
-    },
-    {
-      "label": "\\alpha_i",
-      "count": 28,
-      "pages": 7
     },
     {
       "label": "\\boldsymbol\\xi_2",
@@ -3735,6 +3735,11 @@
       "pages": 1
     },
     {
+      "label": "\\alpha_c",
+      "count": 8,
+      "pages": 2
+    },
+    {
       "label": "I_{sc}",
       "count": 8,
       "pages": 4
@@ -4398,11 +4403,6 @@
       "label": "\\log_2",
       "count": 6,
       "pages": 3
-    },
-    {
-      "label": "\\alpha_c",
-      "count": 6,
-      "pages": 1
     },
     {
       "label": "U_{S\\uparrow}",
@@ -12331,6 +12331,13 @@
       "anchors": 0,
       "uncovered": 0,
       "gaps": 0
+    },
+    {
+      "page": "课程总览/电力大数据与人工智能/作业/2026-12-15作业.md",
+      "html": "课程总览/电力大数据与人工智能/作业/2026-12-15作业.html",
+      "anchors": 9,
+      "uncovered": 0,
+      "gaps": 4
     },
     {
       "page": "课程总览/电力大数据与人工智能/课堂笔记/index.md",
