@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/b4def2f7d29233daddc8dd86600a2a323195d6c9",
+  "source": "https://github.com/ArchivalEra/S26-1_202609/tree/e961c98e43273a6b29429716378096a1e3637632",
   "components": {
     "site_code": {
       "name": "S26-1 站点自研代码",
@@ -14,7 +14,7 @@
       "license": "AGPL-3.0-only",
       "licenseUrl": "https://www.gnu.org/licenses/agpl-3.0.html",
       "localLicense": "LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/b4def2f7d29233daddc8dd86600a2a323195d6c9",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/e961c98e43273a6b29429716378096a1e3637632",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     },
     "shirone_reader": {
@@ -63,7 +63,7 @@
       "license": "MPL-2.0",
       "licenseUrl": "https://www.mozilla.org/en-US/MPL/2.0/",
       "localLicense": "工具包/劳动教育题库/LICENSE",
-      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/b4def2f7d29233daddc8dd86600a2a323195d6c9",
+      "source": "https://github.com/ArchivalEra/S26-1_202609/tree/e961c98e43273a6b29429716378096a1e3637632",
       "copyright": "Copyright (c) 2026 ArchivalEra"
     }
   }
