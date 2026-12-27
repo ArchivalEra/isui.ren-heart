@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "totalBanks": 11,
-  "totalItems": 2321,
-  "totalBytes": 10984361,
+  "totalItems": 2331,
+  "totalBytes": 11030444,
   "banks": [
     {
       "id": "engineering-math",
@@ -76,10 +76,10 @@
       "file": "electric-machinery.jsonl.txt",
       "url": "https://isui.ren/repo/S26-1_202609/machine/banks/electric-machinery.jsonl.txt",
       "downloadName": "electric-machinery.jsonl",
-      "count": 310,
-      "bytes": 472840,
-      "sha256": "d05fec5f45ecb00a480a9fec692dbe243c56052c207651320eada8ed38ade472",
-      "note": "按备考.md裁剪：主/客观题 + 56 题 + 期中 + 实验 + 教材解析 + 20 份 PPTX（310 题，已去重合并 61 条）"
+      "count": 315,
+      "bytes": 495848,
+      "sha256": "4e0a57da4236da7efee7e05d4789ea2d50394d527562c056cc122a4b245991f0",
+      "note": "按备考.md裁剪：主/客观题 + 主观题2026.2 + 名词解释 + 56 题 + 期中 + 实验 + 教材解析 + 20 份 PPTX（315 题，已去重合并，1 WebP 内嵌）"
     },
     {
       "id": "electric-machinery-full",
@@ -87,10 +87,10 @@
       "file": "electric-machinery-full.jsonl.txt",
       "url": "https://isui.ren/repo/S26-1_202609/machine/banks/electric-machinery-full.jsonl.txt",
       "downloadName": "electric-machinery-full.jsonl",
-      "count": 313,
-      "bytes": 477943,
-      "sha256": "75431e6f8c8b30b31ae49f5a396ca2e9539521a42ec0e5973e7cf2616556eca4",
-      "note": "全量收录：另含三相参数大题、例 1-1 计算、同步电抗/凸极公式记忆（313 题，3 SVG 内嵌）"
+      "count": 318,
+      "bytes": 501018,
+      "sha256": "15491bde0dedb6c2c5a84a4d375071aadd18d073333a013a2b6091e387598ef4",
+      "note": "全量收录：另含三相参数大题、例 1-1 计算、同步电抗/凸极公式记忆（318 题，3 SVG + 1 WebP 内嵌）"
     },
     {
       "id": "power-bigdata-ai",
