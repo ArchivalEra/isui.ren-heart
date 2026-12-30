@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "generatedAt": "2026-12-14T23:00:17.869Z",
+ "generatedAt": "2026-12-28T14:37:42.354Z",
  "entries": [
   {
    "name": "mindspore",
    "maintainer": "姚小白",
-   "lastCommit": "2026-12-14T20:12:35+08:00",
+   "lastCommit": "2026-12-28T15:40:22+08:00",
    "license": "Apache-2.0",
    "description": "MindSpore is a new open source deep learning training/inference framework that could be used for mobile, edge and cloud scenarios.",
    "avatar": "https://cdn-img.gitcode.com/ed/df/3edd27f1cfdd7128e8957c66be1ce5ad16651ea354997826bcda24153e2c450e.png?time=1757643044512",
@@ -73,14 +73,14 @@
      "url": "https://atomgit.com/hwjiaorui"
     },
     {
-     "login": "ynagxiaochun2025",
-     "avatar": "https://cdn-img.gitcode.com/ae/fc/a7e6f1ca31302cd1afdfa711b4bd08ccb757a901d01da4ed176aa14869cec43b.jpg",
-     "url": "https://atomgit.com/ynagxiaochun2025"
-    },
-    {
      "login": "Margaret_wangrui",
      "avatar": "https://cdn-img.gitcode.com/df/ea/d077fe43a92e43ed58c1048270687db7d2376f7f01f82fdaa20176a47164f019.png",
      "url": "https://atomgit.com/Margaret_wangrui"
+    },
+    {
+     "login": "luochao60",
+     "avatar": "https://cdn-static.gitcode.com/avatars/graduate.png",
+     "url": "https://atomgit.com/luochao60"
     },
     {
      "login": "xuzhenyoumi",
@@ -88,9 +88,9 @@
      "url": "https://atomgit.com/xuzhenyoumi"
     },
     {
-     "login": "luochao60",
-     "avatar": "https://cdn-static.gitcode.com/avatars/graduate.png",
-     "url": "https://atomgit.com/luochao60"
+     "login": "ynagxiaochun2025",
+     "avatar": "https://cdn-img.gitcode.com/ae/fc/a7e6f1ca31302cd1afdfa711b4bd08ccb757a901d01da4ed176aa14869cec43b.jpg",
+     "url": "https://atomgit.com/ynagxiaochun2025"
     },
     {
      "login": "lijiajie1234",
@@ -193,14 +193,14 @@
      "url": "https://atomgit.com/BigSkySea"
     },
     {
+     "login": "fangwenyi",
+     "avatar": "https://cdn-static.gitcode.com/avatars/security.png",
+     "url": "https://atomgit.com/fangwenyi"
+    },
+    {
      "login": "zhaochenjie-huawei",
      "avatar": "https://cdn-static.gitcode.com/avatars/slacker.png",
      "url": "https://atomgit.com/zhaochenjie-huawei"
-    },
-    {
-     "login": "fangwenyi1",
-     "avatar": "https://cdn-img.gitcode.com/df/fe/9605d93ff11eab80da6ecdfbbc9f03409b87dd786c8eb6ad6b20d5cb539503f7.jpg",
-     "url": "https://atomgit.com/fangwenyi1"
     },
     {
      "login": "wujueying",
@@ -268,6 +268,11 @@
      "url": "https://atomgit.com/shenwei41"
     },
     {
+     "login": "yanglingyue",
+     "avatar": "https://cdn-static.gitcode.com/avatars/docs.png",
+     "url": "https://atomgit.com/yanglingyue"
+    },
+    {
      "login": "zh_qh",
      "avatar": "https://cdn-img.gitcode.com/ae/af/1ae362a5fc3bb3d2a57340c3fa7f31bfdf79ff572f00d3415e04cdd33623d47c.jpg",
      "url": "https://atomgit.com/zh_qh"
@@ -296,11 +301,6 @@
      "login": "xmoqian",
      "avatar": "https://cdn-static.gitcode.com/avatars/quyuan.png",
      "url": "https://atomgit.com/xmoqian"
-    },
-    {
-     "login": "yanglingyue",
-     "avatar": "https://cdn-static.gitcode.com/avatars/docs.png",
-     "url": "https://atomgit.com/yanglingyue"
     },
     {
      "login": "chaijinwei",
@@ -363,11 +363,6 @@
      "url": "https://atomgit.com/wangyin888"
     },
     {
-     "login": "Qiao_Fu",
-     "avatar": "https://cdn-static.gitcode.com/avatars/creator.png",
-     "url": "https://atomgit.com/Qiao_Fu"
-    },
-    {
      "login": "leiwei2",
      "avatar": "https://cdn-static.gitcode.com/avatars/skateboard.png",
      "url": "https://atomgit.com/leiwei2"
@@ -388,9 +383,9 @@
      "url": "https://atomgit.com/lllrt"
     },
     {
-     "login": "lanshaozuishuai",
+     "login": "Qiao_Fu",
      "avatar": "https://cdn-static.gitcode.com/avatars/creator.png",
-     "url": "https://atomgit.com/lanshaozuishuai"
+     "url": "https://atomgit.com/Qiao_Fu"
     },
     {
      "login": "chujinjin",
@@ -428,6 +423,11 @@
      "url": "https://atomgit.com/zhanglei546"
     },
     {
+     "login": "lanshaozuishuai",
+     "avatar": "https://cdn-static.gitcode.com/avatars/creator.png",
+     "url": "https://atomgit.com/lanshaozuishuai"
+    },
+    {
      "login": "huangyi",
      "avatar": "https://cdn-static.gitcode.com/avatars/reviewer.png",
      "url": "https://atomgit.com/huangyi"
@@ -438,9 +438,9 @@
      "url": "https://atomgit.com/m0_51742343"
     },
     {
-     "login": "baochong1",
-     "avatar": "https://cdn-static.gitcode.com/avatars/cloud-native.png",
-     "url": "https://atomgit.com/baochong1"
+     "login": "Yinan Zhang",
+     "avatar": null,
+     "url": null
     },
     {
      "login": "xmoqian",
@@ -478,6 +478,11 @@
      "url": "https://atomgit.com/fortunegit"
     },
     {
+     "login": "gcw_PWUv9Ug8",
+     "avatar": "https://cdn-static.gitcode.com/avatars/cupid.png",
+     "url": "https://atomgit.com/gcw_PWUv9Ug8"
+    },
+    {
      "login": "chenghui liang",
      "avatar": null,
      "url": null
@@ -503,23 +508,18 @@
      "url": "https://atomgit.com/hujiahui8"
     },
     {
-     "login": "lilinjie11",
-     "avatar": null,
-     "url": null
-    },
-    {
      "login": "fengyixing",
      "avatar": "https://cdn-img.gitcode.com/bb/cb/bbc0296bf554e1f4fbeeae3fd4dbb18edb0f383f5616df7ff6d2e2e8bf91fe9d.jpg",
      "url": "https://atomgit.com/fengyixing"
     }
    ],
-   "contributorTotal": 143,
+   "contributorTotal": 147,
    "reasons": {}
   },
   {
    "name": "node",
    "maintainer": "nodejs",
-   "lastCommit": "2026-12-14T22:52:08Z",
+   "lastCommit": "2026-12-28T13:07:44Z",
    "license": "MIT",
    "description": "Node.js JavaScript runtime ✨🐢🚀✨",
    "avatar": "https://avatars.githubusercontent.com/u/9950313?v=4",
@@ -832,6 +832,11 @@
      "url": "https://github.com/benjamingr"
     },
     {
+     "login": "ShogunPanda",
+     "avatar": "https://avatars.githubusercontent.com/u/201101?v=4",
+     "url": "https://github.com/ShogunPanda"
+    },
+    {
      "login": "juanarbol",
      "avatar": "https://avatars.githubusercontent.com/u/17013303?v=4",
      "url": "https://github.com/juanarbol"
@@ -847,19 +852,14 @@
      "url": "https://github.com/AndreasMadsen"
     },
     {
-     "login": "ShogunPanda",
-     "avatar": "https://avatars.githubusercontent.com/u/201101?v=4",
-     "url": "https://github.com/ShogunPanda"
+     "login": "pimterry",
+     "avatar": "https://avatars.githubusercontent.com/u/1526883?v=4",
+     "url": "https://github.com/pimterry"
     },
     {
      "login": "mmarchini",
      "avatar": "https://avatars.githubusercontent.com/u/4048656?v=4",
      "url": "https://github.com/mmarchini"
-    },
-    {
-     "login": "pimterry",
-     "avatar": "https://avatars.githubusercontent.com/u/1526883?v=4",
-     "url": "https://github.com/pimterry"
     },
     {
      "login": "silverwind",
@@ -942,19 +942,24 @@
      "url": "https://github.com/bcoe"
     },
     {
+     "login": "inoway46",
+     "avatar": "https://avatars.githubusercontent.com/u/65857152?v=4",
+     "url": "https://github.com/inoway46"
+    },
+    {
      "login": "orangemocha",
      "avatar": "https://avatars.githubusercontent.com/u/1625870?v=4",
      "url": "https://github.com/orangemocha"
     },
     {
-     "login": "ruyadorno",
-     "avatar": "https://avatars.githubusercontent.com/u/220900?v=4",
-     "url": "https://github.com/ruyadorno"
-    },
-    {
      "login": "gibfahn",
      "avatar": "https://avatars.githubusercontent.com/u/15943089?v=4",
      "url": "https://github.com/gibfahn"
+    },
+    {
+     "login": "ruyadorno",
+     "avatar": "https://avatars.githubusercontent.com/u/220900?v=4",
+     "url": "https://github.com/ruyadorno"
     },
     {
      "login": "JacksonTian",
@@ -992,11 +997,6 @@
      "url": "https://github.com/srl295"
     },
     {
-     "login": "inoway46",
-     "avatar": "https://avatars.githubusercontent.com/u/65857152?v=4",
-     "url": "https://github.com/inoway46"
-    },
-    {
      "login": "bengl",
      "avatar": "https://avatars.githubusercontent.com/u/110455?v=4",
      "url": "https://github.com/bengl"
@@ -1017,13 +1017,13 @@
      "url": "https://github.com/edsadr"
     }
    ],
-   "contributorTotal": 4605,
+   "contributorTotal": 4629,
    "reasons": {}
   },
   {
    "name": "gitlab-runner",
    "maintainer": "GitLab.org",
-   "lastCommit": "2026-12-14T19:26:17.000+05:30",
+   "lastCommit": "2026-12-24T06:50:31.000+00:00",
    "license": "MIT",
    "description": "GitLab Runner is the open source project that is used to run your CI/CD jobs and send the results back to GitLab",
    "avatar": "https://gitlab.com/uploads/-/system/group/avatar/9970/project_avatar.png?v=1750616408",
@@ -1041,7 +1041,7 @@
      "url": null
     },
     {
-     "login": "Axel von Bertoldi",
+     "login": "GitLab Dependency Bot",
      "avatar": null,
      "url": null
     },
@@ -1051,7 +1051,7 @@
      "url": null
     },
     {
-     "login": "GitLab Dependency Bot",
+     "login": "Axel von Bertoldi",
      "avatar": null,
      "url": null
     },
@@ -1066,27 +1066,17 @@
      "url": null
     },
     {
-     "login": "Stan Hu",
-     "avatar": null,
-     "url": null
-    },
-    {
      "login": "Daniel Keenan",
      "avatar": null,
      "url": null
     },
     {
+     "login": "Stan Hu",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Hannes Hörl",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Roshni Sarangadharan",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Marcel Amirault",
      "avatar": null,
      "url": null
     },
@@ -1101,17 +1091,17 @@
      "url": null
     },
     {
+     "login": "Marcel Amirault",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Roshni Sarangadharan",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Mikhail Mazurskiy",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Georgi N. Georgiev | GitLab",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Filip Aleksic",
      "avatar": null,
      "url": null
     },
@@ -1121,7 +1111,12 @@
      "url": null
     },
     {
-     "login": "Romuald Atchadé",
+     "login": "Georgi N. Georgiev | GitLab",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Pishel",
      "avatar": null,
      "url": null
     },
@@ -1136,11 +1131,6 @@
      "url": null
     },
     {
-     "login": "Evan Read",
-     "avatar": null,
-     "url": null
-    },
-    {
      "login": "Cameron Swords",
      "avatar": null,
      "url": null
@@ -1151,12 +1141,22 @@
      "url": null
     },
     {
-     "login": "Pishel",
+     "login": "Filip Aleksic",
      "avatar": null,
      "url": null
     },
     {
      "login": "Taka Nishida",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Evan Read",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Romuald Atchadé",
      "avatar": null,
      "url": null
     },
@@ -1181,6 +1181,11 @@
      "url": null
     },
     {
+     "login": "Justin Farmiloe",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Ashmit Sharma",
      "avatar": null,
      "url": null
@@ -1191,7 +1196,7 @@
      "url": null
     },
     {
-     "login": "Guillaume Chauvel",
+     "login": "Adebayo Adesanya",
      "avatar": null,
      "url": null
     },
@@ -1201,12 +1206,12 @@
      "url": null
     },
     {
-     "login": "Kam Kyrala",
+     "login": "Jeston Singh",
      "avatar": null,
      "url": null
     },
     {
-     "login": "Adebayo Adesanya",
+     "login": "Kam Kyrala",
      "avatar": null,
      "url": null
     },
@@ -1216,7 +1221,7 @@
      "url": null
     },
     {
-     "login": "Justin Farmiloe",
+     "login": "Abdul Moiz",
      "avatar": null,
      "url": null
     },
@@ -1236,6 +1241,11 @@
      "url": null
     },
     {
+     "login": "Guillaume Chauvel",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Hannes Hörl",
      "avatar": null,
      "url": null
@@ -1247,21 +1257,6 @@
     },
     {
      "login": "Brendan Lynch",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Davis Bickford",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "amh1k",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Jeston Singh",
      "avatar": null,
      "url": null
     },
@@ -1281,12 +1276,17 @@
      "url": null
     },
     {
-     "login": "Manish Kumar",
+     "login": "Pranay Agarwal",
      "avatar": null,
      "url": null
     },
     {
-     "login": "Darren Eastman",
+     "login": "Steve Bolton",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Manish Kumar",
      "avatar": null,
      "url": null
     },
@@ -1296,7 +1296,7 @@
      "url": null
     },
     {
-     "login": "Pranay Agarwal",
+     "login": "Hardik Kaurani",
      "avatar": null,
      "url": null
     },
@@ -1331,6 +1331,11 @@
      "url": null
     },
     {
+     "login": "Hung Thinh Nguyen Phuc",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Joe Shaw",
      "avatar": null,
      "url": null
@@ -1346,17 +1351,17 @@
      "url": null
     },
     {
+     "login": "Darren Eastman",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Maria Jose Salmeron Ibáñez",
      "avatar": null,
      "url": null
     },
     {
      "login": "Sepehr Heydari",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Alvin Gounder",
      "avatar": null,
      "url": null
     },
@@ -1406,7 +1411,22 @@
      "url": null
     },
     {
-     "login": "Steve Bolton",
+     "login": "Davis Bickford",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "wushuwen",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "GitLab Dependency Management",
+     "avatar": null,
+     "url": null
+    },
+    {
+     "login": "Kevin Dzaky",
      "avatar": null,
      "url": null
     },
@@ -1476,6 +1496,11 @@
      "url": null
     },
     {
+     "login": "Alvin Gounder",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "Thomas Rooijakkers",
      "avatar": null,
      "url": null
@@ -1504,34 +1529,9 @@
      "login": "Balasankar \"Balu\" C",
      "avatar": null,
      "url": null
-    },
-    {
-     "login": "Marcin Sedlak-Jakubowski",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Achilleas Pipinellis",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Alex Scheel",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Elif Munn",
-     "avatar": null,
-     "url": null
-    },
-    {
-     "login": "Muhammad Daffa Dinaya",
-     "avatar": null,
-     "url": null
     }
    ],
-   "contributorTotal": 255,
+   "contributorTotal": 252,
    "reasons": {}
   },
   {
@@ -2214,7 +2214,7 @@
   {
    "name": "WorkBuddyCode",
    "maintainer": "npc",
-   "lastCommit": "2026-12-14T07:17:55.000Z",
+   "lastCommit": "2026-12-24T07:22:51.000Z",
    "license": "MIT",
    "description": "CodeBuddy Code",
    "avatar": null,
@@ -2227,17 +2227,12 @@
      "url": null
     },
     {
-     "login": "momo",
-     "avatar": null,
-     "url": null
-    },
-    {
      "login": "TurboBrz",
      "avatar": null,
      "url": null
     },
     {
-     "login": "刹那yy",
+     "login": "momo",
      "avatar": null,
      "url": null
     },
@@ -2247,27 +2242,32 @@
      "url": null
     },
     {
+     "login": "水不绿",
+     "avatar": null,
+     "url": null
+    },
+    {
      "login": "bnc",
      "avatar": null,
      "url": null
     },
     {
-     "login": "晶晶",
+     "login": "黑",
      "avatar": null,
      "url": null
     },
     {
-     "login": "sheng",
+     "login": "马瑶(Tracy)",
      "avatar": null,
      "url": null
     },
     {
-     "login": "宋冬冬🦕",
+     "login": "董🐏",
      "avatar": null,
      "url": null
     },
     {
-     "login": "叶导-侨盛健康科技",
+     "login": "揽星海",
      "avatar": null,
      "url": null
     }

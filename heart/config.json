@@ -8,6 +8,13 @@
       "group": "station"
     },
     {
+      "title": "Tools",
+      "url": "https://isui.ren/tool/",
+      "route": "/tool/",
+      "desc": "Browser utilities and standalone web tools.",
+      "group": "station"
+    },
+    {
       "title": "Mijo",
       "url": "https://isui.ren/Mijo/",
       "route": "/Mijo/",
