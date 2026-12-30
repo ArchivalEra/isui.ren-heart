@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "licenseUrl": "https://spdx.org/licenses/AGPL-3.0-only.html",
   "localLicense": "LICENSE",
-  "source": "https://github.com/ArchivalEra/isui.ren-heart/commit/82056cc0cae8e1a327471625306a188ade1d3927",
+  "source": "https://github.com/ArchivalEra/isui.ren-heart/commit/2c50945f8fbdc96a828c7128c7e7696efaaa0a8c",
   "components": {
     "gondel-core": {
       "name": "@gondel/core",

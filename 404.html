@@ -332,6 +332,7 @@ a:hover { border-bottom-color: var(--delay); }
         <li><a href="/Mijo/">/Mijo/ (Mijo · Catalogue)</a></li>
         <li><a href="/repo/Octave/">/repo/Octave/ (Octave · WebAudio/WASM)</a></li>
         <li><a href="/repo/S26-1_202609/">/repo/S26-1_202609/ (S26-1 Project)</a></li>
+        <li><a href="/repo/S26-1_202703/">/repo/S26-1_202703/</a></li>
       </ul>
     </div>
   </div>
@@ -396,6 +397,13 @@ a:hover { border-bottom-color: var(--delay); }
         keywords: ["daw", "audio", "webaudio", "music", "synth", "midi", "sound", "track", "piano", "sequencer", "dsp"]
       },
       {
+        id: "s26-202703",
+        href: "/repo/S26-1_202703/",
+        desc: "S26-1_202703 course knowledge base",
+        exactTokens: ["s26-1_202703", "202703"],
+        keywords: ["spring27"]
+      },
+      {
         id: "s26",
         href: "/repo/S26-1_202609/",
         desc: "S26-1_202609 engineering project",
@@ -413,6 +421,7 @@ a:hover { border-bottom-color: var(--delay); }
 
     const REPO_NAMES = [
       { id: "octave", slug: "Octave", canonical: "/repo/Octave/", tokens: ["octave", "oktave", "oct"] },
+      { id: "s26-202703", slug: "S26-1_202703", canonical: "/repo/S26-1_202703/", tokens: ["s26-1_202703", "202703"] },
       { id: "s26", slug: "S26-1_202609", canonical: "/repo/S26-1_202609/", tokens: ["s26-1_202609", "s26-1shitass", "s26-1", "s26", "202609", "shitass"] }
     ];
 
@@ -487,6 +496,7 @@ a:hover { border-bottom-color: var(--delay); }
         if (p.startsWith("/mijo")) return "mijo";
         if (p.startsWith("/bahnhof")) return "bahnhof";
         if (p.startsWith("/repo/octave")) return "octave";
+        if (p.startsWith("/repo/s26-1_202703")) return "s26-202703";
         if (p.startsWith("/repo/s26")) return "s26";
         if (p.startsWith("/repo")) return "repo";
       } catch (_) {}
@@ -550,6 +560,7 @@ a:hover { border-bottom-color: var(--delay); }
         }
       }
 
+      let matchedExactRepo = null;
       if (firstSeg === "repo") {
         const rawRepoSeg = segments[1] || "";
         const repoSeg = rawRepoSeg.toLowerCase();
@@ -564,7 +575,11 @@ a:hover { border-bottom-color: var(--delay); }
             reason: "Repo Index"
           });
         } else {
+          matchedExactRepo = REPO_NAMES.find(
+            r => r.slug.toLowerCase() === repoSeg || r.tokens.includes(repoSeg)
+          ) || null;
           for (const repo of REPO_NAMES) {
+            if (matchedExactRepo && repo.id !== matchedExactRepo.id) continue;
             for (const tok of repo.tokens) {
               const s = fuzzyTokenScore(repoSeg, tok);
               if (s >= 80) {
@@ -598,7 +613,11 @@ a:hover { border-bottom-color: var(--delay); }
 
       // Direct repo slug without /repo/ prefix (e.g. /octave, /Octave/foo, /s26)
       if (firstSeg && firstSeg !== "repo") {
+        matchedExactRepo = REPO_NAMES.find(
+          r => r.slug.toLowerCase() === firstSeg || r.tokens.includes(firstSeg)
+        ) || null;
         for (const repo of REPO_NAMES) {
+          if (matchedExactRepo && repo.id !== matchedExactRepo.id) continue;
           for (const tok of repo.tokens) {
             const s = fuzzyTokenScore(firstSeg, tok);
             if (s >= 80) {
@@ -682,6 +701,9 @@ a:hover { border-bottom-color: var(--delay); }
 
       for (const dest of DESTINATIONS) {
         if (candidates.has(dest.id)) continue;
+        if (matchedExactRepo && dest.id !== matchedExactRepo.id && REPO_NAMES.some(r => r.id === dest.id)) {
+          continue;
+        }
         let bestDestScore = 0;
         let bestReason = "";
         for (const tok of tokenSet) {
