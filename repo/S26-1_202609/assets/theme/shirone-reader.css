@@ -1157,57 +1157,6 @@ body.sidebar-resizing .m3-drawer {
   overflow-wrap: anywhere;
 }
 
-/* Math Container & Scroll */
-.katex-scroll-container {
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  margin: 1.25rem 0;
-  padding: 0.75rem 1rem;
-  background-color: var(--md-sys-color-surface-container-low);
-  border-radius: 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  max-width: 100%;
-}
-
-/* 超宽且内部无可断点的行内公式（行内矩阵、cases、长分式、整段 \mathbf{…}）：
-   仅当超出容器宽度时由 shirone-reader.js 挂此类，改为就地横向滚动而不是被裁断。 */
-.article-content .katex.katex-inline-scroll {
-  display: inline-block;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-  vertical-align: middle;
-  padding-block: 0.25rem;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-}
-
-@media (max-width: 860px) {
-  .katex-scroll-container {
-    padding: 0.75rem;
-  }
-}
-
-/* 显示公式容器（2026-10-29 换引擎：旧类名 katex-display 换成 math-display，
-   后者由 build.mjs 的 .math-display 包出来；保留旧类是过渡期的兼容）。 */
-.katex .x-arrow .sizing.reset-size6.size3,
-.katex .x-arrow .fontsize-ensurer.reset-size6.size3 {
-  font-size: 1em;
-}
-
-.katex-display,
-.math-display {
-  margin: 0 !important;
-}
-
-/* 公式里的中文回退字体。
-   KaTeX 时代是 `.katex .text`；MathLive 把「当文字排」的内容放在 `.ML__text` 里。 */
-.katex .text,
-.ML__text {
-  font-family: var(--font-sans) !important;
-}
-
 /* Responsive Table */
 .table-scroll-container {
   overflow-x: auto;
@@ -1577,86 +1526,6 @@ tr.anchor-flash > :only-child {
       inset 0 2px 0 var(--anchor-flash-ring),
       inset 0 -2px 0 var(--anchor-flash-ring);
   }
-}
-
-/* 符号气泡（站点/symbols/）：术语符号上**强调色**，无下划线、无链接框——
- * 是「术语高亮」的样子，不是「链接」的样子。正文令牌（a.sym-gloss）与
- * KaTeX 公式内部的取词符号（[data-term]）同一套配色。
- * 选择器带 .article-content 前缀：它的通用链接样式（虚线下划线）特异性
- * 为 (0,1,1)，裸 a.sym-gloss (0,1,0) 压不住——这里必须 (0,2,0) 以上。
- * 无 JS 时令牌就是普通链接，点击直达符号入门页锚点。 */
-.article-content a.sym-gloss,
-.custom-md a.sym-gloss,
-a.sym-gloss {
-  color: var(--md-sys-color-symbol) !important;
-  border-bottom: none;
-  text-decoration: none;
-  cursor: pointer;
-}
-.article-content a.sym-gloss:hover,
-.custom-md a.sym-gloss:hover,
-a.sym-gloss:hover {
-  color: var(--md-sys-color-symbol-hover) !important;
-  border-bottom: none;
-}
-
-/* KaTeX 把公式画成「零高行 + position:relative 位移」的堆叠结构（.vlist/.vlist-t 那一套）：
- * 这些结构盒是透明但**可命中**的，且按 CSS 绘制顺序压在本就静态定位的符号内容之上——
- * 于是分式、积分、上下标堆叠的公式里，点在符号正中间会被上层结构盒接走（2026-10-12 用户实测
- * 「公式框里符号点击范围严重漂移、几乎点不了」；量化：14 个堆叠公式 104 个符号里 25 个点不动）。
- * 修法＝把带 data-term 的符号自己提一层：position:relative 脱离静态层，z-index 压过同层结构盒。 */
-.katex [data-term] {
-  color: var(--md-sys-color-symbol);
-  cursor: pointer;
-  position: relative;
-  z-index: 1;
-}
-.katex [data-term]:hover {
-  color: var(--md-sys-color-symbol-hover);
-}
-
-.sym-gloss-pop {
-  position: absolute;
-  z-index: 1000;
-  max-width: 320px;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 12px;
-  background-color: var(--md-sys-color-surface-container-high);
-  color: var(--md-sys-color-on-surface);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-.sym-gloss-pop p {
-  margin: 0.3rem 0 0.45rem;
-}
-.sym-gloss-pop__more {
-  color: var(--md-sys-color-primary);
-  font-size: 0.85rem;
-  text-decoration: none;
-}
-.sym-gloss-pop__more:hover {
-  text-decoration: underline;
-}
-.sym-gloss-pop__senses {
-  list-style: none;
-  margin: 0.35rem 0 0.45rem;
-  padding: 0.35rem 0 0;
-  border-top: 1px dashed var(--md-sys-color-outline-variant);
-  font-size: 0.84rem;
-}
-.sym-gloss-pop__senses li {
-  margin: 0.22rem 0;
-  color: var(--md-sys-color-on-surface-variant);
-}
-.sym-gloss-pop__senses li.is-here {
-  color: var(--md-sys-color-on-surface);
-  font-weight: 500;
-}
-.sym-gloss-pop__senses em {
-  font-style: normal;
-  color: var(--md-sys-color-primary);
 }
 
 /* 页脚：版权 / 许可 / 归属声明（全站每页文章末尾） */
@@ -2223,4 +2092,137 @@ body.search-open {
   .stale-top-indicator__text {
     max-width: 38vw;
   }
+}
+
+/* Shirone Reader Optional Math Styles (KaTeX & display/inline formula scrolling) */
+/* Math Container & Scroll */
+.katex-scroll-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  background-color: var(--md-sys-color-surface-container-low);
+  border-radius: 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  max-width: 100%;
+}
+
+/* 超宽且内部无可断点的行内公式（行内矩阵、cases、长分式、整段 \mathbf{…}）：
+   仅当超出容器宽度时由 shirone-reader.js 挂此类，改为就地横向滚动而不是被裁断。 */
+.article-content .katex.katex-inline-scroll {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  vertical-align: middle;
+  padding-block: 0.25rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 860px) {
+  .katex-scroll-container {
+    padding: 0.75rem;
+  }
+}
+
+/* 显示公式容器（2026-10-29 换引擎：旧类名 katex-display 换成 math-display，
+   后者由 build.mjs 的 .math-display 包出来；保留旧类是过渡期的兼容）。 */
+.katex .x-arrow .sizing.reset-size6.size3,
+.katex .x-arrow .fontsize-ensurer.reset-size6.size3 {
+  font-size: 1em;
+}
+
+.katex-display,
+.math-display {
+  margin: 0 !important;
+}
+
+/* 公式里的中文回退字体。
+   KaTeX 时代是 `.katex .text`；MathLive 把「当文字排」的内容放在 `.ML__text` 里。 */
+.katex .text,
+.ML__text {
+  font-family: var(--font-sans) !important;
+}
+
+/* Shirone Reader Optional Glossary Bubble Styles (sym-gloss / data-term) */
+/* 符号气泡（站点/symbols/）：术语符号上**强调色**，无下划线、无链接框——
+ * 是「术语高亮」的样子，不是「链接」的样子。正文令牌（a.sym-gloss）与
+ * KaTeX 公式内部的取词符号（[data-term]）同一套配色。
+ * 选择器带 .article-content 前缀：它的通用链接样式（虚线下划线）特异性
+ * 为 (0,1,1)，裸 a.sym-gloss (0,1,0) 压不住——这里必须 (0,2,0) 以上。
+ * 无 JS 时令牌就是普通链接，点击直达符号入门页锚点。 */
+.article-content a.sym-gloss,
+.custom-md a.sym-gloss,
+a.sym-gloss {
+  color: var(--md-sys-color-symbol) !important;
+  border-bottom: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+.article-content a.sym-gloss:hover,
+.custom-md a.sym-gloss:hover,
+a.sym-gloss:hover {
+  color: var(--md-sys-color-symbol-hover) !important;
+  border-bottom: none;
+}
+
+/* KaTeX 把公式画成「零高行 + position:relative 位移」的堆叠结构（.vlist/.vlist-t 那一套）：
+ * 这些结构盒是透明但**可命中**的，且按 CSS 绘制顺序压在本就静态定位的符号内容之上——
+ * 于是分式、积分、上下标堆叠的公式里，点在符号正中间会被上层结构盒接走（2026-10-12 用户实测
+ * 「公式框里符号点击范围严重漂移、几乎点不了」；量化：14 个堆叠公式 104 个符号里 25 个点不动）。
+ * 修法＝把带 data-term 的符号自己提一层：position:relative 脱离静态层，z-index 压过同层结构盒。 */
+.katex [data-term] {
+  color: var(--md-sys-color-symbol);
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+.katex [data-term]:hover {
+  color: var(--md-sys-color-symbol-hover);
+}
+
+.sym-gloss-pop {
+  position: absolute;
+  z-index: 1000;
+  max-width: 320px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.sym-gloss-pop p {
+  margin: 0.3rem 0 0.45rem;
+}
+.sym-gloss-pop__more {
+  color: var(--md-sys-color-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.sym-gloss-pop__more:hover {
+  text-decoration: underline;
+}
+.sym-gloss-pop__senses {
+  list-style: none;
+  margin: 0.35rem 0 0.45rem;
+  padding: 0.35rem 0 0;
+  border-top: 1px dashed var(--md-sys-color-outline-variant);
+  font-size: 0.84rem;
+}
+.sym-gloss-pop__senses li {
+  margin: 0.22rem 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.sym-gloss-pop__senses li.is-here {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 500;
+}
+.sym-gloss-pop__senses em {
+  font-style: normal;
+  color: var(--md-sys-color-primary);
 }

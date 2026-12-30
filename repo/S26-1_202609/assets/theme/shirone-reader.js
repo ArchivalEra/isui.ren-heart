@@ -1,5 +1,88 @@
-// Shirone M3E Reader Interactive Script
+// Shirone M3E Reader Interactive Script (framework-agnostic, MIT)
 (function () {
+  const READER_I18N = {
+    en: {
+      expandAll: "Expand all",
+      collapseAll: "Collapse all",
+      copied: "Copied",
+      copyFailed: "Copy failed",
+      moduleContent: "content",
+      moduleShell: "shell",
+      moduleJs: "script",
+      staleMessage: "Viewing a cached page{detail}; click refresh to update",
+    },
+    zh: {
+      expandAll: "全部展开",
+      collapseAll: "全部收起",
+      copied: "已复制",
+      copyFailed: "复制失败",
+      moduleContent: "内容",
+      moduleShell: "非内容",
+      moduleJs: "脚本",
+      staleMessage: "当前查看的是旧页面{detail}，点击右侧按钮刷新",
+    },
+    de: {
+      expandAll: "Alle aufklappen",
+      collapseAll: "Alle zuklappen",
+      copied: "Kopiert",
+      copyFailed: "Kopieren fehlgeschlagen",
+      moduleContent: "Inhalt",
+      moduleShell: "Layout",
+      moduleJs: "Skript",
+      staleMessage: "Zwischengespeicherte Seite{detail}; zum Aktualisieren rechts klicken",
+    },
+  };
+
+  function resolveReaderLang(cfg) {
+    const raw = String(cfg.lang || document.documentElement?.lang || "en").toLowerCase();
+    if (raw.startsWith("zh")) return "zh";
+    if (raw.startsWith("de")) return "de";
+    return "en";
+  }
+
+  function compileToolPattern(raw) {
+    if (raw instanceof RegExp) return raw;
+    if (typeof raw === "string" && raw) return new RegExp(raw, "i");
+    return null;
+  }
+
+  function isStaleEnabled(sc) {
+    if (sc.enabled === false) return false;
+    return document.documentElement?.getAttribute?.("data-stale-check") !== "off";
+  }
+
+  function readStaleConfig(cfg) {
+    const sc = (cfg.staleCheck && typeof cfg.staleCheck === "object") ? cfg.staleCheck : {};
+    return {
+      pageVerMeta: String(sc.pageVerMeta || "page-ver"),
+      machineHashMeta: String(sc.machineHashMeta || "machine-hash"),
+      jsVerSelector: String(sc.jsVerSelector || 'script[src*="assets/app.js?v="]'),
+      missingMetaIsStale: sc.missingMetaIsStale !== false,
+      enabled: isStaleEnabled(sc),
+      toolRe: compileToolPattern(sc.toolPathPattern),
+    };
+  }
+
+  function readReaderConfig() {
+    const raw = window.SHIRONE_READER_CONFIG;
+    const cfg = (raw && typeof raw === "object") ? raw : {};
+    const lang = resolveReaderLang(cfg);
+    const customMsg = (cfg.messages && typeof cfg.messages === "object") ? cfg.messages : null;
+    return {
+      lang,
+      msg: Object.assign({}, READER_I18N.en, READER_I18N[lang] || READER_I18N.en, customMsg),
+      stale: readStaleConfig(cfg),
+    };
+  }
+
+  const READER_RUNTIME = readReaderConfig();
+  const READER_MSG = READER_RUNTIME.msg;
+  const PAGE_VER_META = READER_RUNTIME.stale.pageVerMeta;
+  const MACHINE_HASH_META = READER_RUNTIME.stale.machineHashMeta;
+  const JS_VER_SELECTOR = READER_RUNTIME.stale.jsVerSelector;
+  const MISSING_META_IS_STALE = READER_RUNTIME.stale.missingMetaIsStale;
+  const STALE_ENABLED = READER_RUNTIME.stale.enabled;
+  const CUSTOM_TOOL_RE = READER_RUNTIME.stale.toolRe;
   const currentTheme = localStorage.getItem("theme") ||
     (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   document.documentElement.setAttribute("data-theme", currentTheme === "dark" ? "dark" : "light");
@@ -124,7 +207,7 @@
     function updateToggleAllButtonState() {
       if (!toggleAllBtn || !toggleAllText) return;
       const hasExpanded = Array.from(getNavGroups()).some(g => g.classList.contains("expanded"));
-      toggleAllText.textContent = hasExpanded ? "全部收起" : "全部展开";
+      toggleAllText.textContent = hasExpanded ? READER_MSG.collapseAll : READER_MSG.expandAll;
     }
 
     function toggleGroup(group) {
@@ -293,14 +376,14 @@
     try {
       await navigator.clipboard.writeText(codeBlock.innerText);
       const originalText = btn.textContent;
-      btn.textContent = "已复制";
+      btn.textContent = READER_MSG.copied;
       btn.style.color = "var(--md-sys-color-primary)";
       setTimeout(() => {
         btn.textContent = originalText;
         btn.style.color = "";
       }, 1800);
     } catch (err) {
-      console.error("复制失败", err);
+      console.error(READER_MSG.copyFailed, err);
     }
   });
 
@@ -1245,9 +1328,9 @@
 
   function readVersionFromDoc(doc) {
     return {
-      pageVer: readMetaVal(doc, "page-ver"),
-      machineHash: readMetaVal(doc, "machine-hash"),
-      jsVer: extractQueryVer(readAttr(doc, 'script[src*="assets/app.js?v="]', "src")),
+      pageVer: readMetaVal(doc, PAGE_VER_META),
+      machineHash: readMetaVal(doc, MACHINE_HASH_META),
+      jsVer: extractQueryVer(readAttr(doc, JS_VER_SELECTOR, "src")),
     };
   }
 
@@ -1256,11 +1339,61 @@
     return m ? m[1] : "";
   }
 
+  function escapeMetaRe(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function parseTagAttrs(tag) {
+    const attrs = {};
+    const re = /\b([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let m;
+    while ((m = re.exec(tag)) !== null) {
+      attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+    }
+    return attrs;
+  }
+
+  function matchesScriptSelector(attrs, selector) {
+    const s = String(selector || "").trim();
+    if (!s) return false;
+    const idMatch = /#([a-zA-Z0-9_-]+)/.exec(s);
+    if (idMatch && attrs.id !== idMatch[1]) return false;
+    const attrRe = /\[([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:([*^$]?=)\s*(?:"([^"]*)"|'([^']*)'|([^\]]+)))?\]/g;
+    let matchedAny = Boolean(idMatch);
+    let m;
+    while ((m = attrRe.exec(s)) !== null) {
+      matchedAny = true;
+      const name = m[1].toLowerCase();
+      if (!(name in attrs)) return false;
+      const op = m[2];
+      if (!op) continue;
+      const expected = m[3] ?? m[4] ?? (m[5] || "").trim();
+      const actual = attrs[name];
+      if (op === "=" && actual !== expected) return false;
+      if (op === "*=" && !actual.includes(expected)) return false;
+      if (op === "^=" && !actual.startsWith(expected)) return false;
+      if (op === "$=" && !actual.endsWith(expected)) return false;
+    }
+    return matchedAny;
+  }
+
+  function matchScriptSrcFromHtml(html, selector) {
+    const tagRe = /<script\b([^>]*)>/gi;
+    let m;
+    while ((m = tagRe.exec(html || "")) !== null) {
+      const attrs = parseTagAttrs(m[1]);
+      if (attrs.src && matchesScriptSelector(attrs, selector)) return attrs.src;
+    }
+    return "";
+  }
+
   function readVersionFromHtml(html) {
+    const pv = escapeMetaRe(PAGE_VER_META);
+    const mh = escapeMetaRe(MACHINE_HASH_META);
     return {
-      pageVer: matchAttr(html, /<meta\s+name="page-ver"\s+content="([^"]+)"/i),
-      machineHash: matchAttr(html, /<meta\s+name="machine-hash"\s+content="([^"]+)"/i),
-      jsVer: extractQueryVer(matchAttr(html, /<script[^>]+src="([^"]*assets\/app\.js\?v=[^"]+)"/i)),
+      pageVer: matchAttr(html, new RegExp(`<meta\\s+name="${pv}"\\s+content="([^"]+)"`, "i")),
+      machineHash: matchAttr(html, new RegExp(`<meta\\s+name="${mh}"\\s+content="([^"]+)"`, "i")),
+      jsVer: extractQueryVer(matchScriptSrcFromHtml(html, JS_VER_SELECTOR)),
     };
   }
 
@@ -1269,11 +1402,15 @@
     return Boolean(cached.jsVer && remote.jsVer && cached.jsVer !== remote.jsVer);
   }
 
+  function isContentChanged(cached, remote, hasBothMachine) {
+    if (cached.pageVer && remote.pageVer) return cached.pageVer !== remote.pageVer;
+    return MISSING_META_IS_STALE && !hasBothMachine;
+  }
+
   function diffVersionModules(cached, remote) {
     const changed = [];
-    const hasBothPageVer = Boolean(cached.pageVer && remote.pageVer);
     const hasBothMachine = Boolean(cached.machineHash && remote.machineHash);
-    if (hasBothPageVer ? cached.pageVer !== remote.pageVer : !hasBothMachine) changed.push("content");
+    if (isContentChanged(cached, remote, hasBothMachine)) changed.push("content");
     if (hasBothMachine && cached.machineHash !== remote.machineHash) changed.push("shell");
     if (isJsChanged(cached, remote)) changed.push("js");
     return changed;
@@ -1283,15 +1420,23 @@
     if (document.body?.getAttribute?.("data-slash-owner") === "tool") return true;
     const p = location.pathname || "";
     if (/(?:^|\/)tool(?:\/|$)/.test(p)) return true;
-    return /(?:^|\/)(?:工具包|%E5%B7%A5%E5%85%B7%E5%8C%85)\/(?!index\.html?$)[^/]+(?:\/|$)/i.test(p);
+    return CUSTOM_TOOL_RE ? CUSTOM_TOOL_RE.test(p) : false;
   }
 
-  const MODULE_LABELS = { content: "内容", shell: "非内容", js: "脚本" };
+  const MODULE_LABELS = {
+    content: READER_MSG.moduleContent,
+    shell: READER_MSG.moduleShell,
+    js: READER_MSG.moduleJs,
+  };
 
   function buildStaleLabel(changed) {
+    const lang = READER_RUNTIME.lang;
+    const sep = lang === "zh" ? "、" : ", ";
     const parts = changed.map((m) => MODULE_LABELS[m]).filter(Boolean);
-    const detail = parts.length ? `（${parts.join("、")}）` : "";
-    return `当前查看的是旧页面${detail}，点击右侧按钮刷新`;
+    const detail = parts.length
+      ? (lang === "zh" ? `（${parts.join(sep)}）` : ` (${parts.join(sep)})`)
+      : "";
+    return READER_MSG.staleMessage.replace("{detail}", detail);
   }
 
   function saveReloadScroll() {
@@ -1349,6 +1494,7 @@
   }
 
   function initStaleCheck() {
+    if (!STALE_ENABLED) return;
     restoreReloadScroll();
     const state = { changed: [], html: "", path: "" };
     const btn = document.getElementById("stale-refresh-btn");
@@ -1359,7 +1505,7 @@
     let inFlight = false;
     const checkLocalMissing = () => {
       const cached = readVersionFromDoc(document);
-      if (!cached.pageVer && !cached.machineHash) {
+      if (MISSING_META_IS_STALE && !cached.pageVer && !cached.machineHash) {
         state.changed = ["content"];
         state.html = "";
         state.path = location.pathname + location.search;
