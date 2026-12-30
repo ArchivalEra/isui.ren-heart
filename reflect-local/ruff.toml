@@ -1,0 +1,43 @@
+# ruff configuration -- single origin for intentionally selected static criteria.
+#
+# Selected rule families:
+#   C901    McCabe complexity (max-complexity = 8)
+#   F       pyflakes (undefined names, unused imports/vars)
+#   E9      syntax / I-O errors
+#   B       bugbear (suspicious silent-failure patterns)
+#   SIM/RET/I/ISC/PIE/C4/TRY/EM/N  clarity & structured-error checks
+#   S307/S102  suspicious-eval / exec-builtin
+#   TID251/TID253  banned APIs & banned module-level imports (configured below)
+#
+# CI (.github/workflows/gates.yml) reads this same file:
+#   python3 -m ruff check --config reflect-local/ruff.toml .
+
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["C901", "F", "E9", "B", "SIM", "RET",
+          "I", "ISC", "PIE", "C4", "TRY", "EM", "N",
+          "S307", "S102",
+          "TID251", "TID253"]  # TID254/TID255 are preview-only in Ruff 0.17.8
+ignore = [
+    "SIM115",   # some open() calls return/hold handles intentionally
+    "SIM105",   # explicit try/except/pass carries rationale comments
+    "EM101",    # structured message/exception codes use string literals by design
+    "EM102",    # f-string codes in structured exceptions
+    "N818",     # intentional names: MissingPack / PacksUnreadable / Unreadable
+    "N802",     # M() is the message constructor
+    "TRY300",   # moving return into else adds nesting against max-complexity=8
+    "TRY003",   # structured exception codes are passed at raise site by design
+]
+
+[lint.flake8-tidy-imports]
+banned-module-level-imports = ["cryptography"]
+
+[lint.flake8-tidy-imports.banned-api]
+"os.system".msg = "use subprocess.run(..., shell=False) via steps.run_step"
+"subprocess.getoutput".msg = "use subprocess.run(..., shell=False)"
+"subprocess.getstatusoutput".msg = "use subprocess.run(..., shell=False)"
+
+[lint.mccabe]
+max-complexity = 8

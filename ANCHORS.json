@@ -1,121 +1,34 @@
 {
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
-  "knobs_sha256": "b0877ab64c0d5b07400cbd195a59ced97a6f1cd82a0ccfde1824cb259327ba0f",
+  "knobs_sha256": "28a1bcd53e011a8a4c35c1470d07a8c3eaf9f7735474f250820747af4875d8bc",
   "local_scripts": {
-    "reflect-local/check_repo_gates.py": "ae6d2d81026fa0adcb3455749e72f9ae873843f853db319d96fc200583c3a15f",
-    "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
-    "reflect-local/measure_deploy.py": "8eadbe743cb25917a09408e95c5ad9df3e42cee1fe6a5b4e96ae421147241743",
-    "reflect-local/principles.json": "80fe03fdc39bfcd2b253430400faaa05b13c5032e006938e89bfbe35b7f50703"
+    "reflect-local/check_repo_gates.py": "169e6bd3fca0bf3ed465eac5ff744da1646a12e277cf17ece41c0903f4ca51c4",
+    "reflect-local/hook.py": "4d32a1c412dcea2fcecd328cf89753d8fed43025118dd377678370296424ecf3",
+    "reflect-local/measure_deploy.py": "05057b25dcd9b51f168f06af2047700ecad66795e52df2189be99e25248ebceb",
+    "reflect-local/principles.json": "19046de1749ec2287039a9dc7332a75e392406ba522a958bafd77d3051791204"
   },
-  "lock_core": true,
-  "off_gates": [
-    "check_ab.py",
-    "check_locks.py",
-    "check_pins.py",
-    "check_world.py",
-    "doctor.py"
-  ],
   "policy_files": {
-    "invariants.json": "7b936228fb97e2875e20fe28ed12984565779da5132f53c08f1aeb35d61139f7",
-    "secrets.json": "e9f2b9bfdba1316dbfc65447ed351fac91972371272ed7c3d737729b27f4823e"
-  },
-  "principles": {
-    "no_principles": false,
-    "principles_md_sha256": "51be55bea0cdafb2fbe068d651c1b47aa948ed23dc6e0a9b58f92cb06de0ac64"
+    "reflect-local/ruff.toml": "63e817576b8d243014ef85084d10f1b183658c093aa6ad7754e1caa6e38617d1",
+    "secrets.json": "c3b9c420eadc2bfbeca3ab6f36e00cf94185c4c8a6bed40c4a74fafb559d38e5"
   },
   "questions": {
-    "questions/01-hedge-effective-not-dead.md": {
-      "body_sha256": "1ae37d8186df440d67281625c6aeec9bb13d99dc26a0045596e4b174bcc76ba8",
-      "settling": "`python3 -c \"import time,urllib.error,urllib.request,sys;mw=open('site-root/middleware.js',encoding='utf-8').read();closed='status: 403' in mw and 'HEDGE_DELAY_MS' in mw;exec('try:\\n ok=all((lambda t0:(urllib.request.urlopen(\\\"https://isui.ren/repo/Octave/\\\",timeout=45).status==200 and time.monotonic()-t0<10))(time.monotonic()) for _ in range(5))\\nexcept urllib.error.HTTPError as e:\\n ok=(e.code==403 and closed)\\nsys.exit(0 if ok else 1)')\"` -- rc=0 => 恢复开放时 5 次请求均 <10s 返回 200，或整改期按预期拦截为 403 且保留对冲代码；rc!=0 => 复现卡顿或整改期 403 守卫/对冲代码异常",
-      "sha256": "7f4c75d0c230ed066309203ddd6066b56e90e9b416a4f0340b17b31a75f12255",
-      "status": "resolved"
-    },
-    "questions/01-hedge-ineffective-in-code.md": {
-      "body_sha256": "47f8041571bc763b00b04b1cc1822f6f4640588bc3fddc754dfea9871312cb32",
-      "settling": "`python3 -c \"import sys;sys.exit(0 if 'HEDGE_DELAY_MS' in open('site-root/middleware.js',encoding='utf-8').read() else 1)\"` -- rc=0 => 对冲代码仍在线上且复测有效，本悬案结案；rc!=0 => 对冲代码已被删除，需重新评估。",
-      "sha256": "959453d7561b044489ee113006f5a9c029f92765647db37f5b9b7e92ae9d5f98",
-      "status": "resolved"
-    },
-    "questions/02-3d-triad-comfort-without-logo.md": {
-      "body_sha256": "46207e4806f436050dc34e14c8b31dd65521b9c514f81b5bce185bfc62061e64",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','all_eight_optical_seams']);r2=subprocess.run(['python3','reflect-local/check_repo_gates.py']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 8面视错觉接缝对齐与去标志底盘均成立; rc!=0 => 接缝断言或仓库守卫失败",
-      "sha256": "d1b23fe850f206238dc4cbb5a361328d372c934b8b52803e186104cbb91bc1c4",
-      "status": "resolved"
-    },
-    "questions/03-unified-directory-card-wall.md": {
-      "body_sha256": "ebff147ac95fac4927e7a8b9b991300dfdb481956b457de54c52f795fcc9f0ea",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['node','--check','site-root/middleware.js']);r2=subprocess.run(['python3','reflect-local/check_repo_gates.py']);r3=subprocess.run(['python3','zreflect/check_invariants.py']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 and r3.returncode==0 else 1)\"` -- rc=0 => 同页滚动指引布局、去 tayori 目录、/Bahnhof/ 退役重定向与仓库不变量全过; rc!=0 => 目录配置、边缘路由或守卫回归",
-      "sha256": "49bf09cc238589f15cc142ebf50bfcac75af6dbc1dd4c7a6c3a447f03d725296",
-      "status": "resolved"
-    },
-    "questions/04-open-source-commit-pulse.md": {
-      "body_sha256": "5bdc497f20d7b6946534c54e002c85d755da7f70e1056a2adabc5fef998c230b",
-      "settling": "不存在 -- 本票第一交付物：选定提交聚合链路与仓库范围并落地产物或边缘代理后，补充可复跑的构建/接口健康校验并确认 UI 展示清晰无噪音，随后将本问转为 resolved",
-      "sha256": "12e2ec32d6813856ef4440b5007b6bc7dfef3e129919e6d1a133ce435c81df21",
-      "status": "ready-for-human"
-    },
-    "questions/05-agpl-license-compliance.md": {
-      "body_sha256": "ef62e5680c6127663b18e21c84a347f882f09b09022e133b657b03bdd85b417c",
-      "settling": "`python3 zreflect/check_invariants.py && python3 reflect-local/check_repo_gates.py && bash web-ui/build.sh` -- rc=0 => 源码 SPDX 声明、Static-Contract `l2.1` (`licenses.json`) 与 `< 1 MiB` 产物均通过校验；rc!=0 => 元数据漂移或合规护栏损坏",
-      "sha256": "51aa3e25df5af4dcf0e5b36d501d6d15f5351a0385685f670183b6ad2b888877",
-      "status": "resolved"
-    },
-    "questions/06-rail-physics-triad-encounters.md": {
-      "body_sha256": "e6437e3de11e8729a0dc7cf70d81aa0962a61c067ff22292785b123c7102fd85",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','rigid_stone_orbs']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','encounter_emits']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 刚体石球轨道无形变无NaN与偶遇同色爱心单测全过; rc!=0 => 轨道物理或偶遇逻辑回归",
-      "sha256": "322d0cef9c1b804b5acd486db67bb7691bc8523dc8f123f212f3a076b481ff4f",
-      "status": "resolved"
-    },
-    "questions/07-geolocation-solar-monochrome-lighting.md": {
-      "body_sha256": "296b7727d6c300b9713d2b48995a9216458c54c70267903631250fbb4d7c4635",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','solar::tests']);r2=subprocess.run(['node','--check','site-root/edge-functions/api/geo.js']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 跨经纬日落/极昼极夜/夜间月色与边缘geo接口均通过; rc!=0 => 日照算法或/api/geo异常",
-      "sha256": "83b0d0d0e535dc6e42f1353839c3497b25505334bc111b6d8b4e10c565a452e2",
-      "status": "resolved"
-    },
-    "questions/08-grayscale-flora-signs-and-micro-physics.md": {
-      "body_sha256": "7e60c0a7f9938c8e87c8b68c54d38821c3296cb3b8711d0f5c8a8e49d1c78c1e",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','excited_props_converge']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','tower_geometry_uses_strict_achromatic']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 严格灰白小品、水池火盆生成与弹簧阻尼收敛均成立; rc!=0 => 灰阶纪律或阻尼稳态破坏",
-      "sha256": "aeffd15d719db27103232fe1cb70a0eb3df987947ccbdfadd9adbf8f6c4f9b5b",
-      "status": "resolved"
-    },
-    "questions/09-wall-carved-inscriptions-and-zoom.md": {
-      "body_sha256": "14122dcfabcd4152d22f8a97ac2541dcf35505545b21bb385a7b1e3ebdeddccc",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','projected_plaques_hit_test']);r2=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','engine_lifecycle_switches_faces']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 else 1)\"` -- rc=0 => 石刻投影命中、放大退回状态机与Source贴合链路成立; rc!=0 => 墙刻投影或检视状态机回归",
-      "sha256": "c16cce076db1743359cfd8481d378be6960abd28fafdf2cf7bb93183b41d44c4",
-      "status": "resolved"
-    },
-    "questions/10-orb-shatter-spellcard-puzzle.md": {
-      "body_sha256": "82bd043e27b6718d27ac5bdbc91bf0ea6ef9562ff41b2fa7aa1929f3cbfbf01b",
-      "settling": "`cargo test --manifest-path web-rust/Cargo.toml --release && bash web-ui/build.sh` -- rc=0 => 碎球与符卡单测及前端构建通过; rc!=0 => 碎球物理或符卡产物回归",
-      "sha256": "daad9d250bd3191fe379d06f599011e0f72808227f49001b039fd4af5a973683",
-      "status": "resolved"
-    },
-    "questions/11-hidden-stdin-llm-markdown-shell.md": {
-      "body_sha256": "9504ad048cc9f6405c300e54a5986d79b12bd82083b345e796bafd0daeb8c74a",
-      "settling": "`bash web-ui/build.sh` -- rc=0 => 隐藏终端与交互目录通过构建及 < 1 MiB 上限校验; rc!=0 => 前端构建或合规打包失败",
-      "sha256": "b7850abe9211e986d85588cfdc00fbdafc996057d75763c089e10b6102ce9ca2",
-      "status": "resolved"
-    },
-    "questions/13-v9-pathfinding-seed202-visibility.md": {
-      "body_sha256": "39c24d5a37d39ee47c1666d7d059adf45a6aa75be9df6c8f1ffc3899e3d1336f",
-      "settling": "`python3 -c \"import subprocess,sys;r1=subprocess.run(['cargo','test','--manifest-path','web-rust/Cargo.toml','--release']);r2=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--all-targets','--','-D','warnings']);r3=subprocess.run(['cargo','clippy','--manifest-path','web-rust/Cargo.toml','--target','wasm32-unknown-unknown','--','-D','warnings']);sys.exit(0 if r1.returncode==0 and r2.returncode==0 and r3.returncode==0 else 1)\"` -- rc=0 => 全部 13 条寻路/几何/物理单测与 native/wasm32 零告警检查通过; rc!=0 => 寻路或渲染构建退化",
-      "sha256": "ba018d4326ed0720767cdd25c8e99c83033ff0f58082abb1d44687733890d79f",
-      "status": "resolved"
-    },
-    "questions/14-retire-blog-keep-repo-index.md": {
-      "body_sha256": "24e9dd63ae282ce826881efc46eeb08be0fac76081d3aab4339956d95257e0ee",
-      "settling": "`python3 -c \"import subprocess,sys;cmds=[['node','--check','site-root/middleware.js'],['node','--test','scripts/repo-index/test.mjs'],['python3','reflect-local/check_repo_gates.py'],['python3','zreflect/check_invariants.py']];sys.exit(0 if all(subprocess.run(c).returncode==0 for c in cmds) else 1)\"` -- rc=0 => 边缘中间件、/repo/ 静态生成器单测、仓库守卫与不变量全部通过; rc!=0 => /repo/ 构造、退役重定向或守卫回归",
-      "sha256": "2e40e695f7e5b3159f2656c0b29706f56bc7eadfb7173a7ea0ec471d77467e21",
-      "status": "resolved"
-    }
+    "questions/01-hedge-effective-not-dead.md": "242960cdb8c573beab087703082a1aa14b07ac16b7bc93eebe2501783c2bb7ef",
+    "questions/01-hedge-ineffective-in-code.md": "5709b46213545e8c3b380a33f090e2ddb57b1208cce3473c547d980c582f49ca",
+    "questions/02-3d-triad-comfort-without-logo.md": "f3b11dcd66e6548595e0aefa7e7280522843bc6daa4fb282c086def8a7d1be05",
+    "questions/03-unified-directory-card-wall.md": "cfeb12525903b55831e02f6ed35460ae5e9e8293d2e8878a3f0bccc1c4352530",
+    "questions/04-open-source-commit-pulse.md": "3c9fd5f96eb58705468b340a8943b2c793a2df25aee2aec02db5dd6b11f81aae",
+    "questions/05-agpl-license-compliance.md": "18c8ebaf37b71c62db5cdca905fe3111b3479a2d9a3dff407cad96e4947bc0f9",
+    "questions/06-rail-physics-triad-encounters.md": "b6e5203e93b1b654215941ef3c3179674aedfbcf563c47b3cbe68d5e1c4cc247",
+    "questions/07-geolocation-solar-monochrome-lighting.md": "4890d274b820708335ded7b1b37fadbd6ebbb1a810d4a75e67a428a1aa110340",
+    "questions/08-grayscale-flora-signs-and-micro-physics.md": "ba83ee231b8abd700664fd411ef4fcf036aa708a2be5effbeaf4df981d45f8a3",
+    "questions/09-wall-carved-inscriptions-and-zoom.md": "3f8890367a74b423126c735b77df9585bbaa502cfcade3d4dc522669211b4bd7",
+    "questions/10-orb-shatter-spellcard-puzzle.md": "4590610ff25bbf4204f36def41616d216018f87f8ef3b27aa87b8d9f15076ba5",
+    "questions/11-hidden-stdin-llm-markdown-shell.md": "328aee44ff5f0186c9539bf44affcc3f08b608ffdc57b40e1146f72b91e1b292",
+    "questions/13-v9-pathfinding-seed202-visibility.md": "d46adddbd609187cd6f0084b13d7e761828372f481aed51f29ae79ba5eac78d4",
+    "questions/14-retire-blog-keep-repo-index.md": "a4fad0c6dd4d592f3e70f78da6db5f9cb6331665d3c886feb494a8ec945ab3a8"
   },
-  "questions_dir": "questions",
   "repo": "ArchivalEra/isui.ren-heart",
   "revoked_ids": [],
   "schema": 2,
-  "suite_seq": 34,
-  "suite_tree_sha256": "eb77f2450f77a38e7dabcaedbaeef758b748e56e66eff735e7b78f55a9a8e0b0",
-  "upstream_ref": "refs/heads/main",
-  "upstream_repo": "ArchivalEra/Einfacht",
-  "upstream_workflow": "ArchivalEra/Einfacht/.github/workflows/attest-suite.yml"
+  "suite_tree_sha256": "cafe584b17c1a53711d8459fd1086d6b7e7637d227aed8735aa415aae34673b0"
 }

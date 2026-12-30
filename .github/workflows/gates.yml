@@ -1,4 +1,4 @@
-# Einfacht Trust v2 CI gate entry point (facts, seal, registry, ruff, mypy, harness).
+# Einfacht Trust v2 CI gate entry point (facts, seal, harness, ruff, mypy).
 name: gates
 
 on:
@@ -33,23 +33,21 @@ jobs:
 
       - name: Install Trust v2, lint & frontend dependencies
         run: |
-          python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
+          python3 -m pip install --quiet cryptography 'ruff==0.17.8' 'mypy==2.5.0'
           cd web-ui && npm ci
 
-      - name: Trust v2 seal, registry & commit/start-of-work gates
+      - name: Trust v2 seal & harness gates
         run: |
           set -euo pipefail
           python3 zreflect/trust.py --verify-seal
-          python3 zreflect/registry.py --gates >/dev/null
-          python3 zreflect/registry.py --selftest-modules >/dev/null
-          python3 zreflect/facts.py --check
-          python3 zreflect/registry.py --run commit --all
-          python3 zreflect/registry.py --run start-of-work --all
+          python3 zreflect/harness.py --gates
+          python3 zreflect/harness.py --selftest-modules
+          python3 zreflect/harness.py --run-all
 
       - name: Static checks (ruff + mypy)
         run: |
           set -euo pipefail
-          python3 -m ruff check .
+          python3 -m ruff check --config reflect-local/ruff.toml .
           python3 -c "import glob,os,subprocess,sys; os.environ['MYPYPATH']='zreflect'; files=sorted(glob.glob('zreflect/*.py'))+sorted(glob.glob('reflect-local/*.py')); sys.exit(subprocess.run([sys.executable,'-m','mypy']+files+['--check-untyped-defs','--ignore-missing-imports','--no-error-summary']).returncode)"
 
       - name: Platform selftest harness

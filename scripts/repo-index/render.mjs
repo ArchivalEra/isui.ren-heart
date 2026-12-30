@@ -491,6 +491,7 @@ export function renderRepoPage({ items, generatedAt }) {
       <nav class="nav-links" aria-label="Primary destinations">
         <a href="/heart/">/heart/</a>
         <a href="/repo/" class="is-current">/repo/</a>
+        <a href="/tool/">/tool/</a>
         <a href="/Mijo/">/Mijo/</a>
         <a href="https://github.com/ArchivalEra" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>

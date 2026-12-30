@@ -38,7 +38,7 @@ jobs:
           node-version: 22
 
       - name: Install Trust v2 & lint dependencies
-        run: python3 -m pip install --quiet cryptography 'ruff==0.17.3' 'mypy==1.13.0'
+        run: python3 -m pip install --quiet cryptography 'ruff==0.17.8' 'mypy==2.5.0'
 
       - name: Run checks
         id: checks
@@ -58,17 +58,14 @@ jobs:
           python3 zreflect/trust.py --verify-seal > /tmp/seal.log 2>&1
           record 'zreflect-seal' 'trust.py --verify-seal' "$?" /tmp/seal.log
 
-          python3 zreflect/registry.py --run commit --all > /tmp/gates-commit.log 2>&1
-          record 'zreflect-commit-gates' 'registry.py --run commit --all' "$?" /tmp/gates-commit.log
-
-          python3 zreflect/registry.py --run start-of-work --all > /tmp/gates-sow.log 2>&1
-          record 'zreflect-sow-gates' 'registry.py --run start-of-work --all' "$?" /tmp/gates-sow.log
+          python3 zreflect/harness.py --run-all > /tmp/gates-all.log 2>&1
+          record 'zreflect-gates' 'harness.py --run-all' "$?" /tmp/gates-all.log
 
           python3 zreflect/harness.py > /tmp/harness.log 2>&1
           record 'harness-selftest' 'zreflect/harness.py' "$?" /tmp/harness.log
 
-          python3 -m ruff check . > /tmp/ruff.log 2>&1
-          record 'ruff-check' 'ruff check .' "$?" /tmp/ruff.log
+          python3 -m ruff check --config reflect-local/ruff.toml . > /tmp/ruff.log 2>&1
+          record 'ruff-check' 'ruff check --config reflect-local/ruff.toml .' "$?" /tmp/ruff.log
 
           python3 -c "import glob,os,subprocess,sys; os.environ['MYPYPATH']='zreflect'; files=sorted(glob.glob('zreflect/*.py'))+sorted(glob.glob('reflect-local/*.py')); sys.exit(subprocess.run([sys.executable,'-m','mypy']+files+['--check-untyped-defs','--ignore-missing-imports','--no-error-summary']).returncode)" > /tmp/mypy.log 2>&1
           record 'mypy-check' 'mypy zreflect reflect-local' "$?" /tmp/mypy.log

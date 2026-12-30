@@ -945,6 +945,74 @@ export async function middleware(context) {
 		}
 	}
 
+	// Normalize /tool -> /tool/ and reverse-proxy /tool/* to GitHub Pages
+	// (ArchivalEra/isui.ren-tool). Internal links/assets are relative (./, ../),
+	// so upstream HTML and 404.html are streamed through without rewriting.
+	if (url.pathname === "/tool") {
+		const redirectUrl = new URL(request.url);
+		redirectUrl.pathname = "/tool/";
+		return Response.redirect(redirectUrl.toString(), 301);
+	}
+
+	if (url.pathname.startsWith("/tool/")) {
+		if (request.method === "OPTIONS") {
+			return new Response(null, {
+				status: 204,
+				headers: {
+					"Access-Control-Allow-Origin": "*",
+					"Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+					"Access-Control-Allow-Headers": "*",
+					"Access-Control-Max-Age": "86400",
+				},
+			});
+		}
+
+		const rest = url.pathname.slice("/tool/".length);
+		const upstreamUrl = `https://archivalera.github.io/isui.ren-tool/${rest}${url.search}`;
+
+		try {
+			const upstreamResp = await fetch(upstreamUrl, {
+				method: request.method,
+				headers: {
+					"User-Agent":
+						request.headers.get("user-agent") || "EdgeOne-ToolProxy/1.0",
+					Accept: request.headers.get("accept") || "*/*",
+				},
+			});
+
+			const headers = new Headers(upstreamResp.headers);
+			// Runtime may decompress upstream responses before handing us the body.
+			headers.delete("content-encoding");
+			headers.delete("content-length");
+			headers.set("Access-Control-Allow-Origin", "*");
+
+			const contentType = (
+				upstreamResp.headers.get("content-type") || ""
+			).toLowerCase();
+			const isHtml =
+				contentType.includes("text/html") || /\.html?$/i.test(url.pathname);
+
+			if (upstreamResp.status === 404) {
+				headers.set("Cache-Control", "public, max-age=60");
+			} else if (isHtml) {
+				headers.set("Cache-Control", "public, max-age=60, s-maxage=300");
+			} else {
+				headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
+			}
+
+			const body =
+				upstreamResp.status === 204 || upstreamResp.status === 304
+					? null
+					: upstreamResp.body;
+			return new Response(body, { status: upstreamResp.status, headers });
+		} catch (err) {
+			return new Response(`EdgeOne Proxy Error: ${err.message}`, {
+				status: 502,
+				headers: { "Content-Type": "text/plain; charset=utf-8" },
+			});
+		}
+	}
+
 	return next();
 }
 
@@ -956,6 +1024,8 @@ export const config = {
 		"/api/mp-ticket",
 		"/repo",
 		"/repo/:path*",
+		"/tool",
+		"/tool/:path*",
 		// matcher 只接受字面路径与 `:path*` 这类简单通配（不支持正则字符类，
 		// 写了会让整份 config 失效）。大小写无关的判断放在处理函数里：
 		// 下面两条覆盖小写与规范写法，其余大小写变体由 edgeone.json 的精确

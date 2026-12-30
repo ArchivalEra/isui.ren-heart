@@ -1,7 +1,11 @@
 [
   {
     "id": "repo_contracts_hold",
-    "text": "edgeone.json, web-ui config/base, required site-root assets, and retired-file bans stay green.",
-    "cmd": "python3 zreflect/registry.py --enforce check_repo_gates.py"
+    "text": "edgeone.json, web-ui config/base, required site-root assets, middleware/workflow invariants, and retired-file bans stay green.",
+    "steps": [
+      {
+        "argv": ["{python}", "reflect-local/check_repo_gates.py"]
+      }
+    ]
   }
 ]
