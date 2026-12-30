@@ -1,0 +1,1 @@
+{"url":"工具包/index.html","title":"工具包","section":"","body":"\n# 工具包\n\n独立运行的小工具入口，以下链接均为非站内 SPA 的独立工具页。\n\n| 工具 | 入口 | 说明 |\n| :--- | :--- | :--- |\n| 自定义题库 | [打开工具](https://isui.ren/repo/S26-1_202703/工具包/自定义题库/) | 统一离线题库工具：支持本地导入/拖入 `.jsonl` 题库文件，支持离线 KaTeX 矩阵公式、base64 电路图、表格与代码块渲染（当前未预置内置题库） |\n","symbols":{"env":null,"packs":[],"ctx":"index.md","termKeys":[]}}

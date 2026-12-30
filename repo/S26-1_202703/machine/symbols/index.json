@@ -1,0 +1,6 @@
+{
+  "note": "全站符号系统机器目录：课程通过 courseEnv 解析包链（+ 表示叠加，后者覆盖前者）；页面 frontmatter 的 pins/exclusions 见单页 JSON 的 symbols 字段。",
+  "courseEnv": {},
+  "buildPhases": [],
+  "packs": {}
+}

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202703/" data-nav-path="assets/nav-structure.json?v=564eb28e1e" data-pages-path="assets/site-pages.json?v=4e7cb9706b">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="S26-1_202703 本地 JSONL 自定义题库检索工具，支持选择/拖入本地 .jsonl 文件，内置离线 KaTeX 与电路图渲染。">
+  <meta name="page-ver" content="0655082387">
+  <meta name="machine-hash" content="d01db0bb02b7c6ff">
+  <title>自定义题库 | S26-1_202703</title>
+  <script>
+  /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
+  (function () {
+    try {
+      var root = document.documentElement;
+      var m = localStorage.getItem("theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      root.setAttribute("data-theme", m === "dark" ? "dark" : "light");
+      var hue = localStorage.getItem("theme-hue");
+      if (hue !== null && /^\d+$/.test(hue)) {
+        root.style.setProperty("--hue", hue);
+        root.style.setProperty("--primary-h", hue);
+      }
+      // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
+      // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
+      var fs = localStorage.getItem("site-font-size");
+      if (fs !== null && /^\d+$/.test(fs)) {
+        root.style.fontSize = fs + "px";
+        root.style.setProperty("--base-font-size", fs + "px");
+      }
+    } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+  })();
+  </script>
+  <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=c6d73fb51f" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=782e683bdf">
+  <link rel="stylesheet" href="../../工具包/自定义题库/tool.css?v=6b026cf1dd">
+  <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
+  <link rel="icon" type="image/webp" href="../../assets/favicon/favicon.webp">
+  <link rel="apple-touch-icon" href="../../assets/favicon/apple-touch-icon.webp">
+</head>
+<body data-site-path="工具包/自定义题库/" data-slash-owner="tool">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="site-shell">
+    <!-- Left Column: Full-Height Sidebar (整列导航栏) -->
+    <aside class="m3-drawer" id="m3-drawer">
+      <div class="drawer-header-brand">
+        <a href="../../" class="sidebar-brand">
+          <img class="site-title-icon" src="../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
+          <span class="sidebar-brand-text">S26-1_202703</span>
+        </a>
+        <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-header-toolbar">
+        <span class="drawer-section-title">课程导航目录</span>
+        <button class="drawer-action-btn" id="toggle-all-groups-btn" title="一键收起或展开所有课程分类">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="toggle-all-text">全部收起</span>
+        </button>
+      </div>
+
+      <div class="drawer-nav-scroll-area">
+        <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="课程总览/">
+            <a href="../../课程总览/" data-path="课程总览/" class="drawer-nav-link">
+              <span>课程总览</span>
+            </a>
+          </li><li class="drawer-nav-item " data-node-id="符号总览/">
+            <a href="../../符号总览/" data-path="符号总览/" class="drawer-nav-link">
+              <span>符号总览</span>
+            </a>
+          </li><li class="drawer-nav-group  expanded" data-node-id="工具包/">
+          <div class="nav-group-header ">
+            <a href="../../工具包/" data-path="工具包/" class="drawer-nav-link"><span>工具包</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工具包" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item active" data-node-id="工具包/自定义题库/">
+            <a href="../../工具包/自定义题库/" data-path="工具包/自定义题库/" class="drawer-nav-link">
+              <span>自定义题库</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li></ul>
+      </div>
+
+      <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
+    </aside>
+
+    <!-- Right Column: Main Content Column (主内容列) -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="m3-top-app-bar">
+        <div class="top-bar-left">
+          <button class="m3-icon-btn" id="drawer-toggle" aria-label="展开/收起侧边栏" title="展开/收起侧边栏">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <a href="../../" class="top-bar-mobile-title">
+            <span>S26-1_202703</span>
+          </a>
+          <nav class="top-bar-breadcrumbs" aria-label="当前路径">
+            <a href="../../工具包/" data-path="工具包/">工具包</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><span class="current-crumb" aria-current="page">自定义题库</span>
+          </nav>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="stale-top-indicator" id="stale-page-indicator" role="status" aria-live="polite" hidden>
+            <span class="stale-top-indicator__text">当前查看的是旧页面，点击右侧按钮刷新</span>
+            <button class="m3-icon-btn stale-top-indicator__btn" id="stale-refresh-btn" type="button" aria-label="更新页面" title="原地更新最新模块">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+          <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Palette Popover -->
+          <div class="palette-popover" id="palette-popover">
+            <div class="palette-header">
+              <span class="palette-title">主题强调色调色盘</span>
+              <button class="palette-reset-btn" id="palette-reset-btn" title="重置为默认色">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <div class="palette-current-row">
+              <span class="palette-hue-badge" id="palette-hue-badge">Hue 248°</span>
+              <div class="palette-color-dot" id="palette-color-dot"></div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">明暗</span>
+              <div class="palette-mode-switch" role="group" aria-label="明暗主题">
+                <button class="palette-mode-btn" data-theme-set="light" title="浅色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span>浅色</span>
+                </button>
+                <button class="palette-mode-btn" data-theme-set="dark" title="深色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">色相微调 (0° - 360°)</span>
+              <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
+            </div>
+            <!-- 字号（2026-10-29 站长定案）：全站缩放。站内所有尺寸都用 rem，
+                 所以改 html 的 font-size 一处即全站生效——正文、侧栏、代码块、
+                 连同公式字号一起缩放。范围与默认值参照 Octave-UI 的
+                 ThemeManager（12–20px，默认 16）。 -->
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">
+                字号 <span class="palette-font-sample" id="font-sample">Aa</span>
+                <span class="palette-font-value" id="font-size-value">16px</span>
+              </span>
+              <input type="range" min="14" max="25" step="1" value="16" class="palette-slider" id="font-size-slider">
+            </div>
+            <div>
+              <div class="palette-swatches-title">预设配色</div>
+              <div class="palette-swatches-grid">
+                <button class="palette-swatch-item" data-hue="315" title="经典粉紫">
+                  <span class="palette-swatch-dot" style="background: hsl(315, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">粉紫</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="280" title="紫罗兰">
+                  <span class="palette-swatch-dot" style="background: hsl(280, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">紫罗兰</span>
+                </button>
+                <button class="palette-swatch-item active" data-hue="248" title="学术深蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(248, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">深蓝</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="205" title="天青蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(205, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">天青</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="150" title="翡翠绿">
+                  <span class="palette-swatch-dot" style="background: hsl(150, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">翡翠</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="75" title="琥珀黄">
+                  <span class="palette-swatch-dot" style="background: hsl(75, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">琥珀</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="30" title="晚霞橙">
+                  <span class="palette-swatch-dot" style="background: hsl(30, 80%, 48%);"></span>
+                  <span class="palette-swatch-name">晚霞</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="355" title="绯红">
+                  <span class="palette-swatch-dot" style="background: hsl(355, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">绯红</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="182" title="青碧">
+                  <span class="palette-swatch-dot" style="background: hsl(182, 75%, 42%);"></span>
+                  <span class="palette-swatch-name">青碧</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="335" title="玫瑰红">
+                  <span class="palette-swatch-dot" style="background: hsl(335, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">玫瑰</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="225" title="靛蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(225, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">靛蓝</span>
+                </button>
+                <button class="palette-swatch-item" id="palette-random-btn" title="随机配色">
+                  <span class="palette-swatch-dot palette-swatch-mosaic"></span>
+                  <span class="palette-swatch-name">随机</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="m3-icon-btn" id="search-toggle" aria-label="全站搜索" title="全站搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- 全站搜索面板（点击顶栏放大镜展开；ESC 或点外部关闭） -->
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner" role="dialog" aria-modal="true" aria-label="全站搜索">
+          <div class="search-panel-head">
+            <svg class="search-panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="search-input" class="search-panel-input" placeholder="搜索知识点、例题、习题…" autocomplete="off" spellcheck="false">
+            <button class="m3-icon-btn" id="search-close" aria-label="关闭搜索" title="关闭（ESC）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="search-panel-body" id="search-results">
+            <p class="search-hint">输入关键词开始搜索。中文按字面子串匹配——搜「沙路法则」只出真正连着出现这四个字的地方；结果按相关度排序，回车打开第一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container">
+        <!-- Content Area -->
+        <main class="content-wrapper">
+          <article class="article-container">
+            
+            
+
+            <div class="article-content">
+              <div class="shirone-tool-qsearch" data-bank-mode="custom">
+  <a href="#results-heading" class="skip-link visually-hidden">跳到题目列表</a>
+
+  <div class="page-header">
+    <div>
+      <h1 id="bank-title">自定义题库</h1>
+      <p class="subtitle" id="bank-subtitle">未载入题库 · 请选择或拖入 .jsonl 文件</p>
+    </div>
+    <div class="bank-actions">
+      <label class="builtin-select-wrap" for="builtin-bank-select" hidden>
+        <span class="visually-hidden">选择内置题库</span>
+        <select id="builtin-bank-select" name="builtin-bank" class="scope-select builtin-select" aria-label="选择内置题库">
+          <option value="">选择内置题库…</option>
+        </select>
+      </label>
+      <input id="file-input" type="file" accept=".jsonl,application/x-ndjson" hidden />
+      <button type="button" class="btn" id="download-bank-btn" hidden>下载题库 (.jsonl)</button>
+      <button type="button" class="btn" id="export-anki-btn" hidden>导出 Anki (.txt)</button>
+      <button type="button" class="btn" id="import-btn">导入题库 (.jsonl)</button>
+      <button type="button" class="btn" id="reset-btn" hidden>清空题库</button>
+    </div>
+  </div>
+
+  <section class="panel" aria-label="题库检索控制">
+    <search>
+      <form id="search-form">
+        <div class="search-row">
+          <div class="search-box">
+            <label for="query" class="visually-hidden">搜索题目关键词</label>
+            <input
+              id="query"
+              class="search-input"
+              type="search"
+              aria-describedby="search-hint"
+              placeholder="输入题号、关键词或空格分词（全角/半角/小数/分数自动对齐）"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              enterkeyhint="search"
+              spellcheck="false"
+            />
+            <button type="button" class="clear-btn" id="clear-btn" hidden>清空</button>
+          </div>
+          <label class="scope-wrap" for="mode">
+            <span class="visually-hidden">搜索范围</span>
+            <select id="mode" class="scope-select">
+              <option value="all">搜全部字段</option>
+              <option value="question">只搜题干</option>
+              <option value="answer">只搜答案</option>
+            </select>
+          </label>
+        </div>
+        <div class="controls">
+          <div class="chips" id="type-chips" role="group" aria-label="题型筛选"></div>
+          <div class="chips display-chips" id="display-chips" role="group" aria-label="按需显示控制"></div>
+          <p class="hint" id="search-hint">
+            快捷键 <span class="kbd">/</span> 搜题 · <span class="kbd">Ctrl</span>/<span class="kbd">⌘</span>+<span class="kbd">K</span> 搜全站 · <span class="kbd">Esc</span> 清空 · 支持拖入 .jsonl
+          </p>
+        </div>
+      </form>
+    </search>
+  </section>
+
+  <details class="spec-card" id="jsonl-spec" open>
+    <summary class="spec-summary">JSONL 题库格式规范与示例（UTF-8，每行一题，仅本地解析不上传）</summary>
+    <div class="spec-body">
+      <p class="spec-lead">采用国际通用 <code>.jsonl</code>（JSON Lines）格式，每行一个独立 JSON 对象，无外层数组，禁未知字段。支持 <code>LaTeX</code> 矩阵/公式（本地离线 KaTeX）、图片与电路图（<code>![alt](src)</code>，兼容相对路径 / HTTPS / <code>data:image/webp</code> / <code>data:image/svg+xml</code>）、Markdown 表格与代码块。</p>
+      <div class="spec-table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr><th>字段</th><th>必填</th><th>类型 / 约束</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>是</td><td>稳定唯一字符串（<code>^[A-Za-z0-9][A-Za-z0-9._-]*$</code>）</td></tr>
+            <tr><td><code>type</code></td><td>是</td><td><code>"single"</code> | <code>"multi"</code> | <code>"boolean"</code> | <code>"fill"</code> | <code>"short"</code> | <code>"calc"</code></td></tr>
+            <tr><td><code>question</code></td><td>是</td><td>非空字符串（支持 <code>$...$</code>、<code>$$...$$</code>、<code>![alt](src)</code>、表格、代码块）</td></tr>
+            <tr><td><code>choices</code></td><td>客观题必填</td><td>字符串数组（至少 2 项）；<code>boolean</code> 固定 <code>["正确","错误"]</code>；主观题可省略或 <code>[]</code></td></tr>
+            <tr><td><code>answer</code></td><td>是</td><td>客观题为 0-based 升序整数数组；<code>fill</code> / <code>short</code> / <code>calc</code> 为非空答案字符串</td></tr>
+            <tr><td><code>category</code></td><td>是</td><td>分类字符串（可为空串 <code>""</code>）</td></tr>
+            <tr><td><code>hints</code> / <code>explanation</code> / <code>review</code></td><td>否</td><td>可选扩展（默认收起，支持单题与全局按需显示）：提示字符串数组、完整解答、复盘</td></tr>
+            <tr><td><code>source</code> / <code>tags</code></td><td>否</td><td>可选扩展：出处溯源、标签数组</td></tr>
+            <tr><td><code>duplicates</code> / <code>examOnly</code> / <code>altAnswers</code></td><td>否</td><td>可选扩展：合并计数、仅考试标记、备选答案（客观题 <code>number[][]</code> / 主观题 <code>string[]</code>）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre class="spec-code"><code id="jsonl-example">{"id":"demo-0001","type":"single","question":"当 $t$ 满足什么条件时，矩阵 $$A=\\begin{pmatrix}1&amp;4&amp;0\\\\0&amp;2&amp;4\\\\0&amp;t&amp;3\\end{pmatrix}$$ 可逆？","choices":["$t \\neq 1.5$","$t = 1.5$","$t \\neq 2$","$t = 2$"],"answer":[0],"category":"工程数学示例","tags":["矩阵","可逆"],"source":"demo/matrix","hints":["方阵可逆 $\\iff \\det A \\neq 0$，按第 1 列展开。"],"explanation":"按第 1 列展开：$\\det A = 1\\cdot(2\\times 3 - 4t) = 6 - 4t \\neq 0 \\implies t \\neq 1.5$。","review":"选零元最多的行/列展开可快速降阶。"}
+{"id":"demo-0002","type":"multi","question":"以下哪些矩阵性质一定成立？","choices":["$(AB)^{\\mathrm{T}}=B^{\\mathrm{T}}A^{\\mathrm{T}}$","$AB=BA$","$R(A)=R(A^{\\mathrm{T}})$","$(AB)^{-1}=A^{-1}B^{-1}$"],"answer":[0,2],"category":"工程数学示例","tags":["矩阵","转置"],"hints":["注意乘法转置与求逆均需反序。"],"explanation":"乘积转置反序成立且 $R(A)=R(A^{\\mathrm{T}})$；一般不满足交换律，$(AB)^{-1}=B^{-1}A^{-1}$。"}
+{"id":"demo-0003","type":"boolean","question":"地球是太阳系中距离太阳最近的行星。","choices":["正确","错误"],"answer":[1],"category":"通识示例","explanation":"水星是距离太阳最近的行星。"}
+{"id":"demo-0004","type":"fill","question":"二阶行列式 $\\begin{vmatrix}1&amp;2\\\\3&amp;4\\end{vmatrix}=$ ____。","choices":[],"answer":"$-2$","altAnswers":["-2"],"category":"工程数学示例","tags":["行列式"],"hints":["主对角线乘积减副对角线乘积。"],"explanation":"$1\\times 4 - 2\\times 3 = -2$。"}
+{"id":"demo-0005","type":"short","question":"简述互斥事件与相互独立事件的核心区别。","choices":[],"answer":"互斥看交集为空（$AB=\\varnothing$），独立看概率乘积（$P(AB)=P(A)P(B)$）。","category":"概率示例","tags":["概率论"],"explanation":"正概率事件互斥时 $P(AB)=0\\neq P(A)P(B)$，反而是强相关而非独立。"}
+{"id":"demo-0006","type":"calc","question":"如图所示直流串联回路，$U_S = 12\\,\\text{V}$，$R_1 = 2\\,\\Omega$，$R_2 = 4\\,\\Omega$，求回路电流 $I$。\n![示例回路：US=12V 与 R1=2Ω、R2=4Ω 串联](data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20120%22%20width%3D%22320%22%20height%3D%22120%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22320%22%20height%3D%22120%22%20fill%3D%22%23ffffff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111827%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M50%2040%20V25%20H120%20M180%2025%20H270%20V40%20M270%2080%20V95%20H50%20V80%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2260%22%20r%3D%2220%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2215%22%20width%3D%2260%22%20height%3D%2220%22%2F%3E%3Crect%20x%3D%22260%22%20y%3D%2240%22%20width%3D%2220%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20fill%3D%22%23111827%22%3E%3Ctext%20x%3D%2246%22%20y%3D%2256%22%3E%2B%3C%2Ftext%3E%3Ctext%20x%3D%2247%22%20y%3D%2274%22%3E%E2%88%92%3C%2Ftext%3E%3Ctext%20x%3D%228%22%20y%3D%2264%22%3E12V%3C%2Ftext%3E%3Ctext%20x%3D%22133%22%20y%3D%2252%22%3ER1=2%CE%A9%3C%2Ftext%3E%3Ctext%20x%3D%22208%22%20y%3D%2264%22%3ER2=4%CE%A9%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E)","choices":[],"answer":"$2\\,\\text{A}$","category":"电路原理示例","tags":["KVL","欧姆定律"],"source":"demo/circuit","hints":["先算两电阻串联的总电阻 $R=R_1+R_2$。"],"explanation":"总电阻 $R = 2 + 4 = 6\\,\\Omega$，由欧姆定律得 $$I = \\frac{U_S}{R_1 + R_2} = \\frac{12}{6} = 2\\,\\text{A}.$$","review":"串联回路电流处处相等。"}</code></pre>
+      <div class="spec-actions">
+        <button type="button" class="btn btn-sm" id="copy-example-btn">复制示例 JSONL</button>
+        <button type="button" class="btn btn-sm" id="download-example-btn">下载示例 (.jsonl)</button>
+      </div>
+    </div>
+  </details>
+
+  <h2 id="results-heading" class="visually-hidden" tabindex="-1">搜索结果</h2>
+  <div class="status-bar">
+    <span id="status-bar"></span>
+    <span id="live-region" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></span>
+  </div>
+  <div class="results" id="results"></div>
+  <div class="load-more" id="load-more">
+    <button type="button" class="btn" id="load-more-btn" hidden>显示更多</button>
+  </div>
+
+  <dialog class="qbank-lightbox" id="fig-lightbox" closedby="any" aria-labelledby="fig-lightbox-caption">
+    <form method="dialog" class="qbank-lightbox-bar">
+      <span class="qbank-lightbox-caption" id="fig-lightbox-caption"></span>
+      <button type="submit" class="btn btn-sm" id="fig-lightbox-close">关闭</button>
+    </form>
+    <div class="qbank-lightbox-body">
+      <img id="fig-lightbox-img" alt="" />
+    </div>
+  </dialog>
+
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-box">松开以在本地载入题库（.jsonl）</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+            </div>
+
+            
+
+            <footer class="site-footer">
+              <p class="site-footer__legal">
+                © 2026 ArchivalEra ·
+                内容 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a> ·
+                主站代码 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> / 工具 <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="license noopener">MPL-2.0</a> ·
+                <a href="https://isui.ren/repo/S26-1_202703/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
+                <a href="https://github.com/ArchivalEra/S26-1_202703" target="_blank" rel="noopener">GitHub</a>
+              </p>
+              <p class="site-footer__disclaimer">
+                本站仅作个人学习整理，原题与教材版权归原权属方所有；工具均为纯本地离线运行，导入文件不会离开浏览器。
+              </p>
+            </footer>
+          </article>
+        </main>
+
+        <!-- Table of Contents -->
+        
+      </div>
+    </div>
+  </div>
+
+  <script>window.SHIRONE_READER_CONFIG={lang:"zh",staleCheck:{toolPathPattern:"(?:^|\\/)(?:工具包|%E5%B7%A5%E5%85%B7%E5%8C%85)\\/(?!index\\.html?$)[^/]+(?:\\/|$)"}};</script>
+  <script src="../../assets/app.js?v=54faf2052d" defer></script>
+  <script src="../../assets/katex/katex.min.js?v=62413c6678" defer></script>
+  <script src="../../工具包/自定义题库/tool.js?v=e64fb9f39c" defer></script>
+  
+  <script>(function(){
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=b28944c206",hp:"assets/plugins/site-helpers.js?v=53f4a21c40"};
+    var loaded={};
+    function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
+    function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
+    function addJs(rel){if(loaded[rel])return loaded[rel];loaded[rel]=new Promise(function(res){var s=document.createElement("script");s.defer=true;s.src=urlOf(rel);s.onload=res;s.onerror=res;document.body.appendChild(s);});return loaded[rel];}
+    function bootSearch(open){
+      if(window.__siteSearchLoaded){if(open&&window.__siteSearch&&window.__siteSearch.open)window.__siteSearch.open();return;}
+      window.__siteSearchWantOpen=window.__siteSearchWantOpen||!!open;
+      addCss(CFG.sc,"sc");addJs(CFG.sj);
+    }
+    var st=document.getElementById("search-toggle"),si=document.getElementById("search-input");
+    if(st)st.addEventListener("click",function(){if(!window.__siteSearchLoaded)bootSearch(true);});
+    if(si)si.addEventListener("focus",function(){if(!window.__siteSearchLoaded)bootSearch(false);});
+    document.addEventListener("keydown",function(e){
+      if(window.__siteSearchLoaded)return;
+      var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
+      var slashToSite=e.key==="/"&&!typing&&document.body.getAttribute("data-slash-owner")!=="tool";
+      if(slashToSite||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+    });
+    function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
+    var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
+    document.addEventListener("pointerover",onHover,{passive:true});
+    document.addEventListener("touchstart",onHover,{passive:true});
+    if(typeof requestIdleCallback==="function")requestIdleCallback(bootSpa,{timeout:2000});
+    else setTimeout(bootSpa,1500);
+    if((location.search||"").indexOf("helpers=1")>=0){try{if(new URLSearchParams(location.search).get("helpers")==="1")addJs(CFG.hp);}catch(_e){}}
+  })();</script>
+</body>
+</html>
