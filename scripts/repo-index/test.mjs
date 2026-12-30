@@ -78,7 +78,7 @@ test("mergeProjects enriches inventory entries with curated metadata and siteIco
     curated: [
       {
         name: "S26-1_202609",
-        title: "S26-1 课程知识库",
+        title: "S26-1_202609",
         summary: "Curated summary",
         technologies: ["Node.js", "KaTeX"],
         website: "https://isui.ren/repo/S26-1_202609/",
@@ -89,7 +89,7 @@ test("mergeProjects enriches inventory entries with curated metadata and siteIco
   });
 
   assert.equal(merged.length, 1);
-  assert.equal(merged[0].title, "S26-1 课程知识库");
+  assert.equal(merged[0].title, "S26-1_202609");
   assert.equal(merged[0].icon, "data:image/png;base64,SITE");
   assert.equal(merged[0].mirrorUrl, "/repo/S26-1_202609/");
 });

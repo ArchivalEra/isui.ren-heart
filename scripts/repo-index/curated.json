@@ -31,13 +31,23 @@
   },
   {
     "name": "S26-1_202609",
-    "title": "S26-1 课程知识库",
+    "title": "S26-1_202609",
     "summary": "2026 春季学期理工科课程知识库与高精度公式渲染阅读站。",
     "category": "app",
     "technologies": ["Node.js", "KaTeX", "Marked", "M3E"],
     "featured": true,
     "website": "https://isui.ren/repo/S26-1_202609/",
     "year": "2026"
+  },
+  {
+    "name": "S26-1_202703",
+    "title": "S26-1_202703",
+    "summary": "2027 春季学期课程知识库与静态阅读站。",
+    "category": "app",
+    "technologies": ["Node.js", "KaTeX", "Marked", "M3E"],
+    "featured": true,
+    "website": "https://isui.ren/repo/S26-1_202703/",
+    "year": "2027"
   },
   {
     "name": "Clouddrive-as-Origin",
