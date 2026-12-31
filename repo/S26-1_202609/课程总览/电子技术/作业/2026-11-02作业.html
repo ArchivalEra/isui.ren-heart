@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="page-ver" content="2a9c7e9c85">
+  <meta name="page-ver" content="b988b22cf1">
   <meta name="machine-hash" content="9b5d6b52b8dd56fc">
   <title>2026-11-02作业 | S26-1_202609</title>
   <script>
@@ -29,6 +29,10 @@
         root.style.fontSize = fs + "px";
         root.style.setProperty("--base-font-size", fs + "px");
       }
+      var rw = localStorage.getItem("shirone:article:reading-width");
+      if (rw === "default" || rw === "wide" || rw === "full") root.setAttribute("data-reading-width", rw);
+      if (localStorage.getItem("shirone:article:hide-sidebar") === "1") root.setAttribute("data-hide-sidebar", "1");
+      if (localStorage.getItem("shirone:article:hide-toc") === "1") root.setAttribute("data-hide-toc", "1");
     } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
     document.documentElement.setAttribute("prefs-ready", "");
   })();
@@ -440,6 +444,27 @@
                 </button>
               </div>
             </div>
+            <div class="palette-paper-row">
+              <span class="palette-mode-label">纸色</span>
+              <div class="palette-paper-grid" role="group" aria-label="纸色预设">
+                <button class="palette-paper-btn" type="button" data-paper-set="gray" aria-pressed="false"><span class="palette-paper-dot" style="background:#eef0f2"></span><span>灰</span></button>
+                <button class="palette-paper-btn" type="button" data-paper-set="green" aria-pressed="false"><span class="palette-paper-dot" style="background:#e5efe4"></span><span>绿</span></button>
+                <button class="palette-paper-btn" type="button" data-paper-set="cream" aria-pressed="false"><span class="palette-paper-dot" style="background:#f5efe2"></span><span>米</span></button>
+                <button class="palette-paper-btn" type="button" data-paper-set="dark" aria-pressed="false"><span class="palette-paper-dot" style="background:#17181c"></span><span>暗</span></button>
+              </div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">宽度</span>
+              <div class="palette-mode-switch" role="group" aria-label="阅读宽度">
+                <button class="palette-width-btn" type="button" data-reading-width-set="default" aria-pressed="false">默认</button>
+                <button class="palette-width-btn" type="button" data-reading-width-set="wide" aria-pressed="false">宽屏</button>
+                <button class="palette-width-btn" type="button" data-reading-width-set="full" aria-pressed="false">铺满</button>
+              </div>
+            </div>
+            <div class="palette-layout-row">
+              <button class="palette-pref-btn" type="button" data-toggle-pref="hide-sidebar" aria-pressed="false">隐藏侧栏</button>
+              <button class="palette-pref-btn" type="button" data-toggle-pref="hide-toc" aria-pressed="false">隐藏目录</button>
+            </div>
             <div class="palette-slider-container">
               <span class="palette-slider-label">色相微调 (0° - 360°)</span>
               <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
@@ -565,7 +590,7 @@
 <p>8.16 图8.12所示为两片74LS290型计数器构成的计数电路。试分析该电路是多少进制计数器。</p>
 </blockquote>
 <figure class="fig">
-  <img src="figures/fig-8-12.svg?v=1798693326457" alt="图 8.12 两片 74LS290 接线：个位片 CP₀ 接外部 CP、CP₁ 接本片 Q₀、R₀/S₉ 全接地；十位片 CP₀ 接个位 Q₃、R₀(1) 接本片 Q₂、R₀(2) 接本片 Q₁" loading="lazy">
+  <img src="figures/fig-8-12.svg?v=1798693832346" alt="图 8.12 两片 74LS290 接线：个位片 CP₀ 接外部 CP、CP₁ 接本片 Q₀、R₀/S₉ 全接地；十位片 CP₀ 接个位 Q₃、R₀(1) 接本片 Q₂、R₀(2) 接本片 Q₁" loading="lazy">
   <figcaption>图 8.12　习题 8.16 图（两片 74LS290 构成的计数电路）</figcaption>
 </figure><p><strong>74LS290 的逻辑功能</strong>（教材表 8.3.1 控制端部分；表中 × 表示任意状态）：</p>
 <div class="table-scroll-container t-matrix" role="region" aria-label="1. 习题 8.16" tabindex="0">
@@ -630,7 +655,7 @@
 <p>8.18 图8.13所示是用74LS161型同步二进制计数器构成的计数电路。试根据其功能(表8.3.2)分析各电路的逻辑功能。</p>
 </blockquote>
 <figure class="fig">
-  <img src="figures/fig-8-13.svg?v=1798693326457" alt="图 8.13 两个 74LS161 子电路：(a) 与非门检测 Q₃Q₀ 接同步置数端 LD̄、预置 0011；(b) 与非门检测 Q₃Q₁ 接异步清零端 RD̄" loading="lazy">
+  <img src="figures/fig-8-13.svg?v=1798693832346" alt="图 8.13 两个 74LS161 子电路：(a) 与非门检测 Q₃Q₀ 接同步置数端 LD̄、预置 0011；(b) 与非门检测 Q₃Q₁ 接异步清零端 RD̄" loading="lazy">
   <figcaption>图 8.13　习题 8.18 图（74LS161 两个子电路）</figcaption>
 </figure><p><strong>74LS161 的逻辑功能</strong>（教材表 8.3.2；表中 × 表示任意状态，↑ 为 CP 上升沿）：</p>
 <div class="table-scroll-container t-matrix" role="region" aria-label="2. 习题 8.18" tabindex="0">
