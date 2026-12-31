@@ -242,6 +242,15 @@
           "value": "public, max-age=0, stale-while-revalidate=300"
         }
       ]
+    },
+    {
+      "source": "/*",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
     }
   ]
 }
