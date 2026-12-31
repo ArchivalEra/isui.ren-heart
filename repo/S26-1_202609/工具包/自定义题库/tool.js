@@ -1625,6 +1625,7 @@ const state = {
   shownLimit: PAGE_SIZE,
   currentMatches: [],
   answerSheetOpen: false,
+  answerSheetScope: "visible",
   display: loadDisplayPrefs(),
 };
 
@@ -2158,6 +2159,10 @@ function formatAltSummary(item) {
     .join(" / ");
 }
 
+function compareQuestionIds(a, b) {
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+}
+
 function renderAnswerSheet() {
   if (!els.answerSheet) return;
   if (!state.answerSheetOpen || state.items.length === 0) {
@@ -2166,12 +2171,24 @@ function renderAnswerSheet() {
     return;
   }
 
-  const objective = [];
-  const subjective = [];
-  state.currentMatches.forEach((match, matchIndex) => {
-    if (isSubjectiveType(match.item.type)) subjective.push({ item: match.item, matchIndex });
-    else objective.push({ item: match.item, matchIndex });
-  });
+  const totalMatches = state.currentMatches.length;
+  const visibleCount = Math.min(totalMatches, state.shownLimit);
+  const isTruncated = totalMatches > visibleCount;
+  const effectiveScope = isTruncated && state.answerSheetScope === "all" ? "all" : "visible";
+  const sliced =
+    effectiveScope === "all"
+      ? state.currentMatches.map((match, matchIndex) => ({ item: match.item, matchIndex }))
+      : state.currentMatches
+          .slice(0, visibleCount)
+          .map((match, matchIndex) => ({ item: match.item, matchIndex }));
+
+  // Unified flat list sorted strictly by natural ID order (no objective/subjective split).
+  sliced.sort((a, b) => compareQuestionIds(a.item.id, b.item.id));
+
+  const trimmedQ = state.query.trim();
+  const parsedQuery = trimmedQ ? parseQuery(trimmedQ) : null;
+  const highlightQuery =
+    parsedQuery && parsedQuery.norm && state.mode !== "question" ? parsedQuery : null;
 
   const frag = document.createDocumentFragment();
   const header = document.createElement("div");
@@ -2184,14 +2201,12 @@ function renderAnswerSheet() {
   title.textContent = "参考答案汇总";
   headingGroup.appendChild(title);
 
-  const metaParts = [
-    state.bankName,
-    `当前筛选共 ${state.currentMatches.length} 题`,
-    `客观 ${objective.length}`,
-    `主观 ${subjective.length}`,
-  ];
+  const countLabel =
+    effectiveScope === "visible" && isTruncated
+      ? `当前已显示 ${sliced.length} / 共 ${totalMatches} 题`
+      : `共 ${sliced.length} 题`;
+  const metaParts = [state.bankName, countLabel, "按 ID 排序"];
   if (state.activeType !== "ALL") metaParts.push(`题型：${TYPE_LABELS[state.activeType]}`);
-  const trimmedQ = state.query.trim();
   if (trimmedQ) metaParts.push(`关键词：「${trimmedQ}」`);
   const meta = document.createElement("p");
   meta.className = "answer-sheet-meta";
@@ -2201,6 +2216,38 @@ function renderAnswerSheet() {
 
   const actions = document.createElement("div");
   actions.className = "answer-sheet-actions";
+  if (isTruncated) {
+    const scopeGroup = document.createElement("div");
+    scopeGroup.className = "answer-sheet-scope";
+    scopeGroup.setAttribute("role", "group");
+    scopeGroup.setAttribute("aria-label", "汇总范围");
+
+    const visBtn = document.createElement("button");
+    visBtn.type = "button";
+    visBtn.className = "chip";
+    visBtn.setAttribute("data-sheet-scope", "visible");
+    visBtn.setAttribute("aria-pressed", String(effectiveScope === "visible"));
+    visBtn.textContent = `当前已显示 (${visibleCount})`;
+    visBtn.addEventListener("click", () => {
+      state.answerSheetScope = "visible";
+      renderAnswerSheet();
+    });
+
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "chip";
+    allBtn.setAttribute("data-sheet-scope", "all");
+    allBtn.setAttribute("aria-pressed", String(effectiveScope === "all"));
+    allBtn.textContent = `全部筛选结果 (${totalMatches})`;
+    allBtn.addEventListener("click", () => {
+      state.answerSheetScope = "all";
+      renderAnswerSheet();
+    });
+
+    scopeGroup.appendChild(visBtn);
+    scopeGroup.appendChild(allBtn);
+    actions.appendChild(scopeGroup);
+  }
   const printBtn = document.createElement("button");
   printBtn.type = "button";
   printBtn.className = "btn btn-sm";
@@ -2220,106 +2267,65 @@ function renderAnswerSheet() {
   header.appendChild(actions);
   frag.appendChild(header);
 
-  if (state.currentMatches.length === 0) {
+  if (sliced.length === 0) {
     const empty = document.createElement("p");
     empty.className = "answer-sheet-empty";
     empty.textContent = "当前筛选结果暂无可汇总的题目。";
     frag.appendChild(empty);
-  }
-
-  if (objective.length > 0) {
-    const sec = document.createElement("div");
-    sec.className = "answer-sheet-section";
-    const secTitle = document.createElement("h3");
-    secTitle.className = "answer-sheet-section-title";
-    secTitle.textContent = `客观题（${objective.length}）`;
-    sec.appendChild(secTitle);
-
-    const grid = document.createElement("div");
-    grid.className = "answer-sheet-obj-grid";
-    grid.setAttribute("role", "list");
-    for (const { item, matchIndex } of objective) {
-      const link = document.createElement("a");
-      link.className = "answer-sheet-obj-item";
-      link.setAttribute("role", "listitem");
-      link.setAttribute("href", `#${cardDomId(item.id)}`);
-      const altText = formatAltSummary(item);
-      if (altText) link.setAttribute("title", `另见答案：${altText}`);
-      const qid = document.createElement("span");
-      qid.className = "answer-sheet-qid";
-      qid.textContent = item.id;
-      const val = document.createElement("span");
-      val.className = "answer-sheet-obj-val";
-      val.textContent = formatObjectiveSheetKey(item);
-      if (altText) {
-        const altDot = document.createElement("span");
-        altDot.className = "answer-sheet-alt-dot";
-        altDot.textContent = "*";
-        val.appendChild(altDot);
-      }
-      link.appendChild(qid);
-      link.appendChild(val);
-      link.addEventListener("click", (e) => {
-        e.preventDefault();
-        jumpToQuestionCard(item.id, matchIndex);
-      });
-      grid.appendChild(link);
-    }
-    sec.appendChild(grid);
-    frag.appendChild(sec);
-  }
-
-  if (subjective.length > 0) {
-    const sec = document.createElement("div");
-    sec.className = "answer-sheet-section";
-    const secTitle = document.createElement("h3");
-    secTitle.className = "answer-sheet-section-title";
-    secTitle.textContent = `主观题（${subjective.length}）`;
-    sec.appendChild(secTitle);
-
+  } else {
     const list = document.createElement("div");
-    list.className = "answer-sheet-subj-list";
+    list.className = "answer-sheet-list";
     list.setAttribute("role", "list");
-    for (const { item, matchIndex } of subjective) {
+    for (const { item, matchIndex } of sliced) {
+      const isSubj = isSubjectiveType(item.type);
       const row = document.createElement("div");
-      row.className = "answer-sheet-subj-row";
+      row.className = "answer-sheet-row";
       row.setAttribute("role", "listitem");
 
-      const head = document.createElement("div");
-      head.className = "answer-sheet-subj-head";
       const link = document.createElement("a");
-      link.className = "answer-sheet-qid answer-sheet-subj-link";
+      link.className = "answer-sheet-qid answer-sheet-id-link";
       link.setAttribute("href", `#${cardDomId(item.id)}`);
       link.textContent = item.id;
       link.addEventListener("click", (e) => {
         e.preventDefault();
         jumpToQuestionCard(item.id, matchIndex);
       });
-      head.appendChild(link);
-      head.appendChild(makeBadge(TYPE_LABELS[item.type], "badge-accent"));
-      row.appendChild(head);
+      row.appendChild(link);
 
       const body = document.createElement("div");
-      body.className = "answer-sheet-subj-body";
-      appendRichBlock(body, item.answerText, richOpts(null));
+      body.className = "answer-sheet-body";
       const altText = formatAltSummary(item);
-      if (altText) {
-        const altLine = document.createElement("div");
-        altLine.className = "answer-sheet-subj-alt";
-        const altLabel = document.createElement("span");
-        altLabel.className = "answer-label";
-        altLabel.textContent = "另见：";
-        altLine.appendChild(altLabel);
-        const altSpan = document.createElement("span");
-        appendInline(altSpan, altText, richOpts(null));
-        altLine.appendChild(altSpan);
-        body.appendChild(altLine);
+      if (isSubj) {
+        appendRichBlock(body, item.answerText, richOpts(highlightQuery));
+        if (altText) {
+          const altLine = document.createElement("div");
+          altLine.className = "answer-sheet-alt";
+          const altLabel = document.createElement("span");
+          altLabel.className = "answer-label";
+          altLabel.textContent = "另见：";
+          altLine.appendChild(altLabel);
+          const altSpan = document.createElement("span");
+          appendInline(altSpan, altText, richOpts(highlightQuery));
+          altLine.appendChild(altSpan);
+          body.appendChild(altLine);
+        }
+      } else {
+        const val = document.createElement("span");
+        val.className = "answer-sheet-obj-val";
+        val.textContent = formatObjectiveSheetKey(item);
+        if (altText) {
+          const altDot = document.createElement("span");
+          altDot.className = "answer-sheet-alt-dot";
+          altDot.textContent = "*";
+          val.setAttribute("title", `另见答案：${altText}`);
+          val.appendChild(altDot);
+        }
+        body.appendChild(val);
       }
       row.appendChild(body);
       list.appendChild(row);
     }
-    sec.appendChild(list);
-    frag.appendChild(sec);
+    frag.appendChild(list);
   }
 
   els.answerSheet.hidden = false;
@@ -2682,6 +2688,7 @@ function applyLoadedBank(opts) {
   state.isCatalog = Boolean(opts.isCatalog);
   state.items = opts.items;
   state.answerSheetOpen = false;
+  state.answerSheetScope = "visible";
   resetFilters();
   resetDisplayPrefs();
   renderHeader();
