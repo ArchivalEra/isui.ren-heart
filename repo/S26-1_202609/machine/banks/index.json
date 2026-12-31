@@ -2,7 +2,7 @@
   "schema": 1,
   "totalBanks": 11,
   "totalItems": 2331,
-  "totalBytes": 11030444,
+  "totalBytes": 11035637,
   "banks": [
     {
       "id": "engineering-math",
@@ -11,8 +11,8 @@
       "url": "https://isui.ren/repo/S26-1_202609/machine/banks/engineering-math.jsonl.txt",
       "downloadName": "engineering-math.jsonl",
       "count": 213,
-      "bytes": 281271,
-      "sha256": "eee29c8ccb444a24271309f2c42fb35b49320a3505a39522e8527e0845f0bc95",
+      "bytes": 283842,
+      "sha256": "3379ef16c19a4f9e174a5f3451e9fc80ef5ae2f1224ee615f086b5a835c3ddeb",
       "note": "按备考.md裁剪：复习题 + 练习卷 + 作业 1–7 + PPT 课件例题（213 题，已剔除 15 道不考题）"
     },
     {
@@ -22,8 +22,8 @@
       "url": "https://isui.ren/repo/S26-1_202609/machine/banks/engineering-math-full.jsonl.txt",
       "downloadName": "engineering-math-full.jsonl",
       "count": 228,
-      "bytes": 302211,
-      "sha256": "ad30a5f50d4961bf4cd6a20c2d97ce75c7d1f11215d1b1ab209d01b5083265fd",
+      "bytes": 304833,
+      "sha256": "e01cf4e3a517c1716b8ccda34c879301774ab1d102d2678bc49da65f5766bb57",
       "note": "全量收录：含二阶偏导、极坐标、2.6 曲线切线等全部作业/复习题/练习卷/笔记/PPT 例题（228 题）"
     },
     {

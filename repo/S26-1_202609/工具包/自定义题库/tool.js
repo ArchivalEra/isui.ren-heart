@@ -235,12 +235,12 @@ const VALID_TYPES = new Set(["single", "multi", "boolean", "fill", "short", "cal
 const SUBJECTIVE_TYPES = new Set(["fill", "short", "calc"]);
 
 const TYPE_LABELS = {
-  single: "单选",
-  multi: "多选",
-  boolean: "判断",
-  fill: "填空",
-  short: "简答",
-  calc: "计算",
+  single: "Single",
+  multi: "Multi",
+  boolean: "True/False",
+  fill: "Fill",
+  short: "Short",
+  calc: "Calc",
 };
 
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -276,7 +276,7 @@ function stripImageUrls(input) {
 }
 
 function fail(lineno, msg) {
-  throw new Error(`第 ${lineno} 行无效: ${msg}`);
+  throw new Error(`Invalid line ${lineno}: ${msg}`);
 }
 
 /**
@@ -324,20 +324,20 @@ function validateAnswerArray(
   label,
 ) {
   if (!Array.isArray(value) || value.length === 0) {
-    fail(lineno, `${label} 必须是非空整数数组`);
+    fail(lineno, `${label} must be a non-empty integer array`);
   }
   const seen = new Set();
   for (const idx of value) {
     if (typeof idx !== "number" || !Number.isInteger(idx) || idx < 0 || idx >= choiceCount) {
-      fail(lineno, `${label} 索引越界或非整数: ${String(idx)}（choices 长度 ${choiceCount}）`);
+      fail(lineno, `${label} index out of range or non-integer: ${String(idx)} (choices length ${choiceCount})`);
     }
     if (seen.has(idx)) {
-      fail(lineno, `${label} 包含重复索引: ${idx}`);
+      fail(lineno, `${label} contains duplicate index: ${idx}`);
     }
     seen.add(idx);
   }
   if ((qtype === "single" || qtype === "boolean") && value.length !== 1) {
-    fail(lineno, `${qtype} 题型的 ${label} 长度必须为 1（当前 ${value.length}）`);
+    fail(lineno, `${qtype} ${label} must have length 1 (got ${value.length})`);
   }
   return [...value].sort((a, b) => a - b);
 }
@@ -355,20 +355,20 @@ function validateOptionalFields(
       !Number.isInteger(obj.duplicates) ||
       obj.duplicates < 1
     ) {
-      fail(lineno, "duplicates 必须是 >= 1 的整数");
+      fail(lineno, "duplicates must be an integer >= 1");
     }
     out.duplicates = obj.duplicates;
   }
   if (obj.examOnly !== undefined) {
-    if (typeof obj.examOnly !== "boolean") fail(lineno, "examOnly 必须是布尔值");
+    if (typeof obj.examOnly !== "boolean") fail(lineno, "examOnly must be a boolean");
     out.examOnly = obj.examOnly;
   }
   if (obj.altAnswers !== undefined) {
-    if (!Array.isArray(obj.altAnswers)) fail(lineno, "altAnswers 必须是数组");
+    if (!Array.isArray(obj.altAnswers)) fail(lineno, "altAnswers must be an array");
     if (isSubjectiveType(qtype)) {
       out.altAnswers = obj.altAnswers.map((alt) => {
         if (typeof alt !== "string" || !alt.trim()) {
-          fail(lineno, "主观题 altAnswers 每项必须是非空字符串");
+          fail(lineno, "subjective altAnswers items must be non-empty strings");
         }
         return alt.trim();
       });
@@ -380,26 +380,26 @@ function validateOptionalFields(
   }
   if (obj.hints !== undefined) {
     if (!Array.isArray(obj.hints) || obj.hints.some((h) => typeof h !== "string" || !h.trim())) {
-      fail(lineno, "hints 必须是非空字符串数组");
+      fail(lineno, "hints must be an array of non-empty strings");
     }
     const hints = (obj.hints).map((h) => h.trim()).filter(Boolean);
     if (hints.length > 0) out.hints = hints;
   }
   if (obj.explanation !== undefined) {
-    if (typeof obj.explanation !== "string") fail(lineno, "explanation 必须是字符串");
+    if (typeof obj.explanation !== "string") fail(lineno, "explanation must be a string");
     if (obj.explanation.trim()) out.explanation = obj.explanation.trim();
   }
   if (obj.review !== undefined) {
-    if (typeof obj.review !== "string") fail(lineno, "review 必须是字符串");
+    if (typeof obj.review !== "string") fail(lineno, "review must be a string");
     if (obj.review.trim()) out.review = obj.review.trim();
   }
   if (obj.source !== undefined) {
-    if (typeof obj.source !== "string") fail(lineno, "source 必须是字符串");
+    if (typeof obj.source !== "string") fail(lineno, "source must be a string");
     if (obj.source.trim()) out.source = obj.source.trim();
   }
   if (obj.tags !== undefined) {
     if (!Array.isArray(obj.tags) || obj.tags.some((t) => typeof t !== "string")) {
-      fail(lineno, "tags 必须是字符串数组");
+      fail(lineno, "tags must be an array of strings");
     }
     out.tags = (obj.tags).map((t) => t.trim()).filter(Boolean);
   }
@@ -411,47 +411,47 @@ function validateOptionalFields(
  */
 function validateJsonlRecord(raw, lineno = 1) {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-    fail(lineno, "每行必须是一个 JSON 对象");
+    fail(lineno, "each line must be a JSON object");
   }
   const obj = raw;
   for (const key of Object.keys(obj)) {
-    if (!ALLOWED_KEYS.has(key)) fail(lineno, `未知字段 "${key}"`);
+    if (!ALLOWED_KEYS.has(key)) fail(lineno, `unknown field "${key}"`);
   }
 
   if (typeof obj.id !== "string" || !ID_RE.test(obj.id)) {
-    fail(lineno, `id 无效: ${String(obj.id)}`);
+    fail(lineno, `invalid id: ${String(obj.id)}`);
   }
   if (typeof obj.type !== "string" || !VALID_TYPES.has(obj.type)) {
     fail(
       lineno,
-      `type 无效: ${String(obj.type)}（仅允许 single | multi | boolean | fill | short | calc）`,
+      `invalid type: ${String(obj.type)} (expected single | multi | boolean | fill | short | calc)`,
     );
   }
   const qtype = obj.type;
   if (typeof obj.question !== "string" || !obj.question.trim()) {
-    fail(lineno, "question 必须是非空字符串");
+    fail(lineno, "question must be a non-empty string");
   }
 
   let choices = [];
   let answer;
   if (isSubjectiveType(qtype)) {
     if (obj.choices !== undefined) {
-      if (!Array.isArray(obj.choices)) fail(lineno, "choices 必须是字符串数组");
+      if (!Array.isArray(obj.choices)) fail(lineno, "choices must be an array of strings");
       choices = obj.choices.map((c) => {
-        if (typeof c !== "string" || !c.trim()) fail(lineno, "choices 每项必须是非空字符串");
+        if (typeof c !== "string" || !c.trim()) fail(lineno, "each choice must be a non-empty string");
         return c.trim();
       });
     }
     if (typeof obj.answer !== "string" || !obj.answer.trim()) {
-      fail(lineno, `${qtype} 题型的 answer 必须是非空字符串`);
+      fail(lineno, `${qtype} answer must be a non-empty string`);
     }
     answer = obj.answer.trim();
   } else {
     if (!Array.isArray(obj.choices) || obj.choices.length < 2) {
-      fail(lineno, "choices 必须是至少含 2 项的字符串数组");
+      fail(lineno, "choices must be an array with at least 2 strings");
     }
     choices = obj.choices.map((c) => {
-      if (typeof c !== "string" || !c.trim()) fail(lineno, "choices 每项必须是非空字符串");
+      if (typeof c !== "string" || !c.trim()) fail(lineno, "each choice must be a non-empty string");
       return c.trim();
     });
     if (
@@ -460,13 +460,13 @@ function validateJsonlRecord(raw, lineno = 1) {
         choices[0] !== BOOLEAN_CHOICES[0] ||
         choices[1] !== BOOLEAN_CHOICES[1])
     ) {
-      fail(lineno, 'boolean 题型的 choices 必须为 ["正确", "错误"]');
+      fail(lineno, 'boolean choices must be ["正确", "错误"]');
     }
     answer = validateAnswerArray(obj.answer, choices.length, qtype, lineno, "answer");
   }
 
   if (typeof obj.category !== "string") {
-    fail(lineno, "category 必须是字符串");
+    fail(lineno, "category must be a string");
   }
 
   const record = {
@@ -534,7 +534,7 @@ function normalizeItems(records) {
   return records.map((rec, idx) => {
     const validated = validateJsonlRecord(rec, idx + 1);
     if (seenIds.has(validated.id)) {
-      fail(idx + 1, `id 重复: ${validated.id}`);
+      fail(idx + 1, `duplicate id: ${validated.id}`);
     }
     seenIds.add(validated.id);
     return prepareItem(validated, { lineno: idx + 1 });
@@ -565,11 +565,11 @@ function parseBankJsonl(input) {
     try {
       parsed = JSON.parse(trimmed);
     } catch (err) {
-      fail(lineno, `JSON 语法错误 (${err instanceof Error ? err.message : String(err)})`);
+      fail(lineno, `JSON syntax error (${err instanceof Error ? err.message : String(err)})`);
     }
     const record = validateJsonlRecord(parsed, lineno);
     if (seenIds.has(record.id)) {
-      fail(lineno, `id 重复: ${record.id}`);
+      fail(lineno, `duplicate id: ${record.id}`);
     }
     seenIds.add(record.id);
     items.push(prepareItem(record, { lineno, raw: trimmed }));
@@ -742,16 +742,16 @@ function computeRank(fields, qNorm, segments) {
 
 function computeHitFields(fields, segments) {
   const hit = [];
-  if (fields.id && segments.some((s) => fields.id.includes(s))) hit.push("题号");
-  if (fields.question && segments.some((s) => fields.question.includes(s))) hit.push("题干");
-  if (fields.answer && segments.some((s) => fields.answer.includes(s))) hit.push("答案");
-  if (anyIncludesSome(fields.choices, segments)) hit.push("选项");
-  if (fields.category && segments.some((s) => fields.category.includes(s))) hit.push("类别");
-  if (fields.hints && segments.some((s) => fields.hints.includes(s))) hit.push("提示");
-  if (fields.explanation && segments.some((s) => fields.explanation.includes(s))) hit.push("解析");
-  if (fields.review && segments.some((s) => fields.review.includes(s))) hit.push("复盘");
-  if (fields.source && segments.some((s) => fields.source.includes(s))) hit.push("来源");
-  if (fields.tags && segments.some((s) => fields.tags.includes(s))) hit.push("标签");
+  if (fields.id && segments.some((s) => fields.id.includes(s))) hit.push("id");
+  if (fields.question && segments.some((s) => fields.question.includes(s))) hit.push("question");
+  if (fields.answer && segments.some((s) => fields.answer.includes(s))) hit.push("answer");
+  if (anyIncludesSome(fields.choices, segments)) hit.push("choices");
+  if (fields.category && segments.some((s) => fields.category.includes(s))) hit.push("category");
+  if (fields.hints && segments.some((s) => fields.hints.includes(s))) hit.push("hints");
+  if (fields.explanation && segments.some((s) => fields.explanation.includes(s))) hit.push("explanation");
+  if (fields.review && segments.some((s) => fields.review.includes(s))) hit.push("review");
+  if (fields.source && segments.some((s) => fields.source.includes(s))) hit.push("source");
+  if (fields.tags && segments.some((s) => fields.tags.includes(s))) hit.push("tags");
   return hit;
 }
 
@@ -871,7 +871,7 @@ function evaluateCandidate(
   const hitRatio = Math.min(1, hitLen / effLen);
   const rank = computeRank(fields, qNorm, parsedQuery.segments);
   const hitFields = computeHitFields(fields, parsedQuery.segments);
-  const isCategoryOnly = hitFields.length === 1 && hitFields[0] === "类别";
+  const isCategoryOnly = hitFields.length === 1 && hitFields[0] === "category";
   const coverRatio = computeCoverRatio(fields, qNorm, effectiveSegments, isCategoryOnly);
   const { matchKind, strength } = classifyMatch(
     fields,
@@ -901,9 +901,9 @@ function tallyHits(matches) {
   let category = 0;
   let extra = 0;
   for (const m of matches) {
-    if (m.hitFields.includes("题号") || m.hitFields.includes("题干")) question += 1;
-    else if (m.hitFields.includes("答案") || m.hitFields.includes("选项")) answerOrChoice += 1;
-    else if (m.hitFields.includes("类别")) category += 1;
+    if (m.hitFields.includes("id") || m.hitFields.includes("question")) question += 1;
+    else if (m.hitFields.includes("answer") || m.hitFields.includes("choices")) answerOrChoice += 1;
+    else if (m.hitFields.includes("category")) category += 1;
     else extra += 1;
   }
   return { question, answerOrChoice, category, extra };
@@ -996,7 +996,7 @@ function searchBank(
         hitRatio: 1,
         hitLen: parsed.norm.length,
         matchKind: "exact",
-        hitFields: ["题号"],
+        hitFields: ["id"],
         hitSegments: parsed.segments,
       });
     }
@@ -1022,6 +1022,367 @@ function searchBank(
   };
 }
 
+/* --- locales/en-US.json --- */
+globalThis.__QBANK_SEARCH_BASE_EN_US__ = {"bank.customName":"qbank-search","bank.builtinName":"Question Bank","bank.customNote":"Local-only parsing; nothing leaves your browser","bank.builtinNote":"Single-source JSONL (offline built-in)","bank.emptyWithBuiltin":"No bank loaded · Choose a built-in bank, or import/drop a local .jsonl file","bank.emptyCustom":"No bank loaded · Choose or drop a .jsonl / .jsonl.txt file","bank.count.one":"{count} item","bank.count.other":"{count} items","bank.loading":"Loading \"{label}\"…","bank.switched.one":"Switched to \"{label}\" ({count} item)","bank.switched.other":"Switched to \"{label}\" ({count} items)","bank.loaded.one":"Loaded \"{label}\" ({count} item)","bank.loaded.other":"Loaded \"{label}\" ({count} items)","bank.loadedSimple.one":"Loaded {count} item","bank.loadedSimple.other":"Loaded {count} items","bank.loadFailed":"Failed to load \"{label}\": {error}","bank.notFound":"Built-in bank not found: {id}","bank.noItemsParsed":"No valid items parsed","bank.localImport":"Local import: {name}","bank.remoteBank":"Remote bank: {url}","bank.catalog":"Subscription catalog","bank.catalogNote.one":"Subscription catalog ({count} entry) · Click \"Open bank\" on a card","bank.catalogNote.other":"Subscription catalog ({count} entries) · Click \"Open bank\" on a card","bank.catalogCount.one":"{count} entry","bank.catalogCount.other":"{count} entries","bank.corsHint":" (target server may lack CORS headers or be unreachable)","bank.urlLoadFailed":"Failed to load URL: {error}{hint}","bank.invalidUrl":"Only http(s) or relative UTF-8 JSONL (.jsonl / .txt) URLs are supported","bank.invalidFile":"Only UTF-8 JSONL files (.jsonl / .txt / .jsonl.txt) are supported","bank.fileTooLarge":"File exceeds the 25 MB local import limit","bank.fileReadError":"Failed to read file; please retry","bank.importFailed":"Import failed: {error}","bank.cleared":"Bank cleared","bank.reset":"Reset","bank.downloaded":"Downloaded {name}","bank.downloadedExample":"Downloaded example-bank.jsonl","bank.exportedAnki.one":"Exported {count} item to {name}","bank.exportedAnki.other":"Exported {count} items to {name}","bank.customOpt":"Custom","bank.selectBuiltin":"Select built-in bank…","bank.builtinCount":"{label} ({count})","bank.offlineNote":"Built-in offline bank (loaded on demand)","display.hint":"Hints","display.answer":"Answers","display.solution":"Solutions","display.review":"Review","type.single":"Single","type.multi":"Multi","type.boolean":"True/False","type.fill":"Fill","type.short":"Short","type.calc":"Calc","type.all":"All ({count})","hit.id":"ID","hit.question":"Question","hit.answer":"Answer","hit.choices":"Choices","hit.category":"Category","hit.hints":"Hints","hit.explanation":"Explanation","hit.review":"Review","hit.source":"Source","hit.tags":"Tags","match.crossField":"Cross-field {strength}%","match.segments":"Segments {strength}%","match.default":"Match {strength}%","card.openBank":"Open bank","card.openBankAria":"Open bank, {title}","card.copyAnswer":"Copy answer","card.copyAnswerAria":"Copy answer for {id}","card.copyAnswerLabel":"answer","card.copyAll":"Copy item","card.copyAllAria":"Copy full item {id}","card.copyAllLabel":"item","card.copyJsonl":"Copy line JSONL","card.copyJsonlAria":"Copy line JSONL for {id}","card.copyExampleLabel":"example JSONL","card.hintsPrefix":"Hints: ","card.answerPrefix":"Answer: ","card.explanationPrefix":"Explanation: ","card.reviewPrefix":"Review: ","card.sourcePrefix":"Source: ","card.altPrefix":"Alt answer: ","card.altLabel":"⚠ Alt answer","card.duplicates":"Duplicates ×{count}","card.examOnly":"Exam-only · verify","card.hitPrefix":"Matched: {fields}","card.hitSuffix":" (query hit)","card.correctSr":"Correct answer: ","card.hintSingle":"Hint","card.hintNth":"Hint {n}","card.solution":"Solution","card.review":"Review","card.lightboxFallback":"Figure preview","card.blockedImage":"[Blocked unsafe image]","card.blockedImageAlt":"[Blocked unsafe image: {alt}]","card.tableAria":"Question table","sheet.openBtn":"Answer sheet","sheet.title":"Answer sheet","sheet.sortedById":"Sorted by ID","sheet.countVisible":"Showing {shown} / {total} total","sheet.countAll.one":"{count} item","sheet.countAll.other":"{count} items","sheet.typeMeta":"Type: {label}","sheet.queryMeta":"Query: \"{query}\"","sheet.scopeAria":"Answer sheet scope","sheet.scopeVisible":"Visible ({count})","sheet.scopeAll":"All matches ({count})","sheet.print":"Print sheet","sheet.close":"Collapse","sheet.empty":"No matching items for the answer sheet.","sheet.seeAlso":"Alt: ","sheet.seeAlsoTitle":"Alt answer: {text}","search.invalidQuery":"No searchable characters","search.invalidQueryMsg":"\"{query}\" contains only punctuation or whitespace. Enter a keyword, number, or ID.","search.browseSummary.one":"Browse mode: {count} item{note}","search.browseSummary.other":"Browse mode: {count} items{note}","search.shownNote":", showing first {shown}","search.hitSummary.one":"{count} match{note}{breakdown}","search.hitSummary.other":"{count} matches{note}{breakdown}","search.breakdown":" ({parts})","search.bdQuestion":"question {count}","search.bdAnswer":"answer/choice {count}","search.bdCategory":"category only {count}","search.bdExtra":"extra fields {count}","search.noMatches":"No items matched \"{query}\". Try shorter keywords or space-separated terms.","search.emptyBank":"No items in the current bank.","search.loadMore":"Show more ({count} remaining)","toast.copied":"Copied {label}","toast.copyFailed":"Copy failed; select and copy manually","anki.alt":"Alt answers: {text}","anki.review":"Review: {text}","anki.source":"Source: {text}","ui.skipToResults":"Skip to results","ui.initialSubtitle":"No bank loaded · Import or drop a UTF-8 JSONL (.jsonl / .jsonl.txt) file","ui.selectBuiltinLabel":"Select built-in bank","ui.downloadBank":"Download bank (.jsonl)","ui.exportAnki":"Export Anki (.txt)","ui.catalogBtn":"Catalog","ui.importBtn":"Import (.jsonl / .jsonl.txt)","ui.resetBtn":"Clear bank","ui.searchControlsAria":"Question search controls","ui.queryLabel":"Search questions","ui.queryPlaceholder":"Search by ID, keyword, or space-separated terms","ui.clearBtn":"Clear","ui.scopeLabel":"Search scope","ui.scopeAll":"All fields","ui.scopeQuestion":"Question only","ui.scopeAnswer":"Answer only","ui.typeChipsAria":"Filter by type","ui.displayChipsAria":"Display toggles","ui.hintShortcutsPrefix":"Shortcuts: ","ui.hintSearch":" search · ","ui.hintClear":" clear","ui.hintSiteSep":" · ","ui.hintSiteSearch":" site search","ui.hintDrop":" · Drop UTF-8 JSONL (.jsonl / .jsonl.txt)","ui.hintSrcParam":" or open with ?src=","ui.urlFormAria":"Load bank from URL","ui.urlInputLabel":"Remote UTF-8 JSONL (.jsonl or .txt) URL","ui.urlInputPlaceholder":"Paste UTF-8 JSONL URL (.jsonl / .jsonl.txt, or open via ?src=\u003curl>)","ui.urlLoadBtn":"Load URL","ui.specSummary":"JSONL format spec & examples (UTF-8, one item per line, local-only parsing)","ui.specLeadHtml":"Uses standard \u003ccode>.jsonl\u003c/code> (JSON Lines): one JSON object per line, no outer array, unknown keys rejected. \u003ccode>.txt\u003c/code> / \u003ccode>.jsonl.txt\u003c/code> only carry UTF-8 JSONL text — free-form prose banks are not parsed. Supports \u003ccode>LaTeX\u003c/code> math (offline KaTeX), images (\u003ccode>![alt](src)\u003c/code> via relative paths, HTTPS, \u003ccode>data:image/webp\u003c/code>, or \u003ccode>data:image/svg+xml\u003c/code>), Markdown tables, and code blocks.","ui.specColField":"Field","ui.specColRequired":"Required","ui.specColType":"Type / constraint","ui.specReqYes":"Yes","ui.specReqObjective":"Objective","ui.specReqNo":"No","ui.specIdDescHtml":"Stable unique string (\u003ccode>^[A-Za-z0-9][A-Za-z0-9._-]*$\u003c/code>)","ui.specQuestionDescHtml":"Non-empty string (supports \u003ccode>$...$\u003c/code>, \u003ccode>$$...$$\u003c/code>, \u003ccode>![alt](src)\u003c/code>, tables, code fences)","ui.specChoicesDescHtml":"String array (2+ items); \u003ccode>boolean\u003c/code> uses \u003ccode>[\"正确\",\"错误\"]\u003c/code>; subjective may omit or pass \u003ccode>[]\u003c/code>","ui.specAnswerDescHtml":"0-based ascending integer array for objective; non-empty string for \u003ccode>fill\u003c/code> / \u003ccode>short\u003c/code> / \u003ccode>calc\u003c/code>","ui.specCategoryDescHtml":"Category string (may be empty \u003ccode>\"\"\u003c/code>)","ui.specHintsDesc":"Optional extensions (collapsed by default): hint string array, full solution, review note","ui.specSourceDesc":"Optional extensions: provenance string and tag array","ui.specExtDescHtml":"Optional extensions: duplicate count, exam-only flag, alternate answers (\u003ccode>number[][]\u003c/code> or \u003ccode>string[]\u003c/code>)","ui.copyExampleBtn":"Copy example JSONL","ui.downloadExampleBtn":"Download example (.jsonl)","ui.resultsHeading":"Search results","ui.showMoreBtn":"Show more","ui.lightboxClose":"Close","ui.dropOverlay":"Drop to load UTF-8 JSONL bank locally (.jsonl / .jsonl.txt)"};
+/* --- web/i18n.js --- */
+/**
+ * Zero-dependency BCP 47 / POSIX + strict flat JSON locale runtime for qbank-search.
+ * Single source of truth: base en-US messages come from locales/en-US.json (injected at build time
+ * as globalThis.__QBANK_SEARCH_BASE_EN_US__, or passed via options.baseMessages).
+ */
+
+const QSEARCH_DEFAULT_LOCALE = "en-US";
+const QSEARCH_PRIMARY_DEFAULTS = { en: "en-US", zh: "zh-CN" };
+const QSEARCH_BCP47_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-[a-z0-9]{2,8})*$/i;
+const QSEARCH_PLURAL_CATEGORIES = new Set(["zero", "one", "two", "few", "many", "other"]);
+const QSEARCH_CJK_RE = /[\u4e00-\u9fff]/;
+
+function normalizeSearchLocale(lang, fallback = QSEARCH_DEFAULT_LOCALE) {
+  const cleaned = String(lang || "")
+    .trim()
+    .replace(/[.@].*$/, "")
+    .replace(/_/g, "-");
+  if (!cleaned) return fallback;
+  const lower = cleaned.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(QSEARCH_PRIMARY_DEFAULTS, lower)) {
+    return QSEARCH_PRIMARY_DEFAULTS[lower];
+  }
+  const m = QSEARCH_BCP47_RE.exec(cleaned);
+  if (m) {
+    const base = m[1].toLowerCase();
+    const script = m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+    const region = m[3] ? m[3].toUpperCase() : "";
+    if (!script && !region && Object.prototype.hasOwnProperty.call(QSEARCH_PRIMARY_DEFAULTS, base)) {
+      return QSEARCH_PRIMARY_DEFAULTS[base];
+    }
+    return [base, script, region].filter(Boolean).join("-");
+  }
+  const primary = lower.split("-", 1)[0];
+  if (Object.prototype.hasOwnProperty.call(QSEARCH_PRIMARY_DEFAULTS, primary)) {
+    return QSEARCH_PRIMARY_DEFAULTS[primary];
+  }
+  return fallback;
+}
+
+function getSearchFallbackChain(lang) {
+  const normalized = normalizeSearchLocale(lang);
+  if (normalized === QSEARCH_DEFAULT_LOCALE) return [QSEARCH_DEFAULT_LOCALE];
+  const parts = normalized.split("-");
+  const chain = [];
+  for (let i = parts.length; i >= 1; i -= 1) {
+    const candidate = parts.slice(0, i).join("-");
+    if (!chain.includes(candidate)) chain.push(candidate);
+  }
+  const primaryDefault = Object.prototype.hasOwnProperty.call(QSEARCH_PRIMARY_DEFAULTS, parts[0])
+    ? QSEARCH_PRIMARY_DEFAULTS[parts[0]]
+    : "";
+  if (primaryDefault && !chain.includes(primaryDefault)) {
+    chain.push(primaryDefault);
+  }
+  if (!chain.includes(QSEARCH_DEFAULT_LOCALE)) {
+    chain.push(QSEARCH_DEFAULT_LOCALE);
+  }
+  return chain;
+}
+
+function getPluralRulesSafe(lang) {
+  try {
+    return new Intl.PluralRules(normalizeSearchLocale(lang));
+  } catch {
+    return new Intl.PluralRules(QSEARCH_DEFAULT_LOCALE);
+  }
+}
+
+function splitPluralKey(key) {
+  const dot = key.lastIndexOf(".");
+  if (dot > 0) {
+    const category = key.slice(dot + 1);
+    if (QSEARCH_PLURAL_CATEGORIES.has(category)) {
+      return { stem: key.slice(0, dot), category };
+    }
+  }
+  return null;
+}
+
+function findJsonValueEnd(src, start) {
+  const ch = src[start];
+  if (ch === '"') {
+    let j = start + 1;
+    while (j < src.length) {
+      if (src[j] === "\\") j += 2;
+      else if (src[j] === '"') return j + 1;
+      else j += 1;
+    }
+    return src.length;
+  }
+  if (ch === "{" || ch === "[") {
+    let depth = 1;
+    let j = start + 1;
+    while (j < src.length && depth > 0) {
+      const c = src[j];
+      if (c === '"') {
+        j = findJsonValueEnd(src, j);
+        continue;
+      }
+      if (c === "{" || c === "[") depth += 1;
+      else if (c === "}" || c === "]") depth -= 1;
+      j += 1;
+    }
+    return j;
+  }
+  let j = start;
+  while (j < src.length && src[j] !== "," && src[j] !== "}" && !/\s/.test(src[j])) j += 1;
+  return j;
+}
+
+function scanTopLevelJsonEntries(text) {
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
+  const len = src.length;
+  const skipWs = (idx) => {
+    while (idx < len && /\s/.test(src[idx])) idx += 1;
+    return idx;
+  };
+  let i = skipWs(0);
+  if (i >= len || src[i] !== "{") return null;
+  i = skipWs(i + 1);
+  const entries = [];
+  while (i < len && src[i] !== "}") {
+    if (src[i] !== '"') break;
+    const keyEnd = findJsonValueEnd(src, i);
+    if (keyEnd <= i || src[keyEnd - 1] !== '"') break;
+    let rawKey;
+    try {
+      rawKey = JSON.parse(src.slice(i, keyEnd));
+    } catch {
+      break;
+    }
+    i = skipWs(keyEnd);
+    if (src[i] !== ":") break;
+    i = skipWs(i + 1);
+    const valEnd = findJsonValueEnd(src, i);
+    let value;
+    try {
+      value = JSON.parse(src.slice(i, valEnd));
+    } catch {
+      break;
+    }
+    entries.push([rawKey, value]);
+    i = skipWs(valEnd);
+    if (src[i] === ",") {
+      i = skipWs(i + 1);
+      continue;
+    }
+    break;
+  }
+  return entries;
+}
+
+function findDuplicateJsonKeys(text) {
+  const entries = scanTopLevelJsonEntries(text);
+  if (!entries) return [];
+  const seen = new Set();
+  const duplicates = [];
+  for (const [rawKey] of entries) {
+    const key = rawKey.trim();
+    if (!key) continue;
+    if (seen.has(key)) duplicates.push(key);
+    else seen.add(key);
+  }
+  return duplicates;
+}
+
+function parseSearchLocaleJson(text, label = "locale.json", warn = (msg) => console.warn(msg)) {
+  const raw = String(text ?? "").replace(/^\uFEFF/, "");
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new SyntaxError(`[i18n:qbank-search:${label}] invalid JSON (${err instanceof Error ? err.message : String(err)})`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new TypeError(`[i18n:qbank-search:${label}] expected a flat JSON object mapping keys to strings`);
+  }
+  const warnings = [];
+  const entries = scanTopLevelJsonEntries(raw) ?? Object.entries(parsed);
+  const messages = Object.create(null);
+  for (const [rawKey, value] of entries) {
+    if (typeof rawKey !== "string" || !rawKey.trim()) {
+      throw new TypeError(`[i18n:qbank-search:${label}] empty key is not allowed`);
+    }
+    const key = rawKey.trim();
+    if (typeof value !== "string") {
+      throw new TypeError(`[i18n:qbank-search:${label}] key "${key}" must map to a string`);
+    }
+    if (Object.prototype.hasOwnProperty.call(messages, key)) {
+      const msg = `[i18n:qbank-search:${label}] duplicate key "${key}" (last value wins)`;
+      warnings.push(msg);
+      if (typeof warn === "function") warn(msg);
+    }
+    messages[key] = value;
+  }
+  return { messages, warnings };
+}
+
+function checkSearchLocaleCoverage(baseMessages, targetMessages, label = "locale") {
+  const baseKeys = Object.keys(baseMessages || {});
+  const baseNonPluralKeys = [];
+  const baseNonPluralSet = new Set();
+  const basePluralStems = new Set();
+
+  for (const key of baseKeys) {
+    const split = splitPluralKey(key);
+    if (split) {
+      basePluralStems.add(split.stem);
+    } else {
+      baseNonPluralKeys.push(key);
+      baseNonPluralSet.add(key);
+    }
+  }
+
+  const targetCategories = getPluralRulesSafe(label).resolvedOptions().pluralCategories;
+  const targetCatSet = new Set(targetCategories);
+  const requiredKeys = [...baseNonPluralKeys];
+  for (const stem of basePluralStems) {
+    for (const cat of targetCategories) {
+      requiredKeys.push(`${stem}.${cat}`);
+    }
+  }
+
+  const target = targetMessages || {};
+  const missing = [];
+  const extra = [];
+  const warnings = [];
+
+  for (const key of requiredKeys) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== "string") {
+      missing.push(key);
+      warnings.push(`[i18n:qbank-search:${label}] missing key "${key}" (falling back to ${QSEARCH_DEFAULT_LOCALE})`);
+    }
+  }
+
+  for (const key of Object.keys(target)) {
+    if (baseNonPluralSet.has(key)) continue;
+    const split = splitPluralKey(key);
+    if (split && basePluralStems.has(split.stem) && targetCatSet.has(split.category)) continue;
+    extra.push(key);
+    warnings.push(`[i18n:qbank-search:${label}] unknown key "${key}"`);
+  }
+
+  return { missing, extra, warnings };
+}
+
+function applySearchI18n(root, t) {
+  if (!root || typeof root.querySelectorAll !== "function" || typeof t !== "function") return;
+  for (const el of root.querySelectorAll("[data-i18n]")) {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  }
+  for (const el of root.querySelectorAll("[data-i18n-html]")) {
+    const key = el.getAttribute("data-i18n-html");
+    if (key) el.innerHTML = t(key);
+  }
+  for (const [attr, target] of [
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "aria-label"],
+    ["data-i18n-title", "title"],
+  ]) {
+    for (const el of root.querySelectorAll(`[${attr}]`)) {
+      const key = el.getAttribute(attr);
+      if (key) el.setAttribute(target, t(key));
+    }
+  }
+}
+
+function lookupMessage(table, key, pluralCat) {
+  if (pluralCat !== null) {
+    const catKey = `${key}.${pluralCat}`;
+    if (Object.prototype.hasOwnProperty.call(table, catKey)) return table[catKey];
+    const otherKey = `${key}.other`;
+    if (Object.prototype.hasOwnProperty.call(table, otherKey)) return table[otherKey];
+  }
+  if (Object.prototype.hasOwnProperty.call(table, key)) return table[key];
+  return undefined;
+}
+
+function createSearchI18n(options = {}) {
+  const rootEl = typeof document !== "undefined" ? document.querySelector?.(".shirone-tool-qsearch") : null;
+  const docLang = typeof document !== "undefined" ? document.documentElement?.lang : "";
+  const cfg = globalThis.QBANK_SEARCH_LOCALE && typeof globalThis.QBANK_SEARCH_LOCALE === "object"
+    ? globalThis.QBANK_SEARCH_LOCALE
+    : {};
+  const warn = typeof options.warn === "function" ? options.warn : (msg) => console.warn(msg);
+  const lang = normalizeSearchLocale(options.lang || rootEl?.dataset?.lang || cfg.lang || docLang || QSEARCH_DEFAULT_LOCALE);
+  const base = options.baseMessages || globalThis.__QBANK_SEARCH_BASE_EN_US__ || {};
+  const warnings = [];
+  const collectWarn = (msg) => {
+    warnings.push(msg);
+    warn(msg);
+  };
+  const pack = Object.create(null);
+  let check = false;
+
+  if (typeof cfg.localeJson === "string" && cfg.localeJson.trim()) {
+    const parsed = parseSearchLocaleJson(cfg.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (cfg.messages && typeof cfg.messages === "object") {
+    for (const [k, v] of Object.entries(cfg.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(cfg.messages).length > 0 && lang !== QSEARCH_DEFAULT_LOCALE) check = true;
+  }
+  if (typeof options.localeJson === "string" && options.localeJson.trim()) {
+    const parsed = parseSearchLocaleJson(options.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (options.messages && typeof options.messages === "object") {
+    for (const [k, v] of Object.entries(options.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(options.messages).length > 0 && lang !== QSEARCH_DEFAULT_LOCALE) check = true;
+  }
+  if (check && Object.keys(base).length > 0) {
+    const cov = checkSearchLocaleCoverage(base, pack, lang);
+    for (const msg of cov.warnings) collectWarn(msg);
+  }
+
+  const messages = Object.assign({}, base, pack);
+  const pluralRules = getPluralRulesSafe(lang);
+  const basePluralRules = getPluralRulesSafe(QSEARCH_DEFAULT_LOCALE);
+
+  const t = (key, vars) => {
+    const countVal = vars && typeof vars === "object"
+      ? (typeof vars.count === "number" && Number.isFinite(vars.count)
+          ? vars.count
+          : (typeof vars.n === "number" && Number.isFinite(vars.n) ? vars.n : null))
+      : null;
+    const packCat = countVal !== null ? pluralRules.select(countVal) : null;
+    const baseCat = countVal !== null ? basePluralRules.select(countVal) : null;
+    let text = lookupMessage(pack, key, packCat);
+    if (text === undefined) text = lookupMessage(base, key, baseCat);
+    if (text === undefined) text = key;
+    if (vars && typeof vars === "object") {
+      text = text.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+        Object.prototype.hasOwnProperty.call(vars, name) && vars[name] !== undefined && vars[name] !== null
+          ? String(vars[name])
+          : match,
+      );
+    }
+    return text;
+  };
+
+  const markTextLang = (el, text) => {
+    if (!el || typeof el.setAttribute !== "function" || lang.toLowerCase().startsWith("zh")) return;
+    if (QSEARCH_CJK_RE.test(String(text || ""))) {
+      el.setAttribute("lang", "zh-CN");
+    }
+  };
+
+  return { lang, messages, warnings, t, markTextLang };
+}
+
 /* --- web/rich.js --- */
 /**
  * Pure, zero-dependency rich-content renderer shared by qbank-search and qbank-editor.
@@ -1034,6 +1395,7 @@ function searchBank(
  * - `isHit(tex)`: return true if a math formula matches an active query.
  * - `onImageClick(safeSrc, alt, rawSrc)`: handle image clicks (e.g. lightbox / edit).
  * - `resolveImageSrc(rawSrc)`: map editor placeholders (e.g. `fig:1`) before validation.
+ * - `t(key, vars)`: optional localizer for `card.blockedImage`, `card.blockedImageAlt`, and `card.tableAria`.
  */
 
 const DATA_IMG_RE =
@@ -1107,12 +1469,22 @@ function renderMathNode(tex, displayMode, opts) {
   return wrap;
 }
 
+function richLabel(opts, key, vars, fallback) {
+  if (opts && typeof opts.t === "function") {
+    const val = opts.t(key, vars);
+    if (typeof val === "string" && val && val !== key) return val;
+  }
+  return fallback;
+}
+
 function makeImageEl(src, alt, isInline, opts) {
   const safe = resolveImageUrl(src, opts);
   if (!safe) {
     const blocked = document.createElement("span");
     blocked.className = "qbank-img-blocked";
-    blocked.textContent = alt ? `[已拦截不安全图片: ${alt}]` : "[已拦截不安全图片]";
+    blocked.textContent = alt
+      ? richLabel(opts, "card.blockedImageAlt", { alt }, `[Blocked unsafe image: ${alt}]`)
+      : richLabel(opts, "card.blockedImage", undefined, "[Blocked unsafe image]");
     return blocked;
   }
   const img = document.createElement("img");
@@ -1354,7 +1726,7 @@ function buildTableEl(headerLine, sepLine, bodyLines, opts) {
   const wrap = document.createElement("div");
   wrap.className = "table-scroll-container t-matrix qbank-table-wrap";
   wrap.setAttribute("role", "region");
-  wrap.setAttribute("aria-label", "题目表格");
+  wrap.setAttribute("aria-label", richLabel(opts, "card.tableAria", undefined, "Question table"));
   wrap.setAttribute("tabindex", "0");
   const table = document.createElement("table");
   table.className = "qbank-table";
@@ -1541,8 +1913,14 @@ const siteSearchHintAttr = rootEl?.dataset.siteSearchHint;
 const ALLOW_SRC_PARAM = srcParamAttr === "on" || (IS_CUSTOM_MODE && srcParamAttr !== "off");
 const ALLOW_URL_FORM = urlFormAttr === "on" || (IS_CUSTOM_MODE && urlFormAttr !== "off");
 const ALLOW_CATALOG = catalogAttr === "on" || (IS_CUSTOM_MODE && catalogAttr !== "off");
-const DEFAULT_BANK_NAME = IS_CUSTOM_MODE ? "自定义题库" : "劳动教育题库";
-const DEFAULT_BANK_NOTE = IS_CUSTOM_MODE ? "纯本地解析，不上传" : "JSONL 单一真源（离线内置）";
+const { lang: UI_LANG, t, markTextLang } = createSearchI18n();
+if (globalThis.QBANK_SEARCH_LOCALE) {
+  applySearchI18n(rootEl, t);
+}
+const LOCAL_TYPE_LABEL = (key) => t(`type.${key}`);
+const LOCAL_HIT_LABEL = (raw) => t(`hit.${raw}`);
+const DEFAULT_BANK_NAME = IS_CUSTOM_MODE ? t("bank.customName") : t("bank.builtinName");
+const DEFAULT_BANK_NOTE = IS_CUSTOM_MODE ? t("bank.customNote") : t("bank.builtinNote");
 const INITIAL_TITLE = document.title;
 const PAGE_SIZE = 50;
 const DEFER_AFTER_INDEX = 6;
@@ -1578,10 +1956,10 @@ let activeFetchToken = 0;
 
 const DISPLAY_PREFS_KEY = "qbank-display-prefs";
 const DISPLAY_PANEL_META = [
-  { key: "hint", label: "提示" },
-  { key: "answer", label: "答案" },
-  { key: "solution", label: "完整解答" },
-  { key: "review", label: "复盘" },
+  { key: "hint", label: t("display.hint") },
+  { key: "answer", label: t("display.answer") },
+  { key: "solution", label: t("display.solution") },
+  { key: "review", label: t("display.review") },
 ];
 
 function loadDisplayPrefs() {
@@ -1718,16 +2096,16 @@ async function copyText(text, label) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
-      showToast(`已复制${label}`);
+      showToast(t("toast.copied", { label }));
       return;
     }
     if (copyFallback(text)) {
-      showToast(`已复制${label}`);
+      showToast(t("toast.copied", { label }));
       return;
     }
-    showToast("复制失败，请手动选中复制", true);
+    showToast(t("toast.copyFailed"), true);
   } catch {
-    showToast("复制失败，请手动选中复制", true);
+    showToast(t("toast.copyFailed"), true);
   }
 }
 
@@ -1812,7 +2190,7 @@ function openLightbox(src, caption) {
   if (!els.lightbox || !els.lightboxImg) return;
   els.lightboxImg.src = src;
   els.lightboxImg.alt = caption || "";
-  if (els.lightboxCaption) els.lightboxCaption.textContent = caption || "配图预览";
+  if (els.lightboxCaption) els.lightboxCaption.textContent = caption || t("card.lightboxFallback");
   if (typeof els.lightbox.showModal === "function") {
     els.lightbox.showModal();
   } else {
@@ -1825,6 +2203,7 @@ function richOpts(parsedQuery) {
     highlight: parsedQuery ? (parent, text) => appendHighlighted(parent, text, parsedQuery) : null,
     isHit: parsedQuery ? (tex) => queryHitsRaw(tex, parsedQuery) : null,
     onImageClick: (src, caption) => openLightbox(src, caption),
+    t,
   };
 }
 
@@ -1855,7 +2234,7 @@ function syncBuiltinSelectDisplay() {
       customOpt.value = CUSTOM_OPTION_VALUE;
       sel.appendChild(customOpt);
     }
-    customOpt.textContent = "自定义";
+    customOpt.textContent = t("bank.customOpt");
     sel.value = CUSTOM_OPTION_VALUE;
   } else {
     if (customOpt && typeof customOpt.remove === "function") customOpt.remove();
@@ -1875,13 +2254,13 @@ function renderHeader() {
   if (IS_CUSTOM_MODE && state.items.length === 0) {
     parts.push(
       BUILTIN_BANKS.length > 0
-        ? "未载入题库 · 可选择内置题库，或导入/拖入本地 .jsonl 文件"
-        : "未载入题库 · 请选择或拖入 .jsonl 文件",
+        ? t("bank.emptyWithBuiltin")
+        : t("bank.emptyCustom"),
     );
   } else {
     const counts = countTypes(state.items);
-    parts.push(`共 ${state.items.length} 题`);
-    for (const [k, v] of counts) parts.push(`${TYPE_LABELS[k]} ${v}`);
+    parts.push(t("bank.count", { count: state.items.length }));
+    for (const [k, v] of counts) parts.push(`${LOCAL_TYPE_LABEL(k)} ${v}`);
   }
   if (state.bankNote) parts.push(state.bankNote);
   els.subtitle.textContent = parts.join(" · ");
@@ -1900,8 +2279,8 @@ function syncChipStates() {
 
 function renderTypeChips() {
   const counts = countTypes(state.items);
-  const entries = [["ALL", `全部 (${state.items.length})`]];
-  for (const [t, n] of counts) entries.push([t, `${TYPE_LABELS[t]} (${n})`]);
+  const entries = [["ALL", t("type.all", { count: state.items.length })]];
+  for (const [t, n] of counts) entries.push([t, `${LOCAL_TYPE_LABEL(t)} (${n})`]);
   const sig = entries.map(([k, l]) => `${k}\x00${l}`).join("\x01");
 
   if (sig === chipSignature && chipButtons.size > 0) {
@@ -1938,9 +2317,9 @@ function makeBadge(text, extraClass = "") {
 }
 
 function buildStrengthLabel(match) {
-  if (match.matchKind === "cross-field") return `跨字段 ${match.strength}%`;
-  if (match.matchKind === "field-segments") return `片段 ${match.strength}%`;
-  return `匹配 ${match.strength}%`;
+  if (match.matchKind === "cross-field") return t("match.crossField", { strength: match.strength });
+  if (match.matchKind === "field-segments") return t("match.segments", { strength: match.strength });
+  return t("match.default", { strength: match.strength });
 }
 
 function isBankLinkUrl(raw) {
@@ -1957,8 +2336,8 @@ function buildCopyActions(item) {
     const loadBtn = document.createElement("button");
     loadBtn.type = "button";
     loadBtn.className = "btn btn-sm btn-primary";
-    loadBtn.textContent = "打开此题库";
-    loadBtn.setAttribute("aria-label", `打开题库，${item.question}`);
+    loadBtn.textContent = t("card.openBank");
+    loadBtn.setAttribute("aria-label", t("card.openBankAria", { title: item.question }));
     loadBtn.addEventListener("click", () => {
       void loadBankFromUrl(bankUrl, item.question);
     });
@@ -1968,29 +2347,29 @@ function buildCopyActions(item) {
   const copyAnsBtn = document.createElement("button");
   copyAnsBtn.type = "button";
   copyAnsBtn.className = "btn btn-sm";
-  copyAnsBtn.textContent = "复制答案";
-  copyAnsBtn.setAttribute("aria-label", `复制答案，${item.id}`);
+  copyAnsBtn.textContent = t("card.copyAnswer");
+  copyAnsBtn.setAttribute("aria-label", t("card.copyAnswerAria", { id: item.id }));
   copyAnsBtn.addEventListener("click", () => {
-    void copyText(item.answerText, "答案");
+    void copyText(item.answerText, t("card.copyAnswerLabel"));
   });
   actions.appendChild(copyAnsBtn);
 
   const copyAllBtn = document.createElement("button");
   copyAllBtn.type = "button";
   copyAllBtn.className = "btn btn-sm";
-  copyAllBtn.textContent = "复制整题";
-  copyAllBtn.setAttribute("aria-label", `复制整题，${item.id}`);
+  copyAllBtn.textContent = t("card.copyAll");
+  copyAllBtn.setAttribute("aria-label", t("card.copyAllAria", { id: item.id }));
   copyAllBtn.addEventListener("click", () => {
     const optText =
       item.type === "boolean" || isSubjectiveType(item.type)
         ? ""
         : "\n" + item.choices.map((o, i) => `${choiceKey(i)}. ${o}`).join("\n");
   const hintsText = Array.isArray(item.hints) && item.hints.length > 0
-      ? `\n提示：${item.hints.join(" / ")}`
+      ? `\n${t("card.hintsPrefix")}${item.hints.join(" / ")}`
       : "";
-    const expText = item.explanation ? `\n解析：${item.explanation}` : "";
-    const revText = item.review ? `\n复盘：${item.review}` : "";
-    void copyText(`${item.question}${optText}${hintsText}\n答案：${item.answerText}${expText}${revText}`, "整题");
+    const expText = item.explanation ? `\n${t("card.explanationPrefix")}${item.explanation}` : "";
+    const revText = item.review ? `\n${t("card.reviewPrefix")}${item.review}` : "";
+    void copyText(`${item.question}${optText}${hintsText}\n${t("card.answerPrefix")}${item.answerText}${expText}${revText}`, t("card.copyAllLabel"));
   });
   actions.appendChild(copyAllBtn);
 
@@ -1998,8 +2377,8 @@ function buildCopyActions(item) {
     const copyJsonlBtn = document.createElement("button");
     copyJsonlBtn.type = "button";
     copyJsonlBtn.className = "btn btn-sm";
-    copyJsonlBtn.textContent = "复制该行 JSONL";
-    copyJsonlBtn.setAttribute("aria-label", `复制该行 JSONL，${item.id}`);
+    copyJsonlBtn.textContent = t("card.copyJsonl");
+    copyJsonlBtn.setAttribute("aria-label", t("card.copyJsonlAria", { id: item.id }));
     copyJsonlBtn.addEventListener("click", () => {
       void copyText(JSON.stringify(snapshotPublicItems([item])[0]), "JSONL");
     });
@@ -2018,21 +2397,21 @@ function buildCardMeta(match, parsedQuery) {
   appendHighlighted(qid, item.id, state.mode === "all" ? parsedQuery : null);
   meta.appendChild(qid);
 
-  meta.appendChild(makeBadge(TYPE_LABELS[item.type], "badge-accent"));
+  meta.appendChild(makeBadge(LOCAL_TYPE_LABEL(item.type), "badge-accent"));
   if (item.category) {
-    meta.appendChild(makeBadge(item.category, match.hitFields.includes("类别") ? "badge-secondary" : ""));
+    meta.appendChild(makeBadge(item.category, match.hitFields.includes("category") ? "badge-secondary" : ""));
   }
   if (Array.isArray(item.tags)) {
     for (const tag of item.tags) meta.appendChild(makeBadge(`#${tag}`));
   }
   if (item.duplicates && item.duplicates > 1) {
-    meta.appendChild(makeBadge(`文档重复 ×${item.duplicates}`));
+    meta.appendChild(makeBadge(t("card.duplicates", { count: item.duplicates })));
   }
-  if (item.examOnly) meta.appendChild(makeBadge("仅考试·待核", "badge-warn"));
+  if (item.examOnly) meta.appendChild(makeBadge(t("card.examOnly"), "badge-warn"));
 
-  const onlyQuestion = match.hitFields.length === 1 && match.hitFields[0] === "题干";
+  const onlyQuestion = match.hitFields.length === 1 && match.hitFields[0] === "question";
   if (match.hitFields.length > 0 && !onlyQuestion) {
-    meta.appendChild(makeBadge(`命中: ${match.hitFields.join("/")}`));
+    meta.appendChild(makeBadge(t("card.hitPrefix", { fields: match.hitFields.map(LOCAL_HIT_LABEL).join("/") })));
   }
   if (parsedQuery.norm && match.matchKind !== "exact") {
     meta.appendChild(makeBadge(buildStrengthLabel(match), "badge-warn"));
@@ -2095,7 +2474,7 @@ function renderDisplayChips() {
       sheetBtn.type = "button";
       sheetBtn.id = "answer-sheet-btn";
       sheetBtn.className = "chip chip-action";
-      sheetBtn.textContent = "汇总答案";
+      sheetBtn.textContent = t("sheet.openBtn");
       sheetBtn.setAttribute("data-action", "answer-sheet");
       sheetBtn.setAttribute("aria-pressed", String(state.answerSheetOpen));
       sheetBtn.setAttribute("aria-controls", "answer-sheet");
@@ -2117,6 +2496,160 @@ function syncAnswerSheetButton() {
   if (btn) btn.setAttribute("aria-pressed", String(state.answerSheetOpen));
 }
 
+let cancelActiveScroll = null;
+
+function cancelPendingScroll() {
+  if (typeof cancelActiveScroll === "function") {
+    const fn = cancelActiveScroll;
+    cancelActiveScroll = null;
+    fn();
+  }
+}
+
+function getScrollOffsetTop(el) {
+  let offset = 0;
+  try {
+    const cs = typeof window.getComputedStyle === "function" ? window.getComputedStyle(el) : null;
+    const margin = Number.parseFloat(cs?.scrollMarginTop || "0");
+    if (Number.isFinite(margin) && margin > 0) offset = Math.max(offset, margin);
+  } catch {
+    // ignore
+  }
+  return offset;
+}
+
+function scrollToTarget(target, opts = {}) {
+  if (!target) return;
+  cancelPendingScroll();
+
+  if (opts.focus !== false) {
+    target.setAttribute?.("tabindex", "-1");
+  }
+
+  const reducedMotion = Boolean(
+    typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)")?.matches,
+  );
+  const initialBehavior = reducedMotion ? "auto" : "smooth";
+
+  let cancelled = false;
+  let rafId = 0;
+  let settleTimer = 0;
+  let hardStopTimer = 0;
+  let ro = null;
+  let corrections = 0;
+  const maxCorrections = 2;
+
+  const userEvents = [
+    ["wheel", () => cleanup()],
+    ["touchstart", () => cleanup()],
+    [
+      "keydown",
+      (e) => {
+        const k = e?.key;
+        if (
+          k === "ArrowUp" ||
+          k === "ArrowDown" ||
+          k === "PageUp" ||
+          k === "PageDown" ||
+          k === "Home" ||
+          k === "End" ||
+          k === " "
+        ) {
+          cleanup();
+        }
+      },
+    ],
+  ];
+
+  const onScrollEnd = () => {
+    maybeCorrect("scrollend");
+  };
+
+  function cleanup() {
+    if (cancelled) return;
+    cancelled = true;
+    if (rafId && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    clearTimeout(settleTimer);
+    clearTimeout(hardStopTimer);
+    if (ro) {
+      ro.disconnect?.();
+      ro = null;
+    }
+    window.removeEventListener?.("scrollend", onScrollEnd);
+    for (const [evt, fn] of userEvents) {
+      window.removeEventListener?.(evt, fn);
+    }
+    if (cancelActiveScroll === cleanup) cancelActiveScroll = null;
+  }
+
+  function needsCorrection() {
+    if (typeof target.getBoundingClientRect !== "function") return false;
+    const expectedTop = getScrollOffsetTop(target);
+    const rect = target.getBoundingClientRect();
+    return Math.abs(rect.top - expectedTop) > 6;
+  }
+
+  function maybeCorrect(reason) {
+    if (cancelled || corrections >= maxCorrections) {
+      cleanup();
+      return;
+    }
+    if (reason === "scrollend" || needsCorrection()) {
+      if (needsCorrection()) {
+        corrections += 1;
+        target.scrollIntoView?.({ behavior: "auto", block: "start" });
+      }
+    }
+    if (reason === "scrollend" || corrections >= maxCorrections) {
+      clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(cleanup, 120);
+    }
+  }
+
+  function runInitialScroll() {
+    if (cancelled) return;
+    rafId = 0;
+    target.scrollIntoView?.({ behavior: initialBehavior, block: "start" });
+    if (opts.focus !== false) {
+      target.focus?.({ preventScroll: true });
+    }
+    // Schedule steady-state correction window to compensate for content-visibility: auto reflow.
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("scrollend", onScrollEnd, { once: true });
+      for (const [evt, fn] of userEvents) {
+        window.addEventListener(evt, fn, { passive: true });
+      }
+    }
+    const ResizeObs = globalThis.ResizeObserver || window.ResizeObserver;
+    const observeRoot = els.results || target.parentElement;
+    if (typeof ResizeObs === "function" && observeRoot) {
+      try {
+        ro = new ResizeObs(() => {
+          clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(() => maybeCorrect("resize"), 80);
+        });
+        ro.observe(observeRoot);
+      } catch {
+        ro = null;
+      }
+    }
+    settleTimer = window.setTimeout(() => maybeCorrect("idle"), 260);
+    hardStopTimer = window.setTimeout(cleanup, 1200);
+  }
+
+  cancelActiveScroll = cleanup;
+
+  if (typeof window.requestAnimationFrame === "function") {
+    rafId = window.requestAnimationFrame(runInitialScroll);
+  } else {
+    runInitialScroll();
+  }
+}
+
 function jumpToQuestionCard(itemId, matchIndex) {
   if (typeof matchIndex === "number" && matchIndex >= state.shownLimit) {
     state.shownLimit = Math.ceil((matchIndex + 1) / PAGE_SIZE) * PAGE_SIZE;
@@ -2127,9 +2660,6 @@ function jumpToQuestionCard(itemId, matchIndex) {
   if (jumpedCardEl && jumpedCardEl !== target) {
     jumpedCardEl.classList.remove("card-jump-highlight");
   }
-  target.setAttribute("tabindex", "-1");
-  target.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  target.focus?.({ preventScroll: true });
   target.classList.add("card-jump-highlight");
   jumpedCardEl = target;
   clearTimeout(jumpHighlightTimer);
@@ -2137,6 +2667,7 @@ function jumpToQuestionCard(itemId, matchIndex) {
     target.classList.remove("card-jump-highlight");
     if (jumpedCardEl === target) jumpedCardEl = null;
   }, 1600);
+  scrollToTarget(target);
 }
 
 function formatObjectiveSheetKey(item) {
@@ -2198,16 +2729,17 @@ function renderAnswerSheet() {
   const title = document.createElement("h2");
   title.id = "answer-sheet-title";
   title.className = "answer-sheet-title";
-  title.textContent = "参考答案汇总";
+  title.setAttribute("tabindex", "-1");
+  title.textContent = t("sheet.title");
   headingGroup.appendChild(title);
 
   const countLabel =
     effectiveScope === "visible" && isTruncated
-      ? `当前已显示 ${sliced.length} / 共 ${totalMatches} 题`
-      : `共 ${sliced.length} 题`;
-  const metaParts = [state.bankName, countLabel, "按 ID 排序"];
-  if (state.activeType !== "ALL") metaParts.push(`题型：${TYPE_LABELS[state.activeType]}`);
-  if (trimmedQ) metaParts.push(`关键词：「${trimmedQ}」`);
+      ? t("sheet.countVisible", { shown: sliced.length, total: totalMatches })
+      : t("sheet.countAll", { count: sliced.length });
+  const metaParts = [state.bankName, countLabel, t("sheet.sortedById")];
+  if (state.activeType !== "ALL") metaParts.push(t("sheet.typeMeta", { label: LOCAL_TYPE_LABEL(state.activeType) }));
+  if (trimmedQ) metaParts.push(t("sheet.queryMeta", { query: trimmedQ }));
   const meta = document.createElement("p");
   meta.className = "answer-sheet-meta";
   meta.textContent = metaParts.join(" · ");
@@ -2220,14 +2752,14 @@ function renderAnswerSheet() {
     const scopeGroup = document.createElement("div");
     scopeGroup.className = "answer-sheet-scope";
     scopeGroup.setAttribute("role", "group");
-    scopeGroup.setAttribute("aria-label", "汇总范围");
+    scopeGroup.setAttribute("aria-label", t("sheet.scopeAria"));
 
     const visBtn = document.createElement("button");
     visBtn.type = "button";
     visBtn.className = "chip";
     visBtn.setAttribute("data-sheet-scope", "visible");
     visBtn.setAttribute("aria-pressed", String(effectiveScope === "visible"));
-    visBtn.textContent = `当前已显示 (${visibleCount})`;
+    visBtn.textContent = t("sheet.scopeVisible", { count: visibleCount });
     visBtn.addEventListener("click", () => {
       state.answerSheetScope = "visible";
       renderAnswerSheet();
@@ -2238,7 +2770,7 @@ function renderAnswerSheet() {
     allBtn.className = "chip";
     allBtn.setAttribute("data-sheet-scope", "all");
     allBtn.setAttribute("aria-pressed", String(effectiveScope === "all"));
-    allBtn.textContent = `全部筛选结果 (${totalMatches})`;
+    allBtn.textContent = t("sheet.scopeAll", { count: totalMatches });
     allBtn.addEventListener("click", () => {
       state.answerSheetScope = "all";
       renderAnswerSheet();
@@ -2251,14 +2783,14 @@ function renderAnswerSheet() {
   const printBtn = document.createElement("button");
   printBtn.type = "button";
   printBtn.className = "btn btn-sm";
-  printBtn.textContent = "打印答案页";
+  printBtn.textContent = t("sheet.print");
   printBtn.addEventListener("click", () => {
     window.print?.();
   });
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "btn btn-sm";
-  closeBtn.textContent = "收起";
+  closeBtn.textContent = t("sheet.close");
   closeBtn.addEventListener("click", () => {
     toggleAnswerSheet(false);
   });
@@ -2270,7 +2802,7 @@ function renderAnswerSheet() {
   if (sliced.length === 0) {
     const empty = document.createElement("p");
     empty.className = "answer-sheet-empty";
-    empty.textContent = "当前筛选结果暂无可汇总的题目。";
+    empty.textContent = t("sheet.empty");
     frag.appendChild(empty);
   } else {
     const list = document.createElement("div");
@@ -2302,7 +2834,7 @@ function renderAnswerSheet() {
           altLine.className = "answer-sheet-alt";
           const altLabel = document.createElement("span");
           altLabel.className = "answer-label";
-          altLabel.textContent = "另见：";
+          altLabel.textContent = t("sheet.seeAlso");
           altLine.appendChild(altLabel);
           const altSpan = document.createElement("span");
           appendInline(altSpan, altText, richOpts(highlightQuery));
@@ -2317,7 +2849,7 @@ function renderAnswerSheet() {
           const altDot = document.createElement("span");
           altDot.className = "answer-sheet-alt-dot";
           altDot.textContent = "*";
-          val.setAttribute("title", `另见答案：${altText}`);
+          val.setAttribute("title", t("sheet.seeAlsoTitle", { text: altText }));
           val.appendChild(altDot);
         }
         body.appendChild(val);
@@ -2338,7 +2870,10 @@ function toggleAnswerSheet(forceState) {
   syncAnswerSheetButton();
   renderAnswerSheet();
   if (next && els.answerSheet && !els.answerSheet.hidden) {
-    els.answerSheet.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    const titleEl = document.getElementById("answer-sheet-title") || els.answerSheet;
+    scrollToTarget(titleEl);
+  } else if (!next) {
+    cancelPendingScroll();
   }
 }
 
@@ -2354,7 +2889,7 @@ function makeDisclosurePanel(panelKey, summaryLabel, defaultOpen, isHit, buildBo
   indicator.setAttribute("aria-hidden", "true");
   const titleSpan = document.createElement("span");
   titleSpan.className = "m3-disclosure__title";
-  titleSpan.textContent = isHit ? `${summaryLabel}（含检索词）` : summaryLabel;
+  titleSpan.textContent = isHit ? `${summaryLabel}${t("card.hitSuffix")}` : summaryLabel;
   summary.appendChild(indicator);
   summary.appendChild(titleSpan);
   det.appendChild(summary);
@@ -2398,12 +2933,13 @@ function buildChoicesList(item, parsedQuery) {
     if (hit) {
       const srHit = document.createElement("span");
       srHit.className = "visually-hidden sr-correct";
-      srHit.textContent = "正确答案：";
+      srHit.textContent = t("card.correctSr");
       li.appendChild(srHit);
     }
 
     const textSpan = document.createElement("span");
     textSpan.className = "opt-body";
+    markTextLang(textSpan, opt);
     appendInline(textSpan, opt, richOpts(state.mode === "all" ? parsedQuery : null));
     li.appendChild(textSpan);
     ul.appendChild(li);
@@ -2417,7 +2953,7 @@ function buildAnswerDisclosure(item, parsedQuery, card) {
       ? ""
       : item.answer.map(choiceKey).join("");
   const isHit = Boolean(parsedQuery.norm && state.mode !== "question" && queryHitsRaw(item.answerText, parsedQuery));
-  const det = makeDisclosurePanel("answer", "答案", state.display.answer, isHit, (body) => {
+  const det = makeDisclosurePanel("answer", t("display.answer"), state.display.answer, isHit, (body) => {
     const ansRow = document.createElement("div");
     ansRow.className = "qbank-answer-row";
     if (ansKeys) {
@@ -2437,7 +2973,7 @@ function buildAnswerDisclosure(item, parsedQuery, card) {
       altLine.className = "alt-answer-line";
       const altLabel = document.createElement("span");
       altLabel.className = "answer-label";
-      altLabel.textContent = "⚠ 另见答案";
+      altLabel.textContent = t("card.altLabel");
       altLine.appendChild(altLabel);
       const altText = document.createElement("span");
       const altJoined = isSubjectiveType(item.type)
@@ -2511,6 +3047,7 @@ function buildCard(match, parsedQuery, index) {
 
   const stem = document.createElement("div");
   stem.className = "stem stem-rich";
+  markTextLang(stem, item.question);
   appendRichBlock(stem, item.question, richOpts(state.mode === "answer" ? null : parsedQuery));
   card.appendChild(stem);
 
@@ -2520,10 +3057,11 @@ function buildCard(match, parsedQuery, index) {
 
   if (Array.isArray(item.hints) && item.hints.length > 0) {
     item.hints.forEach((hintText, idx) => {
-      const label = item.hints.length === 1 ? "提示" : `提示 ${idx + 1}`;
+      const label = item.hints.length === 1 ? t("card.hintSingle") : t("card.hintNth", { n: idx + 1 });
       const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(hintText, parsedQuery));
       card.appendChild(
         makeDisclosurePanel("hint", label, state.display.hint, isHit, (body) => {
+          markTextLang(body, hintText);
           appendRichBlock(body, hintText, richOpts(state.mode === "all" ? parsedQuery : null));
         }),
       );
@@ -2535,7 +3073,8 @@ function buildCard(match, parsedQuery, index) {
   if (item.explanation) {
     const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(item.explanation, parsedQuery));
     card.appendChild(
-      makeDisclosurePanel("solution", "完整解答", state.display.solution, isHit, (body) => {
+      makeDisclosurePanel("solution", t("card.solution"), state.display.solution, isHit, (body) => {
+        markTextLang(body, item.explanation);
         appendRichBlock(body, item.explanation, richOpts(state.mode === "all" ? parsedQuery : null));
       }),
     );
@@ -2544,7 +3083,8 @@ function buildCard(match, parsedQuery, index) {
   if (item.review) {
     const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(item.review, parsedQuery));
     card.appendChild(
-      makeDisclosurePanel("review", "复盘", state.display.review, isHit, (body) => {
+      makeDisclosurePanel("review", t("card.review"), state.display.review, isHit, (body) => {
+        markTextLang(body, item.review);
         appendRichBlock(body, item.review, richOpts(state.mode === "all" ? parsedQuery : null));
       }),
     );
@@ -2553,7 +3093,7 @@ function buildCard(match, parsedQuery, index) {
   if (item.source) {
     const src = document.createElement("div");
     src.className = "qbank-source";
-    src.textContent = `来源：${item.source}`;
+    src.textContent = `${t("card.sourcePrefix")}${item.source}`;
     card.appendChild(src);
   }
 
@@ -2567,8 +3107,8 @@ function computeMatches(
   if (rawQuery && !parsedQuery.norm) {
     return {
       matches: [],
-      summaryText: "未包含有效搜索字符",
-      emptyMessage: `「${rawQuery}」只包含标点或空白字符，请输入关键词、数字或缩写。`,
+      summaryText: t("search.invalidQuery"),
+      emptyMessage: t("search.invalidQueryMsg", { query: rawQuery }),
     };
   }
   if (!parsedQuery.norm) {
@@ -2587,20 +3127,20 @@ function computeMatches(
       hitFields: [],
       hitSegments: [],
     }));
-    const shownNote = matches.length > state.shownLimit ? `，当前显示前 ${state.shownLimit} 题` : "";
-    return { matches, summaryText: `浏览模式：共 ${matches.length} 题${shownNote}` };
+    const shownNote = matches.length > state.shownLimit ? t("search.shownNote", { shown: state.shownLimit }) : "";
+    return { matches, summaryText: t("search.browseSummary", { count: matches.length, total: matches.length, note: shownNote }) };
   }
 
   const types = state.activeType === "ALL" ? null : [state.activeType];
   const rs = searchBank(state.items, rawQuery, { mode: state.mode, types, limit: 0 });
   const parts = [];
-  if (rs.counts.question > 0) parts.push(`题干 ${rs.counts.question}`);
-  if (rs.counts.answerOrChoice > 0) parts.push(`答案/选项 ${rs.counts.answerOrChoice}`);
-  if (rs.counts.category > 0) parts.push(`仅类别 ${rs.counts.category}`);
-  if (rs.counts.extra > 0) parts.push(`扩展字段 ${rs.counts.extra}`);
-  const shownNote = rs.total > state.shownLimit ? `，显示前 ${state.shownLimit} 题` : "";
-  const breakdown = parts.length > 0 ? `（${parts.join(" · ")}）` : "";
-  return { matches: rs.results, summaryText: `命中 ${rs.total} 题${shownNote}${breakdown}` };
+  if (rs.counts.question > 0) parts.push(t("search.bdQuestion", { count: rs.counts.question }));
+  if (rs.counts.answerOrChoice > 0) parts.push(t("search.bdAnswer", { count: rs.counts.answerOrChoice }));
+  if (rs.counts.category > 0) parts.push(t("search.bdCategory", { count: rs.counts.category }));
+  if (rs.counts.extra > 0) parts.push(t("search.bdExtra", { count: rs.counts.extra }));
+  const shownNote = rs.total > state.shownLimit ? t("search.shownNote", { shown: state.shownLimit }) : "";
+  const breakdown = parts.length > 0 ? t("search.breakdown", { parts: parts.join(" · ") }) : "";
+  return { matches: rs.results, summaryText: t("search.hitSummary", { count: rs.total, total: rs.total, note: shownNote, breakdown }) };
 }
 
 function runSearch() {
@@ -2618,8 +3158,8 @@ function runSearch() {
     empty.textContent =
       emptyMessage ??
       (parsedQuery.norm
-        ? `未找到与「${rawQuery}」匹配的题目，试试缩短关键词或用空格拆词。`
-        : "当前题库暂无题目。");
+        ? t("search.noMatches", { query: rawQuery })
+        : t("search.emptyBank"));
     els.results.replaceChildren(empty);
     els.loadMoreBtn.hidden = true;
     renderAnswerSheet();
@@ -2638,7 +3178,7 @@ function runSearch() {
 
   const remaining = matches.length - visible.length;
   if (remaining > 0) {
-    els.loadMoreBtn.textContent = `显示更多（剩余 ${remaining} 题）`;
+    els.loadMoreBtn.textContent = t("search.loadMore", { count: remaining });
     els.loadMoreBtn.hidden = false;
   } else {
     els.loadMoreBtn.hidden = true;
@@ -2715,7 +3255,7 @@ async function selectBuiltinBank(bankId) {
   }
   const spec = BUILTIN_BANKS.find((b) => b.id === bankId);
   if (!spec) {
-    showToast(`未找到内置题库：${bankId}`, true);
+    showToast(t("bank.notFound", { id: bankId }), true);
     if (els.builtinBankSelect) els.builtinBankSelect.value = state.activeBuiltinId;
     return;
   }
@@ -2724,7 +3264,7 @@ async function selectBuiltinBank(bankId) {
   if (cached) {
     applyLoadedBank({
       bankName: spec.label,
-      bankNote: spec.note || "内置离线题库（按需加载）",
+      bankNote: spec.note || t("bank.offlineNote"),
       isBuiltin: true,
       activeBuiltinId: spec.id,
       rawText: cached.rawText,
@@ -2732,16 +3272,16 @@ async function selectBuiltinBank(bankId) {
       items: cached.items,
     });
     syncBankQueryParam(spec.id);
-    showToast(`已切换至「${spec.label}」（${cached.items.length} 题）`);
+    showToast(t("bank.switched", { label: spec.label, count: cached.items.length }));
     return;
   }
 
   const prevId = state.activeBuiltinId;
   if (els.builtinBankSelect) els.builtinBankSelect.disabled = true;
-  els.subtitle.textContent = `正在加载「${spec.label}」…`;
+  els.subtitle.textContent = t("bank.loading", { label: spec.label });
   try {
     if (typeof globalThis.fetch !== "function") {
-      throw new Error("当前环境不支持 fetch");
+      throw new Error("fetch is unavailable in this environment");
     }
     const resp = await globalThis.fetch(spec.url);
     if (!resp.ok) {
@@ -2751,12 +3291,12 @@ async function selectBuiltinBank(bankId) {
     if (token !== activeFetchToken) return;
     const { items } = parseBankJsonl(rawText);
     if (items.length === 0) {
-      throw new Error("未解析出任何题目");
+      throw new Error(t("bank.noItemsParsed"));
     }
     builtinBankCache.set(spec.id, { rawText, items });
     applyLoadedBank({
       bankName: spec.label,
-      bankNote: spec.note || "内置离线题库（按需加载）",
+      bankNote: spec.note || t("bank.offlineNote"),
       isBuiltin: true,
       activeBuiltinId: spec.id,
       rawText,
@@ -2764,12 +3304,12 @@ async function selectBuiltinBank(bankId) {
       items,
     });
     syncBankQueryParam(spec.id);
-    showToast(`已载入「${spec.label}」（${items.length} 题）`);
+    showToast(t("bank.loaded", { label: spec.label, count: items.length }));
   } catch (err) {
     if (token !== activeFetchToken) return;
     state.activeBuiltinId = prevId;
     renderHeader();
-    showToast(`加载「${spec.label}」失败: ${err instanceof Error ? err.message : String(err)}`, true);
+    showToast(t("bank.loadFailed", { label: spec.label, error: err instanceof Error ? err.message : String(err) }), true);
   } finally {
     if (token === activeFetchToken && els.builtinBankSelect) {
       els.builtinBankSelect.disabled = false;
@@ -2784,12 +3324,13 @@ function populateBuiltinBankSelect() {
   const frag = document.createDocumentFragment();
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "选择内置题库…";
+  placeholder.textContent = t("bank.selectBuiltin");
   frag.appendChild(placeholder);
   for (const b of BUILTIN_BANKS) {
     const opt = document.createElement("option");
     opt.value = b.id;
-    opt.textContent = typeof b.count === "number" ? `${b.label}（${b.count} 题）` : b.label;
+    markTextLang(opt, b.label);
+    opt.textContent = typeof b.count === "number" ? t("bank.builtinCount", { label: b.label, count: b.count }) : b.label;
     frag.appendChild(opt);
   }
   els.builtinBankSelect.replaceChildren(frag);
@@ -2815,7 +3356,7 @@ function downloadFile(content, filename, mime, toastLabel) {
 function loadBankText(rawText, meta) {
   const { items } = parseBankJsonl(rawText);
   if (items.length === 0) {
-    throw new Error("未解析出任何题目");
+    throw new Error(t("bank.noItemsParsed"));
   }
   applyLoadedBank({
     bankName: meta.bankName,
@@ -2834,28 +3375,28 @@ function loadBankText(rawText, meta) {
 function loadImportedFile(file) {
   if (!file) return;
   if (!/\.(jsonl|txt)$/i.test(file.name)) {
-    showToast("仅支持导入 UTF-8 JSONL 格式的 .jsonl / .txt（如 .jsonl.txt）题库文件", true);
+    showToast(t("bank.invalidFile"), true);
     return;
   }
   if (file.size > MAX_IMPORT_BYTES) {
-    showToast("文件超过 25 MB 上限，无法在本地载入", true);
+    showToast(t("bank.fileTooLarge"), true);
     return;
   }
   const reader = new FileReader();
-  reader.onerror = () => showToast("读取文件失败，请重试", true);
+  reader.onerror = () => showToast(t("bank.fileReadError"), true);
   reader.onload = () => {
     try {
       activeFetchToken += 1;
       const items = loadBankText(String(reader.result ?? ""), {
         bankName: file.name.replace(/\.jsonl\.txt$/i, "").replace(/\.(jsonl|txt)$/i, ""),
-        bankNote: `本地导入：${file.name}`,
+        bankNote: t("bank.localImport", { name: file.name }),
         isBuiltin: false,
         activeBuiltinId: "",
         downloadName: file.name,
       });
-      showToast(`已载入 ${items.length} 题`);
+      showToast(t("bank.loadedSimple", { count: items.length }));
     } catch (err) {
-      showToast(`导入失败: ${err instanceof Error ? err.message : String(err)}`, true);
+      showToast(t("bank.importFailed", { error: err instanceof Error ? err.message : String(err) }), true);
     }
   };
   reader.readAsText(file, "utf-8");
@@ -2934,7 +3475,7 @@ if (els.downloadBankBtn) {
   els.downloadBankBtn.addEventListener("click", () => {
     if (!state.activeRawText) return;
     const filename = state.activeDownloadName || `${state.activeBuiltinId || "qbank"}.jsonl`;
-    downloadFile(state.activeRawText, filename, "application/x-ndjson;charset=utf-8", `已下载 ${filename}`);
+    downloadFile(state.activeRawText, filename, "application/x-ndjson;charset=utf-8", t("bank.downloaded", { name: filename }));
   });
 }
 if (els.resetBtn) {
@@ -2951,13 +3492,13 @@ if (els.resetBtn) {
     });
     syncBankQueryParam("");
     els.query.focus();
-    showToast(IS_CUSTOM_MODE ? "已清空题库" : "已重置");
+    showToast(IS_CUSTOM_MODE ? t("bank.cleared") : t("bank.reset"));
   });
 }
 if (els.copyExampleBtn && els.exampleCode) {
   const exampleCode = els.exampleCode;
   els.copyExampleBtn.addEventListener("click", () => {
-    void copyText(`${(exampleCode.textContent ?? "").trim()}\n`, "示例 JSONL");
+    void copyText(`${(exampleCode.textContent ?? "").trim()}\n`, t("card.copyExampleLabel"));
   });
 }
 function escapeAnkiHtml(text) {
@@ -2986,7 +3527,7 @@ function buildAnkiTsv(items, bankName) {
   ];
   const deckTag = formatAnkiTag(bankName);
   for (const item of items) {
-    const typeLabel = TYPE_LABELS[item.type] ?? item.type;
+    const typeLabel = LOCAL_TYPE_LABEL(item.type) ?? item.type;
     const stem = `[${escapeAnkiHtml(typeLabel)}] ${escapeAnkiHtml(item.question)}`;
     let front = stem;
     let back = "";
@@ -3011,16 +3552,16 @@ function buildAnkiTsv(items, bankName) {
             : escapeAnkiHtml(alt.map((idx) => choiceKey(idx)).join("、"));
         })
         .join(" / ");
-      back += `<br><small>备选答案：${altText}</small>`;
+      back += `<br><small>${t("anki.alt", { text: altText })}</small>`;
     }
     if (item.explanation) {
       back += `<br><hr><small>${escapeAnkiHtml(item.explanation)}</small>`;
     }
     if (item.review) {
-      back += `<br><small>复盘：${escapeAnkiHtml(item.review)}</small>`;
+      back += `<br><small>${t("anki.review", { text: escapeAnkiHtml(item.review) })}</small>`;
     }
     if (item.source) {
-      back += `<br><small>来源：${escapeAnkiHtml(item.source)}</small>`;
+      back += `<br><small>${t("anki.source", { text: escapeAnkiHtml(item.source) })}</small>`;
     }
     const tags = [];
     for (const rawTag of [
@@ -3043,14 +3584,14 @@ if (els.exportAnkiBtn) {
     const tsv = buildAnkiTsv(state.items, state.bankName);
     const safeBase = state.bankName.replace(/[\\/:*?"<>|\s]+/g, "-").replace(/^-+|-+$/g, "") || "qbank";
     const filename = `${safeBase}-anki.txt`;
-    downloadFile(tsv, filename, "text/tab-separated-values;charset=utf-8", `已导出 ${state.items.length} 题：${filename}`);
+    downloadFile(tsv, filename, "text/tab-separated-values;charset=utf-8", t("bank.exportedAnki", { count: state.items.length, name: filename }));
   });
 }
 
 if (els.downloadExampleBtn && els.exampleCode) {
   const exampleCode = els.exampleCode;
   els.downloadExampleBtn.addEventListener("click", () => {
-    downloadFile(`${(exampleCode.textContent ?? "").trim()}\n`, "example-bank.jsonl", "application/x-ndjson;charset=utf-8", "已下载 example-bank.jsonl");
+    downloadFile(`${(exampleCode.textContent ?? "").trim()}\n`, "example-bank.jsonl", "application/x-ndjson;charset=utf-8", t("bank.downloadedExample"));
   });
 }
 
@@ -3190,12 +3731,12 @@ async function loadBankFromUrl(rawUrl, customTitle = "") {
   const trimmed = String(rawUrl ?? "").trim();
   if (!trimmed) return;
   if (!isSafeBankUrl(trimmed)) {
-    showToast("仅支持 http(s) 或相对路径的 UTF-8 JSONL（.jsonl / .txt）链接", true);
+    showToast(t("bank.invalidUrl"), true);
     return;
   }
   const token = ++activeFetchToken;
   const label = customTitle || bankNameFromUrl(trimmed);
-  els.subtitle.textContent = `正在加载「${label}」…`;
+  els.subtitle.textContent = t("bank.loading", { label });
   try {
     const resp = await globalThis.fetch(trimmed);
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -3204,7 +3745,7 @@ async function loadBankFromUrl(rawUrl, customTitle = "") {
     const isCatalog = ALLOW_CATALOG && trimmed === ACTIVE_CATALOG_URL;
     const items = loadBankText(rawText, {
       bankName: label,
-      bankNote: isCatalog ? `订阅目录（${itemsCountNote(rawText)}）· 点击卡片「打开此题库」切换` : `远程题库：${trimmed}`,
+      bankNote: isCatalog ? t("bank.catalogNote", { count: itemsCountNote(rawText) }) : t("bank.remoteBank", { url: trimmed }),
       isBuiltin: false,
       activeBuiltinId: "",
       downloadName: `${bankNameFromUrl(trimmed)}.jsonl`,
@@ -3213,20 +3754,20 @@ async function loadBankFromUrl(rawUrl, customTitle = "") {
     if (catalogBtn) catalogBtn.hidden = !ALLOW_CATALOG || isCatalog;
     syncSrcQueryParam(isCatalog ? "" : trimmed);
     if (urlInput) urlInput.value = isCatalog ? "" : trimmed;
-    showToast(`已载入「${label}」（${items.length} 条）`);
+    showToast(t("bank.loaded", { label, count: items.length }));
   } catch (err) {
     if (token !== activeFetchToken) return;
     renderHeader();
     const rawMsg = err instanceof Error ? err.message : String(err);
     const hint = /failed to fetch/i.test(rawMsg)
-      ? "（可能是目标站未开启 CORS 跨域响应头或网络不可达）"
+      ? t("bank.corsHint")
       : "";
-    showToast(`加载链接失败: ${rawMsg}${hint}`, true);
+    showToast(t("bank.urlLoadFailed", { error: rawMsg, hint }), true);
   }
 }
 
 function itemsCountNote(rawText) {
-  return `${String(rawText ?? "").split(/\r?\n/).filter((l) => l.trim()).length} 条`;
+  return String(rawText ?? "").split(/\r?\n/).filter((l) => l.trim()).length;
 }
 
 const urlForm = document.getElementById("url-load-form");
@@ -3254,7 +3795,7 @@ if (siteSearchHint) {
 if (catalogBtn) {
   if (ALLOW_CATALOG) {
     catalogBtn.addEventListener("click", () => {
-      void loadBankFromUrl(ACTIVE_CATALOG_URL, "订阅目录");
+      void loadBankFromUrl(ACTIVE_CATALOG_URL, t("bank.catalog"));
     });
   } else {
     catalogBtn.hidden = true;
@@ -3283,7 +3824,7 @@ if (typeof window !== "undefined" && !initialBankHandled && (ALLOW_SRC_PARAM || 
       ACTIVE_CATALOG_URL = initialSub;
     }
     const targetUrl = initialSrc || (ALLOW_CATALOG ? ACTIVE_CATALOG_URL : "");
-    const targetTitle = initialSrc ? "" : "订阅目录";
+    const targetTitle = initialSrc ? "" : t("bank.catalog");
     if (initialSrc && urlInput && ALLOW_URL_FORM) urlInput.value = initialSrc;
     if (targetUrl) {
       void loadBankFromUrl(targetUrl, targetTitle).then(() => {

@@ -1,5 +1,377 @@
 (() => {
 "use strict";
+globalThis.__QBANK_PRACTICE_BASE_EN_US__ = {"mode.practice":"Practice mode","mode.hidden":"Hide all answers","mode.collapsed":"Collapse all answers","mode.expanded":"Expand all answers","header.practiceInitial":"0/0 Practice","header.menuAria":"Practice and answer menu","header.legacyHidden":"Answers: hidden","header.legacyCollapsed":"Answers: collapsed","header.legacyExpanded":"Answers: expanded","header.legacyTitle":"Click to toggle answers","header.practiceText":"{done}/{total} Practice","header.practiceTitle":"Done {done}/{total} (correct {correct} / wrong {wrong} / left {left}) · Click to exit practice","header.hiddenText":"{total} · Hidden","header.collapsedText":"{total} · Collapsed","header.expandedText":"{total} · Expanded","header.enterPracticeTitle":"Click to enter practice mode","header.stat":"Progress {done}/{total} · Correct {correct} · Wrong {wrong} · Left {left}","menu.stageAll":"Stage all JSONL ({count})","menu.stageWrong":"Stage wrong JSONL ({count})","menu.copyGroup":"Copy","menu.copyAll":"Copy all JSONL ({count})","menu.copyWrong":"Copy wrong JSONL ({count})","menu.dlGroup":"Download","menu.dlAll":"Download all .jsonl ({count})","menu.dlWrong":"Download wrong .jsonl ({count})","menu.reset":"Reset page progress","badge.correct":"✓ Mastered","badge.wrong":"✗ Review","card.submitMulti":"Submit selection","card.selectOne":"Select at least one option first","card.boolTrue":"True","card.boolFalse":"False","card.selfCorrect":"✓ Correct","card.selfWrong":"✗ Review","card.redo":"Retry","toast.copiedLine":"Copied {id} (JSONL)","toast.copyFailed":"Copy failed; copy manually","toast.noStage":"qbank-stage is not mounted","toast.stageFailed":"Stage failed: {error}","toast.noWrongStage":"No wrong items to stage","toast.wrongSource":"Wrong · {name}","toast.copiedAll.one":"Copied {count} item (JSONL)","toast.copiedAll.other":"Copied all {count} items (JSONL)","toast.noWrongCopy":"No wrong items to copy","toast.copiedWrong.one":"Copied {count} wrong item (JSONL)","toast.copiedWrong.other":"Copied {count} wrong items (JSONL)","toast.dlAll.one":"Downloaded {count} item ({name})","toast.dlAll.other":"Downloaded all {count} items ({name})","toast.dlFailed":"Download failed","toast.noWrongDl":"No wrong items to download","toast.dlWrong.one":"Downloaded {count} wrong item ({name})","toast.dlWrong.other":"Downloaded {count} wrong items ({name})","toast.reset":"Reset practice progress (0/{total})","default.pageName":"page","default.bankName":"bank","demo.subtitle":"Zero-runtime-dependency <code>0/N Practice ▾</code> header split button and grading runtime (no built-in staging; optional <code>qbank-stage</code> integration).","demo.barLabel":"Header split button preview:","demo.showAnswer":"Show answer & explanation","demo.copyLine":"Copy line JSONL"};
+/* --- web/i18n.js --- */
+/**
+ * Zero-dependency BCP 47 / POSIX + strict flat JSON locale runtime for qbank-practice.
+ * Single source of truth: base en-US messages come from locales/en-US.json (injected at build time
+ * as globalThis.__QBANK_PRACTICE_BASE_EN_US__, or passed via options.baseMessages).
+ */
+
+const QPRACTICE_DEFAULT_LOCALE = "en-US";
+const QPRACTICE_PRIMARY_DEFAULTS = { en: "en-US", zh: "zh-CN" };
+const QPRACTICE_BCP47_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-[a-z0-9]{2,8})*$/i;
+const QPRACTICE_PLURAL_SUFFIXES = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+function splitPracticePluralKey(key) {
+  const dot = key.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const form = key.slice(dot + 1);
+  if (!QPRACTICE_PLURAL_SUFFIXES.has(form)) return null;
+  return { base: key.slice(0, dot), form };
+}
+
+function getPracticePluralCategories(lang) {
+  const normalized = normalizePracticeLocale(lang);
+  try {
+    return new Set(new Intl.PluralRules(normalized).resolvedOptions().pluralCategories);
+  } catch {
+    return new Set(["other"]);
+  }
+}
+
+function normalizePracticeLocale(lang, fallback = QPRACTICE_DEFAULT_LOCALE) {
+  const cleaned = String(lang || "")
+    .trim()
+    .replace(/[.@].*$/, "")
+    .replace(/_/g, "-");
+  if (!cleaned) return fallback;
+  const lower = cleaned.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(QPRACTICE_PRIMARY_DEFAULTS, lower)) {
+    return QPRACTICE_PRIMARY_DEFAULTS[lower];
+  }
+  const m = QPRACTICE_BCP47_RE.exec(cleaned);
+  if (m) {
+    const base = m[1].toLowerCase();
+    const script = m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+    const region = m[3] ? m[3].toUpperCase() : "";
+    if (!script && !region && Object.prototype.hasOwnProperty.call(QPRACTICE_PRIMARY_DEFAULTS, base)) {
+      return QPRACTICE_PRIMARY_DEFAULTS[base];
+    }
+    return [base, script, region].filter(Boolean).join("-");
+  }
+  const primary = lower.split("-", 1)[0];
+  if (Object.prototype.hasOwnProperty.call(QPRACTICE_PRIMARY_DEFAULTS, primary)) {
+    return QPRACTICE_PRIMARY_DEFAULTS[primary];
+  }
+  return fallback;
+}
+
+function getPracticeFallbackChain(lang) {
+  const normalized = normalizePracticeLocale(lang);
+  if (normalized === QPRACTICE_DEFAULT_LOCALE) return [QPRACTICE_DEFAULT_LOCALE];
+  const parts = normalized.split("-");
+  const chain = [];
+  for (let i = parts.length; i >= 1; i -= 1) {
+    const candidate = parts.slice(0, i).join("-");
+    if (!chain.includes(candidate)) chain.push(candidate);
+  }
+  const primary = parts[0];
+  if (Object.prototype.hasOwnProperty.call(QPRACTICE_PRIMARY_DEFAULTS, primary)) {
+    const primaryDefault = QPRACTICE_PRIMARY_DEFAULTS[primary];
+    if (!chain.includes(primaryDefault)) chain.push(primaryDefault);
+  }
+  if (!chain.includes(QPRACTICE_DEFAULT_LOCALE)) chain.push(QPRACTICE_DEFAULT_LOCALE);
+  return chain;
+}
+
+function findJsonValueEnd(src, start) {
+  const ch = src[start];
+  if (ch === '"') {
+    let j = start + 1;
+    while (j < src.length) {
+      if (src[j] === "\\") j += 2;
+      else if (src[j] === '"') return j + 1;
+      else j += 1;
+    }
+    return src.length;
+  }
+  if (ch === "{" || ch === "[") {
+    let depth = 1;
+    let j = start + 1;
+    while (j < src.length && depth > 0) {
+      const c = src[j];
+      if (c === '"') {
+        j = findJsonValueEnd(src, j);
+        continue;
+      }
+      if (c === "{" || c === "[") depth += 1;
+      else if (c === "}" || c === "]") depth -= 1;
+      j += 1;
+    }
+    return j;
+  }
+  let j = start;
+  while (j < src.length && src[j] !== "," && src[j] !== "}" && !/\s/.test(src[j])) j += 1;
+  return j;
+}
+
+function scanTopLevelJsonEntries(text) {
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
+  const len = src.length;
+  const skipWs = (idx) => {
+    while (idx < len && /\s/.test(src[idx])) idx += 1;
+    return idx;
+  };
+  let i = skipWs(0);
+  if (i >= len || src[i] !== "{") return null;
+  i = skipWs(i + 1);
+  const entries = [];
+  while (i < len && src[i] !== "}") {
+    if (src[i] !== '"') break;
+    const keyEnd = findJsonValueEnd(src, i);
+    if (keyEnd <= i || src[keyEnd - 1] !== '"') break;
+    let rawKey;
+    try {
+      rawKey = JSON.parse(src.slice(i, keyEnd));
+    } catch {
+      break;
+    }
+    i = skipWs(keyEnd);
+    if (src[i] !== ":") break;
+    i = skipWs(i + 1);
+    const valEnd = findJsonValueEnd(src, i);
+    let value;
+    try {
+      value = JSON.parse(src.slice(i, valEnd));
+    } catch {
+      break;
+    }
+    entries.push([rawKey, value]);
+    i = skipWs(valEnd);
+    if (src[i] === ",") {
+      i = skipWs(i + 1);
+      continue;
+    }
+    break;
+  }
+  return entries;
+}
+
+function findDuplicateJsonKeys(text) {
+  const entries = scanTopLevelJsonEntries(text);
+  if (!entries) return [];
+  const seen = new Set();
+  const duplicates = [];
+  for (const [rawKey] of entries) {
+    const key = rawKey.trim();
+    if (!key) continue;
+    if (seen.has(key)) duplicates.push(key);
+    else seen.add(key);
+  }
+  return duplicates;
+}
+
+function parsePracticeLocaleJson(text, label = "locale.json", warn = (msg) => console.warn(msg)) {
+  const clean = String(text ?? "").replace(/^\uFEFF/, "");
+  let obj;
+  try {
+    obj = JSON.parse(clean);
+  } catch (err) {
+    throw new SyntaxError(`[i18n:qbank-practice:${label}] invalid JSON (${err instanceof Error ? err.message : String(err)})`);
+  }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new TypeError(`[i18n:qbank-practice:${label}] expected a flat JSON object { "key": "text" }`);
+  }
+
+  const warnings = [];
+  const entries = scanTopLevelJsonEntries(clean) ?? Object.entries(obj);
+  const messages = Object.create(null);
+  for (const [rawKey, value] of entries) {
+    const key = rawKey.trim();
+    if (!key) {
+      throw new TypeError(`[i18n:qbank-practice:${label}] empty key is not allowed`);
+    }
+    if (typeof value !== "string") {
+      throw new TypeError(`[i18n:qbank-practice:${label}] value for key "${key}" must be a string`);
+    }
+    if (Object.prototype.hasOwnProperty.call(messages, key)) {
+      const msg = `[i18n:qbank-practice:${label}] duplicate key "${key}" (last value wins)`;
+      warnings.push(msg);
+      if (typeof warn === "function") warn(msg);
+    }
+    messages[key] = value;
+  }
+  return { messages, warnings };
+}
+
+function checkPracticeLocaleCoverage(baseMessages, targetMessages, label = "locale") {
+  const base = baseMessages || {};
+  const target = targetMessages || {};
+  const baseKeys = Object.keys(base);
+  const targetCats = getPracticePluralCategories(label);
+  const basePlainKeys = [];
+  const basePluralBases = new Set();
+
+  for (const key of baseKeys) {
+    const sp = splitPracticePluralKey(key);
+    if (sp) basePluralBases.add(sp.base);
+    else basePlainKeys.push(key);
+  }
+
+  const missing = [];
+  const extra = [];
+  const warnings = [];
+
+  for (const key of basePlainKeys) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== "string") {
+      missing.push(key);
+      warnings.push(`[i18n:qbank-practice:${label}] missing key "${key}" (falling back to ${QPRACTICE_DEFAULT_LOCALE})`);
+    }
+  }
+  for (const pluralBase of basePluralBases) {
+    for (const cat of targetCats) {
+      const pk = `${pluralBase}.${cat}`;
+      if (!Object.prototype.hasOwnProperty.call(target, pk) || typeof target[pk] !== "string") {
+        missing.push(pk);
+        warnings.push(`[i18n:qbank-practice:${label}] missing key "${pk}" (falling back to ${QPRACTICE_DEFAULT_LOCALE})`);
+      }
+    }
+  }
+
+  for (const key of Object.keys(target)) {
+    if (Object.prototype.hasOwnProperty.call(base, key)) continue;
+    const sp = splitPracticePluralKey(key);
+    if (sp && basePluralBases.has(sp.base) && targetCats.has(sp.form)) continue;
+    extra.push(key);
+    warnings.push(`[i18n:qbank-practice:${label}] unknown key "${key}"`);
+  }
+
+  return { missing, extra, warnings };
+}
+
+function applyPracticeI18n(root, t) {
+  if (!root || typeof root.querySelectorAll !== "function" || typeof t !== "function") return;
+  for (const el of root.querySelectorAll("[data-i18n]")) {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  }
+  for (const el of root.querySelectorAll("[data-i18n-html]")) {
+    const key = el.getAttribute("data-i18n-html");
+    if (key) el.innerHTML = t(key);
+  }
+  for (const [attr, target] of [
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "aria-label"],
+    ["data-i18n-title", "title"],
+  ]) {
+    for (const el of root.querySelectorAll(`[${attr}]`)) {
+      const key = el.getAttribute(attr);
+      if (key) el.setAttribute(target, t(key));
+    }
+  }
+}
+
+function createPracticeI18n(options = {}) {
+  const docLang = typeof document !== "undefined" ? document.documentElement?.lang : "";
+  const cfg = globalThis.QBANK_PRACTICE_LOCALE && typeof globalThis.QBANK_PRACTICE_LOCALE === "object"
+    ? globalThis.QBANK_PRACTICE_LOCALE
+    : {};
+  const warn = typeof options.warn === "function" ? options.warn : (msg) => console.warn(msg);
+  const lang = normalizePracticeLocale(options.lang || cfg.lang || docLang || QPRACTICE_DEFAULT_LOCALE);
+  const fallbackChain = getPracticeFallbackChain(lang);
+  const base = options.baseMessages || globalThis.__QBANK_PRACTICE_BASE_EN_US__ || {};
+  const warnings = [];
+  const collectWarn = (msg) => {
+    warnings.push(msg);
+    warn(msg);
+  };
+  const pack = Object.create(null);
+  let check = false;
+
+  if (typeof cfg.localeJson === "string" && cfg.localeJson.trim()) {
+    const parsed = parsePracticeLocaleJson(cfg.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (cfg.messages && typeof cfg.messages === "object") {
+    for (const [k, v] of Object.entries(cfg.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(cfg.messages).length > 0 && lang !== QPRACTICE_DEFAULT_LOCALE) check = true;
+  }
+  if (typeof options.localeJson === "string" && options.localeJson.trim()) {
+    const parsed = parsePracticeLocaleJson(options.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (options.messages && typeof options.messages === "object") {
+    for (const [k, v] of Object.entries(options.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(options.messages).length > 0 && lang !== QPRACTICE_DEFAULT_LOCALE) check = true;
+  }
+  if (check && Object.keys(base).length > 0) {
+    const cov = checkPracticeLocaleCoverage(base, pack, lang);
+    for (const msg of cov.warnings) collectWarn(msg);
+  }
+
+  let pluralRules = null;
+  try {
+    pluralRules = new Intl.PluralRules(lang);
+  } catch {
+    pluralRules = null;
+  }
+  let enPluralRules = null;
+  try {
+    enPluralRules = lang === QPRACTICE_DEFAULT_LOCALE ? pluralRules : new Intl.PluralRules(QPRACTICE_DEFAULT_LOCALE);
+  } catch {
+    enPluralRules = null;
+  }
+
+  const messages = Object.assign({}, base, pack);
+  const hasOwn = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+
+  const selectPluralCategory = (rules, n) => {
+    if (rules) {
+      try {
+        return rules.select(n);
+      } catch {
+        return n === 1 ? "one" : "other";
+      }
+    }
+    return n === 1 ? "one" : "other";
+  };
+
+  const resolvePlural = (dict, key, rules, n) => {
+    const cat = selectPluralCategory(rules, n);
+    const pluralKey = `${key}.${cat}`;
+    if (hasOwn(dict, pluralKey)) return dict[pluralKey];
+    const otherKey = `${key}.other`;
+    if (hasOwn(dict, otherKey)) return dict[otherKey];
+    if (hasOwn(dict, key)) return dict[key];
+    return undefined;
+  };
+
+  const t = (key, vars) => {
+    const countVal = vars && typeof vars === "object"
+      ? (typeof vars.count === "number" && Number.isFinite(vars.count)
+          ? vars.count
+          : (typeof vars.n === "number" && Number.isFinite(vars.n) ? vars.n : undefined))
+      : undefined;
+
+    let text;
+    if (countVal !== undefined) {
+      text = resolvePlural(pack, key, pluralRules, countVal);
+      if (text === undefined) text = resolvePlural(base, key, enPluralRules, countVal);
+      if (text === undefined) text = key;
+    } else {
+      text = hasOwn(pack, key) ? pack[key] : (hasOwn(base, key) ? base[key] : key);
+    }
+
+    if (vars && typeof vars === "object") {
+      text = text.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+        hasOwn(vars, name) && vars[name] !== undefined && vars[name] !== null
+          ? String(vars[name])
+          : match,
+      );
+    }
+    return text;
+  };
+
+  return { lang, fallbackChain, messages, warnings, t };
+}
+
 /* --- web/practice-core.js --- */
 /**
  * Pure, zero-dependency practice logic helpers for qbank-practice.
@@ -234,12 +606,7 @@ function createProgressStore(key, storage) {
  */
 
 
-const MODE_LABELS = [
-  { mode: "practice", label: "答题练习模式" },
-  { mode: "hidden", label: "隐藏全部答案" },
-  { mode: "collapsed", label: "收起全部答案" },
-  { mode: "expanded", label: "展开全部答案" },
-];
+const MODE_KEYS = ["practice", "hidden", "collapsed", "expanded"];
 
 async function defaultCopyText(text) {
   if (globalThis.navigator?.clipboard && typeof globalThis.navigator.clipboard.writeText === "function") {
@@ -329,6 +696,16 @@ function createQbankPractice(options = {}) {
   }
 
   const storage = options.storage !== undefined ? options.storage : globalThis.localStorage ?? null;
+  const i18n = createPracticeI18n(options);
+  const t = i18n.t;
+  const hasRuntimeLocale = Boolean(
+    (globalThis.QBANK_PRACTICE_LOCALE && typeof globalThis.QBANK_PRACTICE_LOCALE === "object") ||
+    options.localeJson ||
+    options.messages,
+  );
+  if (hasRuntimeLocale && doc) {
+    applyPracticeI18n(doc, t);
+  }
   const copyFn = typeof options.copyFn === "function" ? options.copyFn : defaultCopyText;
   const downloadFn = typeof options.downloadFn === "function" ? options.downloadFn : defaultDownloadText;
   const hasExplicitStage = options.stage !== undefined;
@@ -386,7 +763,7 @@ function createQbankPractice(options = {}) {
   splitWrap.className = "qbank-practice-split ans-split-wrap";
   splitWrap.hidden = true;
 
-  const mainBtn = makeMenuButton("0/0 练习中", "ans-split-btn ans-split-main", {
+  const mainBtn = makeMenuButton(t("header.practiceInitial"), "ans-split-btn ans-split-main", {
     "data-state": "practice",
   });
   const caretBtn = makeMenuButton("▾", "ans-split-btn ans-split-caret", {
@@ -394,7 +771,7 @@ function createQbankPractice(options = {}) {
     "aria-haspopup": "menu",
     "aria-expanded": "false",
     "aria-controls": menuId,
-    "aria-label": "练习与答案菜单",
+    "aria-label": t("header.menuAria"),
   });
   const menuEl = doc.createElement("div");
   menuEl.id = menuId;
@@ -408,30 +785,30 @@ function createQbankPractice(options = {}) {
   divAfterStat.className = "split-divider";
 
   const modeButtons = new Map();
-  for (const def of MODE_LABELS) {
+  for (const mode of MODE_KEYS) {
     const b = doc.createElement("button");
     b.type = "button";
     b.className = "ans-menu-item";
     b.setAttribute("role", "menuitemradio");
     b.setAttribute("aria-checked", "false");
-    b.setAttribute("data-ans-mode", def.mode);
+    b.setAttribute("data-ans-mode", mode);
     const labelSpan = doc.createElement("span");
-    labelSpan.textContent = def.label;
+    labelSpan.textContent = t(`mode.${mode}`);
     const checkSpan = doc.createElement("span");
     checkSpan.className = "ans-menu-check";
     checkSpan.setAttribute("aria-hidden", "true");
     checkSpan.textContent = "✓";
     b.append(labelSpan, checkSpan);
-    modeButtons.set(def.mode, b);
+    modeButtons.set(mode, b);
   }
 
   const stageDivider = doc.createElement("div");
   stageDivider.className = "split-divider";
-  const stageAllBtn = makeMenuButton("暂存本页所有题 JSONL (0 题)", "ans-menu-item", {
+  const stageAllBtn = makeMenuButton(t("menu.stageAll", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "stage-all",
   });
-  const stageWrongBtn = makeMenuButton("暂存错题 JSONL (0 题)", "ans-menu-item", {
+  const stageWrongBtn = makeMenuButton(t("menu.stageWrong", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "stage-wrong",
   });
@@ -441,30 +818,30 @@ function createQbankPractice(options = {}) {
   const copyGroupLabel = doc.createElement("div");
   copyGroupLabel.className = "ans-menu-label";
   copyGroupLabel.setAttribute("role", "presentation");
-  copyGroupLabel.textContent = "复制";
-  const copyAllBtn = makeMenuButton("复制所有题 JSONL (0 题)", "ans-menu-item", {
+  copyGroupLabel.textContent = t("menu.copyGroup");
+  const copyAllBtn = makeMenuButton(t("menu.copyAll", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "copy-all",
   });
-  const copyWrongBtn = makeMenuButton("复制错题 JSONL (0 题)", "ans-menu-item", {
+  const copyWrongBtn = makeMenuButton(t("menu.copyWrong", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "copy-wrong",
   });
   const dlGroupLabel = doc.createElement("div");
   dlGroupLabel.className = "ans-menu-label";
   dlGroupLabel.setAttribute("role", "presentation");
-  dlGroupLabel.textContent = "下载";
-  const dlAllBtn = makeMenuButton("下载所有题 .jsonl (0 题)", "ans-menu-item", {
+  dlGroupLabel.textContent = t("menu.dlGroup");
+  const dlAllBtn = makeMenuButton(t("menu.dlAll", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "dl-all",
   });
-  const dlWrongBtn = makeMenuButton("下载错题 .jsonl (0 题)", "ans-menu-item", {
+  const dlWrongBtn = makeMenuButton(t("menu.dlWrong", { count: 0 }), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "dl-wrong",
   });
   const resetDivider = doc.createElement("div");
   resetDivider.className = "split-divider";
-  const resetBtn = makeMenuButton("重置本页进度", "ans-menu-item", {
+  const resetBtn = makeMenuButton(t("menu.reset"), "ans-menu-item", {
     role: "menuitem",
     "data-ans-act": "reset",
   });
@@ -526,35 +903,35 @@ function createQbankPractice(options = {}) {
 
     if (isLegacyOnly) {
       const labelMap = {
-        hidden: "答案：已隐藏",
-        collapsed: "答案：已收起",
-        expanded: "答案：已展开",
+        hidden: t("header.legacyHidden"),
+        collapsed: t("header.legacyCollapsed"),
+        expanded: t("header.legacyExpanded"),
       };
-      mainBtn.textContent = labelMap[currentMode] || "答案：已收起";
-      mainBtn.title = "点击切换展开/收起答案";
+      mainBtn.textContent = labelMap[currentMode] || t("header.legacyCollapsed");
+      mainBtn.title = t("header.legacyTitle");
     } else if (currentMode === "practice") {
-      mainBtn.textContent = `${stats.done}/${stats.total} 练习中`;
-      mainBtn.title = `已完成 ${stats.done}/${stats.total}（对 ${stats.correct} / 错 ${stats.wrong} / 未做 ${stats.left}）· 点击退出练习`;
+      mainBtn.textContent = t("header.practiceText", { done: stats.done, total: stats.total });
+      mainBtn.title = t("header.practiceTitle", stats);
     } else if (currentMode === "hidden") {
-      mainBtn.textContent = `${stats.total}题 · 已隐藏`;
-      mainBtn.title = "点击进入答题练习模式";
+      mainBtn.textContent = t("header.hiddenText", { total: stats.total });
+      mainBtn.title = t("header.enterPracticeTitle");
     } else if (currentMode === "collapsed") {
-      mainBtn.textContent = `${stats.total}题 · 已收起`;
-      mainBtn.title = "点击进入答题练习模式";
+      mainBtn.textContent = t("header.collapsedText", { total: stats.total });
+      mainBtn.title = t("header.enterPracticeTitle");
     } else {
-      mainBtn.textContent = `${stats.total}题 · 已展开`;
-      mainBtn.title = "点击进入答题练习模式";
+      mainBtn.textContent = t("header.expandedText", { total: stats.total });
+      mainBtn.title = t("header.enterPracticeTitle");
     }
 
     mainBtn.setAttribute("data-state", currentMode);
     caretBtn.setAttribute("data-state", currentMode);
-    statEl.textContent = `进度 ${stats.done}/${stats.total} · 对 ${stats.correct} · 错 ${stats.wrong} · 未完成 ${stats.left}`;
-    stageAllBtn.textContent = `暂存本页所有题 JSONL (${stats.total} 题)`;
-    stageWrongBtn.textContent = `暂存错题 JSONL (${stats.wrong} 题)`;
-    copyAllBtn.textContent = `复制所有题 JSONL (${stats.total} 题)`;
-    copyWrongBtn.textContent = `复制错题 JSONL (${stats.wrong} 题)`;
-    dlAllBtn.textContent = `下载所有题 .jsonl (${stats.total} 题)`;
-    dlWrongBtn.textContent = `下载错题 .jsonl (${stats.wrong} 题)`;
+    statEl.textContent = t("header.stat", stats);
+    stageAllBtn.textContent = t("menu.stageAll", { count: stats.total });
+    stageWrongBtn.textContent = t("menu.stageWrong", { count: stats.wrong });
+    copyAllBtn.textContent = t("menu.copyAll", { count: stats.total });
+    copyWrongBtn.textContent = t("menu.copyWrong", { count: stats.wrong });
+    dlAllBtn.textContent = t("menu.dlAll", { count: stats.total });
+    dlWrongBtn.textContent = t("menu.dlWrong", { count: stats.wrong });
 
     for (const [m, b] of modeButtons.entries()) {
       b.setAttribute("aria-checked", String(m === currentMode));
@@ -593,7 +970,7 @@ function createQbankPractice(options = {}) {
         if (badge) {
           badge.hidden = false;
           badge.className = st.result === "correct" ? "qchip qchip-ok" : "qchip qchip-err";
-          badge.textContent = st.result === "correct" ? "✓ 已掌握" : "✗ 待复盘";
+          badge.textContent = st.result === "correct" ? t("badge.correct") : t("badge.wrong");
         }
       }
     }
@@ -639,7 +1016,7 @@ function createQbankPractice(options = {}) {
         if (badge) {
           badge.hidden = false;
           badge.className = st.result === "correct" ? "qchip qchip-ok" : "qchip qchip-err";
-          badge.textContent = st.result === "correct" ? "✓ 已掌握" : "✗ 待复盘";
+          badge.textContent = st.result === "correct" ? t("badge.correct") : t("badge.wrong");
         }
       }
     }
@@ -717,11 +1094,11 @@ function createQbankPractice(options = {}) {
     const bar = doc.createElement("div");
     bar.className = "q-practice-bar";
     if (rec.type === "multi") {
-      const btn = makeMenuButton("提交多选", "q-mini-btn q-mini-btn-primary", { "data-submit-multi": "" });
+      const btn = makeMenuButton(t("card.submitMulti"), "q-mini-btn q-mini-btn-primary", { "data-submit-multi": "" });
       btn.addEventListener("click", () => {
         const picked = [...(progress[id]?.picked || [])].sort((a, b) => a - b);
         if (picked.length === 0) {
-          toast("请先选择至少一个选项", true);
+          toast(t("card.selectOne"), true);
           return;
         }
         const ok = isObjectiveCorrect(rec, picked);
@@ -734,7 +1111,7 @@ function createQbankPractice(options = {}) {
       });
       bar.appendChild(btn);
     } else if (rec.type === "boolean") {
-      ["正确", "错误"].forEach((label, idx) => {
+      [t("card.boolTrue"), t("card.boolFalse")].forEach((label, idx) => {
         const b = makeMenuButton(label, "q-mini-btn", { "data-bool-pick": String(idx) });
         b.addEventListener("click", () => {
           if (currentMode !== "practice") return;
@@ -749,8 +1126,8 @@ function createQbankPractice(options = {}) {
         bar.appendChild(b);
       });
     } else if (isSubjectiveRecord(rec)) {
-      const okBtn = makeMenuButton("✓ 答对", "q-mini-btn q-mini-btn-ok", { "data-self-grade": "correct" });
-      const errBtn = makeMenuButton("✗ 待复盘", "q-mini-btn q-mini-btn-err", { "data-self-grade": "wrong" });
+      const okBtn = makeMenuButton(t("card.selfCorrect"), "q-mini-btn q-mini-btn-ok", { "data-self-grade": "correct" });
+      const errBtn = makeMenuButton(t("card.selfWrong"), "q-mini-btn q-mini-btn-err", { "data-self-grade": "wrong" });
       for (const b of [okBtn, errBtn]) {
         b.addEventListener("click", () => {
           progress[id] = { result: b.getAttribute("data-self-grade") };
@@ -765,7 +1142,7 @@ function createQbankPractice(options = {}) {
     }
 
     if (rec.type === "single" || rec.type === "multi" || rec.type === "boolean") {
-      const redoBtn = makeMenuButton("重新作答", "q-mini-btn", { "data-redo": "" });
+      const redoBtn = makeMenuButton(t("card.redo"), "q-mini-btn", { "data-redo": "" });
       redoBtn.hidden = true;
       redoBtn.addEventListener("click", () => {
         delete progress[id];
@@ -877,7 +1254,7 @@ function createQbankPractice(options = {}) {
       if (copyBtn) {
         const onCopy = async () => {
           const ok = await copyFn(JSON.stringify(stripIndexFields(rec)));
-          toast(ok ? `已复制 ${id}（JSONL）` : "复制失败，请手动复制", !ok);
+          toast(ok ? t("toast.copiedLine", { id }) : t("toast.copyFailed"), !ok);
         };
         copyBtn.addEventListener("click", onCopy);
         cardCleanups.push(() => copyBtn.removeEventListener?.("click", onCopy));
@@ -915,7 +1292,7 @@ function createQbankPractice(options = {}) {
         const onSubmit = () => {
           const picked = [...(progress[id]?.picked || [])].sort((a, b) => a - b);
           if (picked.length === 0) {
-            toast("请先选择至少一个选项", true);
+            toast(t("card.selectOne"), true);
             return;
           }
           const ok = isObjectiveCorrect(rec, picked);
@@ -964,7 +1341,7 @@ function createQbankPractice(options = {}) {
     orderedIds = [];
     activeIsCatalog = false;
     isQsearchPage = Boolean(doc.querySelector?.(".shirone-tool-qsearch"));
-    activeBankName = (doc.title || "").split("·")[0].trim() || globalThis.location?.pathname || "本页";
+    activeBankName = (doc.title || "").split(/[·|]/)[0].trim() || globalThis.location?.pathname || t("default.pageName");
 
     if (isQsearchPage) {
       isLegacyOnly = false;
@@ -1042,53 +1419,53 @@ function createQbankPractice(options = {}) {
 
     if (act === "stage-all") {
       if (!stageApi) {
-        toast("未挂载 qbank-stage 暂存区", true);
+        toast(t("toast.noStage"), true);
       } else {
         try {
           stageApi.stage(orderedIds.map((id) => records.get(id)), activeBankName);
         } catch (err) {
-          toast(`暂存失败：${err instanceof Error ? err.message : String(err)}`, true);
+          toast(t("toast.stageFailed", { error: err instanceof Error ? err.message : String(err) }), true);
         }
       }
     } else if (act === "stage-wrong") {
       if (!stageApi) {
-        toast("未挂载 qbank-stage 暂存区", true);
+        toast(t("toast.noStage"), true);
       } else if (wrongIds.length === 0) {
-        toast("当前暂无错题可暂存");
+        toast(t("toast.noWrongStage"));
       } else {
         try {
-          stageApi.stage(wrongIds.map((id) => records.get(id)), `错题 · ${activeBankName}`);
+          stageApi.stage(wrongIds.map((id) => records.get(id)), t("toast.wrongSource", { name: activeBankName }));
         } catch (err) {
-          toast(`暂存失败：${err instanceof Error ? err.message : String(err)}`, true);
+          toast(t("toast.stageFailed", { error: err instanceof Error ? err.message : String(err) }), true);
         }
       }
     } else if (act === "copy-all") {
       const ok = await copyFn(buildJsonl(orderedIds, records));
-      toast(ok ? `已复制所有题 ${total} 题（JSONL）` : "复制失败，请手动复制", !ok);
+      toast(ok ? t("toast.copiedAll", { count: total }) : t("toast.copyFailed"), !ok);
     } else if (act === "copy-wrong") {
       if (wrongIds.length === 0) {
-        toast("当前暂无错题可复制");
+        toast(t("toast.noWrongCopy"));
       } else {
         const ok = await copyFn(buildJsonl(wrongIds, records));
-        toast(ok ? `已复制 ${wrongIds.length} 道错题（JSONL）` : "复制失败，请手动复制", !ok);
+        toast(ok ? t("toast.copiedWrong", { count: wrongIds.length }) : t("toast.copyFailed"), !ok);
       }
     } else if (act === "dl-all") {
       const fname = `${prefix}-all.jsonl`;
       const ok = downloadFn(`${buildJsonl(orderedIds, records)}\n`, fname);
-      toast(ok ? `已下载所有题 ${total} 题（${fname}）` : "下载失败", !ok);
+      toast(ok ? t("toast.dlAll", { count: total, name: fname }) : t("toast.dlFailed"), !ok);
     } else if (act === "dl-wrong") {
       if (wrongIds.length === 0) {
-        toast("当前暂无错题可下载");
+        toast(t("toast.noWrongDl"));
       } else {
         const fname = `${prefix}-wrong.jsonl`;
         const ok = downloadFn(`${buildJsonl(wrongIds, records)}\n`, fname);
-        toast(ok ? `已下载 ${wrongIds.length} 道错题（${fname}）` : "下载失败", !ok);
+        toast(ok ? t("toast.dlWrong", { count: wrongIds.length, name: fname }) : t("toast.dlFailed"), !ok);
       }
     } else if (act === "reset") {
       progress = {};
       progressStore?.save(progress);
       applyMode(currentMode, false);
-      toast(`已重置本页练习进度（0/${total}）`);
+      toast(t("toast.reset", { total }));
     }
     closeMenu();
   };
@@ -1109,7 +1486,7 @@ function createQbankPractice(options = {}) {
     if (!isQsearchPage) return;
     const detail = e?.detail;
     if (!detail || !Array.isArray(detail.items)) return;
-    activeBankName = detail.bankName || "题库";
+    activeBankName = detail.bankName || t("default.bankName");
     activeIsCatalog = Boolean(detail.isCatalog) || (detail.items.length > 0 && detail.items.every(isCatalogLink));
     records.clear();
     orderedIds = [];
@@ -1186,7 +1563,7 @@ function createQbankPractice(options = {}) {
   };
 }
 
-const api = { createQbankPractice, shouldAutoMountPractice, getPracticeDirective, isToolShell, normalizeMode, isObjectiveCorrect, sameIndexSet, isCatalogLink, stripIndexFields, fnv1aHash, computeStats, buildJsonl, buildProgressKey, buildModeKey, normalizeSiteRoot };
+const api = { createQbankPractice, createPracticeI18n, normalizePracticeLocale, getPracticeFallbackChain, findDuplicateJsonKeys, parsePracticeLocaleJson, checkPracticeLocaleCoverage, applyPracticeI18n, shouldAutoMountPractice, getPracticeDirective, isToolShell, normalizeMode, isObjectiveCorrect, sameIndexSet, isCatalogLink, stripIndexFields, fnv1aHash, computeStats, buildJsonl, buildProgressKey, buildModeKey, normalizeSiteRoot };
 globalThis.QbankPractice = api;
 const cur = typeof document !== "undefined" ? document.currentScript : null;
 const body = typeof document !== "undefined" ? document.body : null;

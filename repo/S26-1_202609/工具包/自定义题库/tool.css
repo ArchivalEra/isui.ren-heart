@@ -512,6 +512,7 @@
   border-radius: 16px;
   padding: 1rem 1.125rem;
   box-shadow: var(--shadow-1);
+  scroll-margin-top: calc(var(--header-height, 60px) + 1rem);
 }
 
 .shirone-tool-qsearch .card-deferred {
@@ -1122,11 +1123,13 @@
   border-block-end: 1px solid var(--md-sys-color-outline-variant);
 }
 
-.article-content .shirone-tool-qsearch .answer-sheet-title {
+.article-content .shirone-tool-qsearch .answer-sheet-title,
+.shirone-tool-qsearch .answer-sheet-title {
   margin: 0;
   font-size: 1.15rem;
   font-weight: 700;
   color: var(--md-sys-color-on-surface);
+  scroll-margin-top: calc(var(--header-height, 60px) + 1rem);
 }
 
 .article-content .shirone-tool-qsearch .answer-sheet-meta {

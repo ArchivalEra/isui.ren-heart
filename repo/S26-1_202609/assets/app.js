@@ -1,67 +1,267 @@
 // Shirone M3E Reader Interactive Script (framework-agnostic, MIT)
+// Built-in default locale is en-US; other locales pass cfg.messages / cfg.localeJson (with missing-key warnings).
 (function () {
-  const READER_I18N = {
-    en: {
-      expandAll: "Expand all",
-      collapseAll: "Collapse all",
-      copied: "Copied",
-      copyFailed: "Copy failed",
-      moduleContent: "content",
-      moduleShell: "shell",
-      moduleJs: "script",
-      staleMessage: "Viewing a cached page{detail}; click refresh to update",
-      showAnswers: "Show answers",
-      hideAnswers: "Hide answers",
-      answerCount: "{n} items",
-      answerMenuLabel: "Answer display options",
-      answerHidden: "Hide all answers",
-      answerCollapsed: "Collapse all answers",
-      answerExpanded: "Expand all answers",
-      hueLabel: "Hue",
-    },
-    zh: {
-      expandAll: "全部展开",
-      collapseAll: "全部收起",
-      copied: "已复制",
-      copyFailed: "复制失败",
-      moduleContent: "内容",
-      moduleShell: "非内容",
-      moduleJs: "脚本",
-      staleMessage: "当前查看的是旧页面{detail}，点击右侧按钮刷新",
-      showAnswers: "展开答案",
-      hideAnswers: "隐藏答案",
-      answerCount: "{n}题",
-      answerMenuLabel: "答案显示选项",
-      answerHidden: "隐藏全部答案",
-      answerCollapsed: "收起全部答案",
-      answerExpanded: "展开全部答案",
-      hueLabel: "色相",
-    },
-    de: {
-      expandAll: "Alle aufklappen",
-      collapseAll: "Alle zuklappen",
-      copied: "Kopiert",
-      copyFailed: "Kopieren fehlgeschlagen",
-      moduleContent: "Inhalt",
-      moduleShell: "Layout",
-      moduleJs: "Skript",
-      staleMessage: "Zwischengespeicherte Seite{detail}; zum Aktualisieren rechts klicken",
-      showAnswers: "Antworten zeigen",
-      hideAnswers: "Antworten verbergen",
-      answerCount: "{n} Aufgaben",
-      answerMenuLabel: "Antwortanzeige",
-      answerHidden: "Alle Antworten ausblenden",
-      answerCollapsed: "Alle Antworten zuklappen",
-      answerExpanded: "Alle Antworten aufklappen",
-      hueLabel: "Farbton",
-    },
+  const DEFAULT_LOCALE = "en-US";
+  const PRIMARY_DEFAULTS = { en: "en-US", zh: "zh-CN" };
+  const BCP47_TAG_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-[a-z0-9]{2,8})*$/i;
+  const PLURAL_KEY_RE = /^(.+)\.(zero|one|two|few|many|other)$/;
+  const WS_RE = /\s/;
+
+  const READER_BASE_EN_US = {
+    expandAll: "Expand all",
+    collapseAll: "Collapse all",
+    copied: "Copied",
+    copyFailed: "Copy failed",
+    moduleContent: "content",
+    moduleShell: "shell",
+    moduleJs: "script",
+    listSep: ", ",
+    detailOpen: " (",
+    detailClose: ")",
+    staleMessage: "Viewing a cached page{detail}; click refresh to update",
+    showAnswers: "Show answers",
+    hideAnswers: "Hide answers",
+    answerCount: "{n} items",
+    "answerCount.one": "{n} item",
+    "answerCount.other": "{n} items",
+    answerMenuLabel: "Answer display options",
+    answerHidden: "Hide all answers",
+    answerCollapsed: "Collapse all answers",
+    answerExpanded: "Expand all answers",
+    hueLabel: "Hue",
   };
 
+  function normalizeLocaleTag(lang, fallback = DEFAULT_LOCALE) {
+    const cleaned = String(lang || "")
+      .trim()
+      .replace(/[.@].*$/, "")
+      .replace(/_/g, "-");
+    if (!cleaned) return fallback;
+    const lower = cleaned.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(PRIMARY_DEFAULTS, lower)) return PRIMARY_DEFAULTS[lower];
+    const m = BCP47_TAG_RE.exec(cleaned);
+    if (m) {
+      const base = m[1].toLowerCase();
+      const script = m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+      const region = m[3] ? m[3].toUpperCase() : "";
+      if (!script && !region && Object.prototype.hasOwnProperty.call(PRIMARY_DEFAULTS, base)) {
+        return PRIMARY_DEFAULTS[base];
+      }
+      return [base, script, region].filter(Boolean).join("-");
+    }
+    const primary = lower.split("-", 1)[0];
+    if (Object.prototype.hasOwnProperty.call(PRIMARY_DEFAULTS, primary)) return PRIMARY_DEFAULTS[primary];
+    return fallback;
+  }
+
+  function getPluralCategories(lang) {
+    const norm = normalizeLocaleTag(lang, DEFAULT_LOCALE);
+    try {
+      return new Set(new Intl.PluralRules(norm).resolvedOptions().pluralCategories);
+    } catch (_e) {
+      return new Set(new Intl.PluralRules(DEFAULT_LOCALE).resolvedOptions().pluralCategories);
+    }
+  }
+
+  function findJsonValueEnd(src, start) {
+    const ch = src[start];
+    if (ch === '"') {
+      let j = start + 1;
+      while (j < src.length) {
+        if (src[j] === "\\") j += 2;
+        else if (src[j] === '"') return j + 1;
+        else j += 1;
+      }
+      return src.length;
+    }
+    if (ch === "{" || ch === "[") {
+      let depth = 1;
+      let j = start + 1;
+      while (j < src.length && depth > 0) {
+        const c = src[j];
+        if (c === '"') {
+          j = findJsonValueEnd(src, j);
+          continue;
+        }
+        if (c === "{" || c === "[") depth += 1;
+        else if (c === "}" || c === "]") depth -= 1;
+        j += 1;
+      }
+      return j;
+    }
+    let j = start;
+    while (j < src.length && src[j] !== "," && src[j] !== "}" && !WS_RE.test(src[j])) j += 1;
+    return j;
+  }
+
+  function scanTopLevelJsonEntries(text) {
+    const src = String(text ?? "").replace(/^\uFEFF/, "");
+    const len = src.length;
+    const skipWs = (idx) => {
+      while (idx < len && WS_RE.test(src[idx])) idx += 1;
+      return idx;
+    };
+    let i = skipWs(0);
+    if (i >= len || src[i] !== "{") return null;
+    i = skipWs(i + 1);
+    const entries = [];
+    while (i < len && src[i] !== "}") {
+      if (src[i] !== '"') break;
+      const keyEnd = findJsonValueEnd(src, i);
+      if (keyEnd <= i || src[keyEnd - 1] !== '"') break;
+      let rawKey;
+      try {
+        rawKey = JSON.parse(src.slice(i, keyEnd));
+      } catch (_e) {
+        break;
+      }
+      i = skipWs(keyEnd);
+      if (src[i] !== ":") break;
+      i = skipWs(i + 1);
+      const valEnd = findJsonValueEnd(src, i);
+      let value;
+      try {
+        value = JSON.parse(src.slice(i, valEnd));
+      } catch (_e) {
+        break;
+      }
+      entries.push([rawKey, value]);
+      i = skipWs(valEnd);
+      if (src[i] === ",") {
+        i = skipWs(i + 1);
+        continue;
+      }
+      break;
+    }
+    return entries;
+  }
+
+  function parseLocaleJson(text, sourceLabel = "locale.json") {
+    const cleaned = String(text ?? "").replace(/^\uFEFF/, "");
+    let obj;
+    try {
+      obj = JSON.parse(cleaned);
+    } catch (err) {
+      throw new SyntaxError(`[i18n:${sourceLabel}] invalid JSON (${err.message})`);
+    }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+      throw new TypeError(`[i18n:${sourceLabel}] expected flat JSON object {"key":"text"}`);
+    }
+    const entries = scanTopLevelJsonEntries(cleaned) ?? Object.entries(obj);
+    const out = Object.create(null);
+    for (const [rawKey, value] of entries) {
+      const key = rawKey.trim();
+      if (!key) {
+        throw new TypeError(`[i18n:${sourceLabel}] empty key is not allowed`);
+      }
+      if (typeof value !== "string") {
+        throw new TypeError(`[i18n:${sourceLabel}] expected string value for key "${key}"`);
+      }
+      if (Object.prototype.hasOwnProperty.call(out, key)) {
+        console.warn(`[i18n:${sourceLabel}] duplicate key "${key}" (last value wins)`);
+      }
+      out[key] = value;
+    }
+    return out;
+  }
+
   function resolveReaderLang(cfg) {
-    const raw = String(cfg.lang || document.documentElement?.lang || "en").toLowerCase();
-    if (raw.startsWith("zh")) return "zh";
-    if (raw.startsWith("de")) return "de";
-    return "en";
+    return normalizeLocaleTag(cfg.lang || document.documentElement?.lang || DEFAULT_LOCALE);
+  }
+
+  function resolveReaderMessages(lang, cfg) {
+    const pack = Object.create(null);
+    let hasPack = false;
+    if (typeof cfg.localeJson === "string" && cfg.localeJson.trim()) {
+      Object.assign(pack, parseLocaleJson(cfg.localeJson, lang));
+      hasPack = true;
+    }
+    if (cfg.messages && typeof cfg.messages === "object") {
+      for (const [k, v] of Object.entries(cfg.messages)) {
+        if (typeof v === "string") pack[k] = v;
+      }
+      if (Object.keys(cfg.messages).length > 0 && lang !== DEFAULT_LOCALE) hasPack = true;
+    }
+    if (hasPack) {
+      const pluralCats = getPluralCategories(lang);
+      const baseKeys = Object.keys(READER_BASE_EN_US);
+      const baseSet = new Set(baseKeys);
+      const basePluralStems = new Set();
+      for (const key of baseKeys) {
+        const plural = PLURAL_KEY_RE.exec(key);
+        if (plural) basePluralStems.add(plural[1]);
+      }
+      for (const key of baseKeys) {
+        const plural = PLURAL_KEY_RE.exec(key);
+        if (plural && !pluralCats.has(plural[2])) continue;
+        if (!Object.prototype.hasOwnProperty.call(pack, key) || typeof pack[key] !== "string") {
+          console.warn(`[i18n:shirone-reader:${lang}] missing key "${key}" (falling back to ${DEFAULT_LOCALE})`);
+        }
+      }
+      for (const key of Object.keys(pack)) {
+        if (key.startsWith("shell.")) continue;
+        const plural = PLURAL_KEY_RE.exec(key);
+        if (plural && basePluralStems.has(plural[1])) {
+          if (pluralCats.has(plural[2])) continue;
+          console.warn(`[i18n:shirone-reader:${lang}] unknown key "${key}"`);
+          continue;
+        }
+        if (!baseSet.has(key)) {
+          console.warn(`[i18n:shirone-reader:${lang}] unknown key "${key}"`);
+        }
+      }
+    }
+    return {
+      msg: Object.assign({}, READER_BASE_EN_US, pack),
+      pack,
+    };
+  }
+
+  function selectPluralCategory(lang, num) {
+    try {
+      return new Intl.PluralRules(lang).select(num);
+    } catch (_e) {
+      return new Intl.PluralRules(DEFAULT_LOCALE).select(num);
+    }
+  }
+
+  function lookupReaderTemplate(dict, lang, key, hasNum, num) {
+    if (!dict || typeof dict !== "object") return null;
+    if (hasNum) {
+      const cat = selectPluralCategory(lang, num);
+      const pluralKey = `${key}.${cat}`;
+      if (Object.prototype.hasOwnProperty.call(dict, pluralKey) && typeof dict[pluralKey] === "string") {
+        return dict[pluralKey];
+      }
+      if (Object.prototype.hasOwnProperty.call(dict, `${key}.other`) && typeof dict[`${key}.other`] === "string") {
+        return dict[`${key}.other`];
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(dict, key) && typeof dict[key] === "string") {
+      return dict[key];
+    }
+    return null;
+  }
+
+  function formatReaderMessage(messages, lang, key, vars, fallbackMessages) {
+    const hasCount = vars && typeof vars === "object" && typeof vars.count === "number" && Number.isFinite(vars.count);
+    const hasN = vars && typeof vars === "object" && typeof vars.n === "number" && Number.isFinite(vars.n);
+    const hasNum = hasCount || hasN;
+    const num = hasCount ? vars.count : vars?.n;
+
+    let template = lookupReaderTemplate(messages, lang, key, hasNum, num);
+    if (template === null && fallbackMessages && typeof fallbackMessages === "object") {
+      template = lookupReaderTemplate(fallbackMessages, DEFAULT_LOCALE, key, hasNum, num);
+    }
+    if (template === null) {
+      template = key;
+    }
+    if (!vars || typeof vars !== "object") return template;
+    return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) => (
+      Object.prototype.hasOwnProperty.call(vars, name) && vars[name] !== undefined && vars[name] !== null
+        ? String(vars[name])
+        : match
+    ));
   }
 
   function compileToolPattern(raw) {
@@ -91,19 +291,25 @@
     const raw = window.SHIRONE_READER_CONFIG;
     const cfg = (raw && typeof raw === "object") ? raw : {};
     const lang = resolveReaderLang(cfg);
-    const customMsg = (cfg.messages && typeof cfg.messages === "object") ? cfg.messages : null;
+    const resolvedMsg = resolveReaderMessages(lang, cfg);
     return {
       lang,
       storagePrefix: String(cfg.storagePrefix || "shirone"),
       fonts: Array.isArray(cfg.fonts) ? cfg.fonts : [],
       externalFonts: Array.isArray(cfg.externalFonts) ? cfg.externalFonts : [],
-      msg: Object.assign({}, READER_I18N.en, READER_I18N[lang] || READER_I18N.en, customMsg),
+      msg: resolvedMsg.msg,
+      pack: resolvedMsg.pack,
       stale: readStaleConfig(cfg),
     };
   }
 
   const READER_RUNTIME = readReaderConfig();
+  const READER_LANG = READER_RUNTIME.lang;
   const READER_MSG = READER_RUNTIME.msg;
+  const READER_PACK = READER_RUNTIME.pack;
+  const t = (key, vars) => (READER_LANG === DEFAULT_LOCALE
+    ? formatReaderMessage(READER_MSG, READER_LANG, key, vars)
+    : formatReaderMessage(READER_PACK, READER_LANG, key, vars, READER_BASE_EN_US));
   const STORAGE_PREFIX = READER_RUNTIME.storagePrefix;
   const PAGE_VER_META = READER_RUNTIME.stale.pageVerMeta;
   const MACHINE_HASH_META = READER_RUNTIME.stale.machineHashMeta;
@@ -1189,7 +1395,7 @@
       control.setAttribute("data-answer-state-current", state);
     }
     if (countEl) {
-      countEl.textContent = READER_MSG.answerCount.replace("{n}", String(answers.length));
+      countEl.textContent = t("answerCount", { n: answers.length });
     }
     if (btn) {
       btn.hidden = false;
@@ -1917,13 +2123,12 @@
   };
 
   function buildStaleLabel(changed) {
-    const lang = READER_RUNTIME.lang;
-    const sep = lang === "zh" ? "、" : ", ";
+    const sep = READER_MSG.listSep || ", ";
     const parts = changed.map((m) => MODULE_LABELS[m]).filter(Boolean);
     const detail = parts.length
-      ? (lang === "zh" ? `（${parts.join(sep)}）` : ` (${parts.join(sep)})`)
+      ? `${READER_MSG.detailOpen || " ("}${parts.join(sep)}${READER_MSG.detailClose || ")"}`
       : "";
-    return READER_MSG.staleMessage.replace("{detail}", detail);
+    return t("staleMessage", { detail });
   }
 
   function saveReloadScroll() {

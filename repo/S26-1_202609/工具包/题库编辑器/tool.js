@@ -1,5 +1,6 @@
 (() => {
 "use strict";
+globalThis.__QBANK_EDITOR_BASE_EN_US__ = {"type.single":"Single","type.multi":"Multi","type.boolean":"True/False","type.fill":"Fill","type.short":"Short","type.calc":"Calc","card.blockedImage":"[Blocked unsafe image]","card.blockedImageAlt":"[Blocked unsafe image: {alt}]","card.tableAria":"Question table","editor.statusInit":"0 items · Local-only editing · Paste images with Ctrl+V to convert to WebP","editor.statusCount.one":"{count} item","editor.statusCount.other":"{count} items","editor.statusErrors.one":"⚠ {count} needs fix","editor.statusErrors.other":"⚠ {count} need fixes","editor.statusValid":"All valid","editor.statusImages":"Images {size}","editor.autosaveNever":"Not saved yet","editor.autosaveAt":"Autosaved {time}","editor.autosaveFull":"⚠ Draft exceeds localStorage quota; download .jsonl soon","editor.autosaveRestored":"Restored local draft","editor.autosaveDemo":"Demo bank (autosaves on edit)","editor.autosaveCleared":"Draft cleared","editor.copied":"Copied {label}","editor.copyFailed":"Copy failed; copy manually","editor.downloaded":"Downloaded {name}","editor.jsonParseFailed":"JSON parse failed","editor.jsonSyntaxLine":"Line {line} JSON syntax error: {error}","editor.duplicateId":"Duplicate id: \"{id}\" ({count} items share this id)","editor.noJsonlFound":"No JSONL lines recognized","editor.importedWithBroken":"Imported {total} lines ({broken} need raw-line fixes)","editor.importedCount.one":"Imported {count} item","editor.importedCount.other":"Imported {count} items","editor.choiceDefault":"Option {label}","editor.choicePlaceholder":"Option {key} (supports $...$ math)","editor.choiceImageBtn":"Img","editor.choiceImageTitle":"Insert image into option","editor.hintPlaceholder":"Hint {n} (supports $...$ math)","editor.toolbarImage":"🖼 Image","editor.toolbarTable":"⊞ Table","editor.toolbarEditTable":"✎ Edit table","editor.toolbarInlineMath":"$ Math","editor.toolbarBlockMath":"$$ Block math","editor.toolbarMatrix":"[ ] Matrix","editor.toolbarBold":"Bold","editor.toolbarCode":"Code","editor.boldDefault":"emphasis","editor.figNoAlt":"(no caption)","editor.figBlock":"Block","editor.figInline":"Inline","editor.figExternal":"URL","editor.edit":"Edit","editor.imgMetaUrl":"URL / relative path: {url}","editor.imgMetaUnsafe":"⚠ Unsafe image URL (use relative path, http(s), or data:image)","editor.imgMetaConverted":"Original {orig} → {next} ({delta})","editor.imgMetaSaved":"saved {pct}%","editor.imgMetaNotSmaller":"not smaller","editor.imgMetaCurrent":"Current image: {mime} · {size}","editor.imgMetaCurrentFallback":"Current image","editor.imgEncodeFailed":"Image encoding failed: {error}","editor.imgTitleEdit":"Edit image","editor.imgTitleAdd":"Add image","editor.imgApplyEdit":"Save changes","editor.imgApplyAdd":"Insert image","editor.imgBadUrl":"Enter a safe image URL","editor.imgUpdated":"Updated image","editor.imgInserted":"Inserted image","editor.imgRemoved":"Removed image reference","editor.tblOps":"Actions","editor.tblAlignCenter":"C","editor.tblAlignRight":"R","editor.tblAlignLeft":"L","editor.tblAlignTitle":"Cycle column alignment","editor.tblHeaderPlaceholder":"Header {n}","editor.tblColLabel":"Col {n}","editor.tblTitleEdit":"Edit existing table","editor.tblApplyEdit":"Update table","editor.tblTitleNew":"Visual table editor","editor.tblApplyNew":"Insert table","editor.tblParsedRich":"Parsed rich-text table","editor.tblNotDetected":"No table data detected","editor.tblTplHeader1":"Parameter","editor.tblTplHeader2":"Symbol","editor.tblTplHeader3":"Value","editor.tblTplRow1":"Voltage source","editor.tblTplRow2":"Resistor","editor.tblCopyMdLabel":"Markdown table","editor.tblUpdated":"Updated table","editor.tblInserted":"Inserted table","editor.matInserted":"Inserted matrix","editor.brokenChip":"Broken #{n}","editor.noItems":"No items","editor.emptyBadge":"Empty","editor.brokenTitle":"Broken line #{n}","editor.brokenBadge":"Needs fix","editor.editingTitle":"Editing {idx} / {total}","editor.altSubjHint":"One equivalent answer per line","editor.altObjHint":"One option set per line (e.g. A or A,C)","editor.jumpEditTitle":"Click to edit \"{field}\" (tables and images open their editors)","editor.emptyPreview":"Click \"New item\" or import a .jsonl file to begin.","editor.validBadge":"✓ Valid","editor.invalidBadge":"× Invalid","editor.brokenPreview":"Fix the raw JSONL line on the left and click \"Re-parse\".","editor.missingId":"(no id)","editor.examOnly":"Exam-only · verify","editor.stemPreview":"(question preview)","editor.fieldStem":"Question","editor.fieldAnswer":"Reference answer","editor.fieldSolution":"Solution","editor.fieldReview":"Review","editor.choiceClickEdit":"Click to edit option {key}","editor.emptyChoice":"(empty option)","editor.hintSingle":"Hint","editor.hintNth":"Hint {n}","editor.answerLabel":"Answer","editor.emptyAnswer":"(no answer)","editor.sourcePrefix":"Source: ","editor.jsonlLineError":"Line {line}: {errors}","editor.jsonlModeBadge.one":"{count} line","editor.jsonlModeBadge.other":"{count} lines","editor.jsonlModeErrors":"{count} items · {errors} errors","editor.itemError":"Item {idx}: {errors}","editor.duplicated":"Duplicated item","editor.deleted":"Deleted item","editor.reparsePrompt":"Enter exactly one valid JSON object line","editor.reparseFail":"Syntax error remains; keep editing","editor.reparseOk":"Restored visual form","editor.fileTooLarge":"File exceeds 25 MB limit","editor.fileReadError":"Failed to read file","editor.nothingToCopy":"No items to copy","editor.nothingToDownload":"No items to download","editor.currentItemWarn":"Note: current item still has validation errors","editor.copyLineLabel":"line JSONL","editor.someInvalidWarn.one":"Note: {count} item failed validation","editor.someInvalidWarn.other":"Note: {count} items failed validation","editor.copyAllLabel.one":"all JSONL ({count} item)","editor.copyAllLabel.other":"all JSONL ({count} items)","editor.downloadErrorsWarn.one":"Downloaded with {count} validation error for fixing","editor.downloadErrorsWarn.other":"Downloaded with {count} validation errors for fixing","editor.copyMdLabel.one":"Markdown code block ({count} item)","editor.copyMdLabel.other":"Markdown code block ({count} items)","editor.confirmClear":"Clear the current draft and all images?","editor.draftCleared":"Draft cleared","editor.dropUnsupported":"Drop a .jsonl / .jsonl.txt or image file","editor.demoStem":"In the series DC circuit shown, $U_S = 12\\,\\text{V}$, $R_1 = 2\\,\\Omega$, $R_2 = 4\\,\\Omega$. Find the loop current $I$.\n![Series circuit: US=12V with R1=2Ω and R2=4Ω](data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20120%22%20width%3D%22320%22%20height%3D%22120%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%22320%22%20height%3D%22120%22%20fill%3D%22%23ffffff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111827%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M50%2040%20V25%20H120%20M180%2025%20H270%20V40%20M270%2080%20V95%20H50%20V80%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2260%22%20r%3D%2220%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2215%22%20width%3D%2260%22%20height%3D%2220%22%2F%3E%3Crect%20x%3D%22260%22%20y%3D%2240%22%20width%3D%2220%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20fill%3D%22%23111827%22%3E%3Ctext%20x%3D%2246%22%20y%3D%2256%22%3E%2B%3C%2Ftext%3E%3Ctext%20x%3D%2247%22%20y%3D%2274%22%3E%E2%88%92%3C%2Ftext%3E%3Ctext%20x%3D%228%22%20y%3D%2264%22%3E12V%3C%2Ftext%3E%3Ctext%20x%3D%22133%22%20y%3D%2252%22%3ER1=2%CE%A9%3C%2Ftext%3E%3Ctext%20x%3D%22208%22%20y%3D%2264%22%3ER2=4%CE%A9%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E)","editor.demoCategory":"Circuits","editor.demoTag1":"Ohm's law","editor.demoTag2":"series","editor.demoHint":"Sum the series resistances first: $R = R_1 + R_2$.","editor.demoExplanation":"| Component | Value |\n| --- | :---: |\n| $U_S$ | $12\\,\\text{V}$ |\n| $R_1 + R_2$ | $6\\,\\Omega$ |\n\nBy Ohm's law, $$I = \\frac{12}{6} = 2\\,\\text{A}.$$","ui.draftActionsAria":"Draft actions","ui.newItem":"New item","ui.clearDraft":"Clear draft","ui.import":"Import","ui.importMenuAria":"Import JSONL","ui.openJsonlFile":"Open .jsonl file","ui.pasteText":"Paste text","ui.importMenuNoteHtml":"Supports .jsonl / .jsonl.txt and \u003ccode>```qbank\u003c/code> fences","ui.export":"Export","ui.exportMenuAria":"Export JSONL","ui.copyGroup":"Copy","ui.copyLineJsonl":"Copy line JSONL","ui.copyAllJsonl":"Copy all JSONL","ui.downloadGroup":"Download","ui.downloadJsonl":"Download .jsonl","ui.copyMdBlock":"Copy as Markdown block","ui.itemListAria":"Item list","ui.editorModeAria":"Editor mode","ui.tabVisual":"Visual form","ui.tabJsonl":"JSONL source","ui.modeSwitchHint":"Switch anytime · Preserves image slots, broken lines, and active item","ui.editorPaneAria":"Question editor","ui.navigateItemsAria":"Navigate items","ui.prevItem":"‹ Prev","ui.prevItemTitle":"Previous item","ui.nextItem":"Next ›","ui.nextItemTitle":"Next item","ui.editItem":"Edit item","ui.noneBadge":"None","ui.moveUp":"Up","ui.moveUpTitle":"Move item up","ui.moveDown":"Down","ui.moveDownTitle":"Move item down","ui.duplicate":"Duplicate","ui.duplicateTitle":"Duplicate current item with a new id","ui.delete":"Delete","ui.brokenRawLabel":"Raw JSONL line (fix and click \"Re-parse\")","ui.reparseBroken":"Re-parse and restore form","ui.labelId":"id *","ui.autoIncrement":"Auto-increment","ui.idPlaceholder":"q-0001","ui.labelType":"type *","ui.typeOptSingle":"Single (single)","ui.typeOptMulti":"Multi (multi)","ui.typeOptBoolean":"True/False (boolean)","ui.typeOptFill":"Fill (fill)","ui.typeOptShort":"Short (short)","ui.typeOptCalc":"Calc (calc)","ui.labelCategory":"category","ui.categoryPlaceholder":"e.g. Circuits (optional)","ui.labelQuestion":"question *","ui.questionHint":"Plain multi-line text · Ctrl+V paste or drop images","ui.questionPlaceholder":"Write $...$ / $$...$$ math, line breaks, and quotes directly…","ui.labelChoices":"choices * (check correct answer)","ui.addChoice":"+ Add option","ui.booleanLockHint":"Boolean items keep canonical [\"正确\", \"错误\"] choices; pick the correct option below.","ui.labelAnswer":"answer *","ui.answerHint":"Supports math, images, and tables","ui.answerPlaceholder":"Enter reference answer (supports LaTeX / tables / images)","ui.extraSummary":"Optional fields (hints / explanation / review / tags / source / altAnswers / examOnly)","ui.labelHints":"hints","ui.addHint":"+ Add hint","ui.labelExplanation":"explanation","ui.explanationPlaceholder":"Enter worked solution (supports $$...$$, tables, diagrams)","ui.labelReview":"review","ui.reviewPlaceholder":"Pitfalls / summary note","ui.labelAltAnswers":"altAnswers","ui.altAnswersHint":"One alternate answer per line","ui.altAnswersPlaceholder":"One per line (objective: A or A,C; subjective: equivalent text)","ui.labelTags":"tags (comma-separated)","ui.tagsPlaceholder":"matrix, KVL, series","ui.labelSource":"source","ui.sourcePlaceholder":"ch02/example-1","ui.labelDuplicates":"duplicates","ui.duplicatesPlaceholder":"optional","ui.labelExamOnly":"Exam-only · verify (examOnly: true)","ui.jsonlPaneTitle":"JSONL source (one item per line)","ui.jsonlInitialBadge":"0 lines","ui.jsonlFoldFigs":"Fold images (fig:N)","ui.jsonlLocate":"Jump to active item","ui.jsonlTextareaLabel":"JSONL source editor","ui.jsonlTextareaPlaceholder":"One JSON object per line: {\"id\":\"q-0001\",\"type\":\"single\",\"question\":\"...\",\"choices\":[\"A\",\"B\"],\"answer\":[0],\"category\":\"\"}","ui.jsonlEditorHint":"Move the cursor to any line to preview and validate it live; switching back to Visual form selects that item. Broken lines are preserved.","ui.previewPaneAria":"Live preview and validation","ui.previewPaneTitle":"Live preview (1:1 with qbank-search)","ui.validationPending":"Pending","ui.pvHints":"Hints","ui.pvAnswers":"Answers","ui.pvSolutions":"Solutions","ui.pvReview":"Review","ui.katexMissingHtml":"⚠ KaTeX script not loaded (\u003ccode>./assets/katex/katex.min.js\u003c/code>); math is shown as raw TeX. Refresh or serve \u003ccode>dist/qbank-editor/\u003c/code> over HTTP.","ui.previewClickHint":"Click any stem, option, table, image, or solution in the preview to edit it","ui.rawJsonlSummary":"Single-line JSONL output (escaped with images expanded)","ui.imgDialogTitle":"Add / edit image","ui.close":"Close","ui.imgTabLocal":"Local image / paste","ui.imgTabUrl":"URL / relative path","ui.imgDropTitle":"Drop an image, click to choose, or press Ctrl+V to paste","ui.imgDropSub":"Supports PNG / JPG / WebP / GIF / SVG (SVGs stay vector with escaped parens)","ui.imgWebpToggle":"Convert raster to WebP","ui.imgMaxWidth":"Max width","ui.imgNoResize":"No resize","ui.imgWebpQuality":"WebP quality","ui.imgUrlLabel":"Image URL (relative path or https://)","ui.imgUrlPlaceholder":"./assets/circuit-01.webp or https://...","ui.imgAltLabel":"Caption / Alt text (recommended)","ui.imgAltPlaceholder":"e.g. Series circuit US=12V, R1=2Ω, R2=4Ω","ui.imgAltHint":"Shown as caption and indexed as the image keyword in qbank-search.","ui.imgLayoutLabel":"Layout","ui.imgLayoutBlock":"Centered block (with caption)","ui.imgLayoutInline":"Inline","ui.imgDelete":"Remove from text","ui.imgApply":"Insert image","ui.tblDialogTitle":"Visual table editor","ui.tblAddRow":"+ Row","ui.tblAddCol":"+ Col","ui.tblTranspose":"Transpose","ui.tblPasteToggle":"Paste Excel / TSV","ui.tblTplParams":"Parameters","ui.tblTplTruth":"Truth table","ui.tblTplBlank":"2×2 blank","ui.tblPasteLabel":"Paste an Excel / Feishu / Word / Markdown table with Ctrl+V:","ui.tblPastePlaceholder":"Col 1\tCol 2\tCol 3\nVal 1\t$x^2$\tVal 3","ui.tblPasteApply":"Parse into grid","ui.tblPasteCancel":"Collapse","ui.tblPreviewLabel":"Live table preview (supports $...$, **bold**, inline code, \\|)","ui.tblCopyMd":"Copy Markdown only","ui.tblApply":"Insert table","ui.matDialogTitle":"Insert LaTeX matrix","ui.matRows":"Rows","ui.matCols":"Cols","ui.matDelimiters":"Delimiters","ui.matEnvNone":"none (matrix)","ui.matPreviewLabel":"Preview","ui.matApply":"Insert matrix","ui.pasteDialogTitle":"Paste JSONL import","ui.pasteHintHtml":"Paste standard UTF-8 JSONL lines or exported wrong-answer .jsonl; \u003ccode>```qbank\u003c/code> fenced blocks are supported. Broken lines stay preserved for inline repair.","ui.pastePlaceholder":"{\"id\":\"demo-1\",\"type\":\"single\",\"question\":\"...\",\"choices\":[\"A\",\"B\"],\"answer\":[0],\"category\":\"\"}","ui.pasteAppend":"Append to current bank","ui.pasteReplace":"Replace current bank","ui.dropOverlay":"Drop to import UTF-8 JSONL (.jsonl / .jsonl.txt)"};
 /* --- qbank-search/src/normalize.ts --- */
 /**
  * Text normalization, source-offset mapping, and connector-preserving query tokenization.
@@ -1079,6 +1080,356 @@ function appendRichBlock(parent, text, opts) {
   parent.appendChild(container);
 }
 
+/* --- web/i18n.js --- */
+/**
+ * Zero-dependency BCP 47 / POSIX + strict flat JSON locale runtime for qbank-editor.
+ * Single source of truth: base en-US messages come from locales/en-US.json (injected at build time
+ * as globalThis.__QBANK_EDITOR_BASE_EN_US__, or passed via options.baseMessages).
+ */
+
+const QEDITOR_DEFAULT_LOCALE = "en-US";
+const QEDITOR_PRIMARY_DEFAULTS = { en: "en-US", zh: "zh-CN" };
+const QEDITOR_BCP47_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-[a-z0-9]{2,8})*$/i;
+const QEDITOR_PLURAL_SUFFIX_RE = /^(.+)\.(zero|one|two|few|many|other)$/;
+
+function normalizeEditorLocale(lang, fallback = QEDITOR_DEFAULT_LOCALE) {
+  const cleaned = String(lang || "")
+    .trim()
+    .replace(/[.@].*$/, "")
+    .replace(/_/g, "-");
+  if (!cleaned) return fallback;
+  const lower = cleaned.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(QEDITOR_PRIMARY_DEFAULTS, lower)) {
+    return QEDITOR_PRIMARY_DEFAULTS[lower];
+  }
+  const m = QEDITOR_BCP47_RE.exec(cleaned);
+  if (m) {
+    const base = m[1].toLowerCase();
+    const script = m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+    const region = m[3] ? m[3].toUpperCase() : "";
+    if (!script && !region && Object.prototype.hasOwnProperty.call(QEDITOR_PRIMARY_DEFAULTS, base)) {
+      return QEDITOR_PRIMARY_DEFAULTS[base];
+    }
+    return [base, script, region].filter(Boolean).join("-");
+  }
+  const primary = lower.split("-", 1)[0];
+  if (Object.prototype.hasOwnProperty.call(QEDITOR_PRIMARY_DEFAULTS, primary)) {
+    return QEDITOR_PRIMARY_DEFAULTS[primary];
+  }
+  return fallback;
+}
+
+function getEditorFallbackChain(lang) {
+  const normalized = normalizeEditorLocale(lang);
+  if (normalized === QEDITOR_DEFAULT_LOCALE) return [QEDITOR_DEFAULT_LOCALE];
+  const parts = normalized.split("-");
+  const chain = [];
+  for (let i = parts.length; i >= 1; i -= 1) {
+    const tag = parts.slice(0, i).join("-");
+    if (!chain.includes(tag)) chain.push(tag);
+  }
+  const primary = parts[0];
+  if (Object.prototype.hasOwnProperty.call(QEDITOR_PRIMARY_DEFAULTS, primary)) {
+    const primaryDefault = QEDITOR_PRIMARY_DEFAULTS[primary];
+    if (!chain.includes(primaryDefault)) chain.push(primaryDefault);
+  }
+  if (!chain.includes(QEDITOR_DEFAULT_LOCALE)) {
+    chain.push(QEDITOR_DEFAULT_LOCALE);
+  }
+  return chain;
+}
+
+function findJsonValueEnd(src, start) {
+  const ch = src[start];
+  if (ch === '"') {
+    let j = start + 1;
+    while (j < src.length) {
+      if (src[j] === "\\") j += 2;
+      else if (src[j] === '"') return j + 1;
+      else j += 1;
+    }
+    return src.length;
+  }
+  if (ch === "{" || ch === "[") {
+    let depth = 1;
+    let j = start + 1;
+    while (j < src.length && depth > 0) {
+      const c = src[j];
+      if (c === '"') {
+        j = findJsonValueEnd(src, j);
+        continue;
+      }
+      if (c === "{" || c === "[") depth += 1;
+      else if (c === "}" || c === "]") depth -= 1;
+      j += 1;
+    }
+    return j;
+  }
+  let j = start;
+  while (j < src.length && src[j] !== "," && src[j] !== "}" && !/\s/.test(src[j])) j += 1;
+  return j;
+}
+
+function scanTopLevelJsonEntries(text) {
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
+  const len = src.length;
+  const skipWs = (idx) => {
+    while (idx < len && /\s/.test(src[idx])) idx += 1;
+    return idx;
+  };
+  let i = skipWs(0);
+  if (i >= len || src[i] !== "{") return null;
+  i = skipWs(i + 1);
+  const entries = [];
+  while (i < len && src[i] !== "}") {
+    if (src[i] !== '"') break;
+    const keyEnd = findJsonValueEnd(src, i);
+    if (keyEnd <= i || src[keyEnd - 1] !== '"') break;
+    let rawKey;
+    try {
+      rawKey = JSON.parse(src.slice(i, keyEnd));
+    } catch {
+      break;
+    }
+    i = skipWs(keyEnd);
+    if (src[i] !== ":") break;
+    i = skipWs(i + 1);
+    const valEnd = findJsonValueEnd(src, i);
+    let value;
+    try {
+      value = JSON.parse(src.slice(i, valEnd));
+    } catch {
+      break;
+    }
+    entries.push([rawKey, value]);
+    i = skipWs(valEnd);
+    if (src[i] === ",") {
+      i = skipWs(i + 1);
+      continue;
+    }
+    break;
+  }
+  return entries;
+}
+
+function findDuplicateJsonKeys(text) {
+  const entries = scanTopLevelJsonEntries(text);
+  if (!entries) return [];
+  const seen = new Set();
+  const duplicates = [];
+  for (const [rawKey] of entries) {
+    const key = rawKey.trim();
+    if (!key) continue;
+    if (seen.has(key)) duplicates.push(key);
+    else seen.add(key);
+  }
+  return duplicates;
+}
+
+function parseEditorLocaleJson(text, label = "locale.json", warn = (msg) => console.warn(msg)) {
+  const raw = String(text ?? "").replace(/^\uFEFF/, "");
+  let obj;
+  try {
+    obj = JSON.parse(raw);
+  } catch (err) {
+    throw new SyntaxError(
+      `[i18n:qbank-editor:${label}] invalid JSON (${err instanceof Error ? err.message : String(err)})`,
+    );
+  }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new TypeError(`[i18n:qbank-editor:${label}] expected a flat JSON object mapping keys to strings`);
+  }
+  const warnings = [];
+  const entries = scanTopLevelJsonEntries(raw) ?? Object.entries(obj);
+  const messages = Object.create(null);
+  for (const [rawKey, value] of entries) {
+    const key = rawKey.trim();
+    if (!key) {
+      throw new TypeError(`[i18n:qbank-editor:${label}] empty key is not allowed`);
+    }
+    if (typeof value !== "string") {
+      throw new TypeError(`[i18n:qbank-editor:${label}] expected string value for key "${key}"`);
+    }
+    if (Object.prototype.hasOwnProperty.call(messages, key)) {
+      const msg = `[i18n:qbank-editor:${label}] duplicate key "${key}" (last value wins)`;
+      warnings.push(msg);
+      if (typeof warn === "function") warn(msg);
+    }
+    messages[key] = value;
+  }
+  return { messages, warnings };
+}
+
+function getPluralCategoriesForLocale(label) {
+  try {
+    const norm = normalizeEditorLocale(label);
+    return new Intl.PluralRules(norm).resolvedOptions().pluralCategories;
+  } catch {
+    return ["one", "other"];
+  }
+}
+
+function checkEditorLocaleCoverage(baseMessages, targetMessages, label = "locale") {
+  const base = baseMessages || {};
+  const target = targetMessages || {};
+  const baseKeys = Object.keys(base);
+  const baseSet = new Set(baseKeys);
+  const basePluralStems = new Set();
+  const basePlainKeys = [];
+
+  for (const key of baseKeys) {
+    const pm = QEDITOR_PLURAL_SUFFIX_RE.exec(key);
+    if (pm) {
+      basePluralStems.add(pm[1]);
+    } else {
+      basePlainKeys.push(key);
+    }
+  }
+
+  const requiredCats = getPluralCategoriesForLocale(label);
+  const targetCats = new Set(requiredCats);
+  const missing = [];
+  const extra = [];
+  const warnings = [];
+
+  for (const key of basePlainKeys) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== "string") {
+      missing.push(key);
+      warnings.push(`[i18n:qbank-editor:${label}] missing key "${key}" (falling back to ${QEDITOR_DEFAULT_LOCALE})`);
+    }
+  }
+
+  for (const stem of basePluralStems) {
+    for (const cat of requiredCats) {
+      const fullKey = `${stem}.${cat}`;
+      if (!Object.prototype.hasOwnProperty.call(target, fullKey) || typeof target[fullKey] !== "string") {
+        missing.push(fullKey);
+        warnings.push(`[i18n:qbank-editor:${label}] missing plural key "${fullKey}" (falling back to ${QEDITOR_DEFAULT_LOCALE})`);
+      }
+    }
+  }
+
+  for (const key of Object.keys(target)) {
+    if (baseSet.has(key)) continue;
+    const pm = QEDITOR_PLURAL_SUFFIX_RE.exec(key);
+    if (pm && targetCats.has(pm[2]) && basePluralStems.has(pm[1])) continue;
+    extra.push(key);
+    warnings.push(`[i18n:qbank-editor:${label}] unknown key "${key}"`);
+  }
+
+  return { missing, extra, warnings };
+}
+
+function applyEditorI18n(root, t) {
+  if (!root || typeof root.querySelectorAll !== "function" || typeof t !== "function") return;
+  for (const el of root.querySelectorAll("[data-i18n]")) {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  }
+  for (const el of root.querySelectorAll("[data-i18n-html]")) {
+    const key = el.getAttribute("data-i18n-html");
+    if (key) el.innerHTML = t(key);
+  }
+  for (const [attr, target] of [
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "aria-label"],
+    ["data-i18n-title", "title"],
+  ]) {
+    for (const el of root.querySelectorAll(`[${attr}]`)) {
+      const key = el.getAttribute(attr);
+      if (key) el.setAttribute(target, t(key));
+    }
+  }
+}
+
+function createEditorI18n(options = {}) {
+  const rootEl = typeof document !== "undefined" ? document.querySelector?.(".shirone-tool-qeditor") : null;
+  const docLang = typeof document !== "undefined" ? document.documentElement?.lang : "";
+  const cfg = globalThis.QBANK_EDITOR_LOCALE && typeof globalThis.QBANK_EDITOR_LOCALE === "object"
+    ? globalThis.QBANK_EDITOR_LOCALE
+    : {};
+  const warn = typeof options.warn === "function" ? options.warn : (msg) => console.warn(msg);
+  const lang = normalizeEditorLocale(options.lang || rootEl?.dataset?.lang || cfg.lang || docLang || QEDITOR_DEFAULT_LOCALE);
+  const fallbackChain = getEditorFallbackChain(lang);
+  const base = options.baseMessages || globalThis.__QBANK_EDITOR_BASE_EN_US__ || {};
+  const warnings = [];
+  const collectWarn = (msg) => {
+    warnings.push(msg);
+    warn(msg);
+  };
+  const pack = Object.create(null);
+  let check = false;
+  if (typeof cfg.localeJson === "string" && cfg.localeJson.trim()) {
+    const parsed = parseEditorLocaleJson(cfg.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (cfg.messages && typeof cfg.messages === "object") {
+    for (const [k, v] of Object.entries(cfg.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(cfg.messages).length > 0 && lang !== QEDITOR_DEFAULT_LOCALE) check = true;
+  }
+  if (typeof options.localeJson === "string" && options.localeJson.trim()) {
+    const parsed = parseEditorLocaleJson(options.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (options.messages && typeof options.messages === "object") {
+    for (const [k, v] of Object.entries(options.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(options.messages).length > 0 && lang !== QEDITOR_DEFAULT_LOCALE) check = true;
+  }
+  if (check && Object.keys(base).length > 0) {
+    const cov = checkEditorLocaleCoverage(base, pack, lang);
+    for (const msg of cov.warnings) collectWarn(msg);
+  }
+  const messages = Object.assign({}, base, pack);
+  let pluralRules;
+  try {
+    pluralRules = new Intl.PluralRules(lang);
+  } catch {
+    pluralRules = new Intl.PluralRules(QEDITOR_DEFAULT_LOCALE);
+  }
+  const basePluralRules = new Intl.PluralRules(QEDITOR_DEFAULT_LOCALE);
+
+  const resolveTemplate = (key, vars) => {
+    if (vars && typeof vars === "object") {
+      const countVal =
+        typeof vars.count === "number" && Number.isFinite(vars.count)
+          ? vars.count
+          : typeof vars.n === "number" && Number.isFinite(vars.n)
+            ? vars.n
+            : undefined;
+      if (countVal !== undefined) {
+        const cat = pluralRules.select(countVal);
+        const catKey = `${key}.${cat}`;
+        const otherKey = `${key}.other`;
+        if (Object.prototype.hasOwnProperty.call(pack, catKey)) return pack[catKey];
+        if (Object.prototype.hasOwnProperty.call(pack, otherKey)) return pack[otherKey];
+        const baseCat = basePluralRules.select(countVal);
+        const baseCatKey = `${key}.${baseCat}`;
+        if (Object.prototype.hasOwnProperty.call(base, baseCatKey)) return base[baseCatKey];
+        if (Object.prototype.hasOwnProperty.call(base, otherKey)) return base[otherKey];
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(messages, key)) return messages[key];
+    return key;
+  };
+
+  const t = (key, vars) => {
+    const template = resolveTemplate(key, vars);
+    if (!vars || typeof vars !== "object") return template;
+    return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+      Object.prototype.hasOwnProperty.call(vars, name) && vars[name] !== undefined && vars[name] !== null
+        ? String(vars[name])
+        : match,
+    );
+  };
+  return { lang, fallbackChain, messages, warnings, t };
+}
+
 /* --- web/image-utils.js --- */
 /**
  * Pure image slot & offline WebP/SVG encoding helpers for qbank-editor.
@@ -1227,7 +1578,7 @@ function buildImageSnippet(alt, src, standalone, beforeText = "", afterText = ""
 function readFileAsText(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("读取图片文件失败"));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
     reader.onload = () => resolve(String(reader.result ?? ""));
     reader.readAsText(file, "utf-8");
   });
@@ -1236,7 +1587,7 @@ function readFileAsText(file) {
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("读取图片文件失败"));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
     reader.onload = () => resolve(String(reader.result ?? ""));
     reader.readAsDataURL(file);
   });
@@ -1246,7 +1597,7 @@ function loadHtmlImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("图片解码失败"));
+    img.onerror = () => reject(new Error("Failed to decode image"));
     img.src = src;
   });
 }
@@ -1344,7 +1695,7 @@ function createEmptyTable(rows = 2, cols = 3) {
   const safeCols = Math.max(1, Math.min(12, Math.floor(cols) || 3));
   const safeRows = Math.max(1, Math.min(40, Math.floor(rows) || 2));
   return {
-    headers: Array.from({ length: safeCols }, (_, i) => `列 ${i + 1}`),
+    headers: Array.from({ length: safeCols }, (_, i) => `Col ${i + 1}`),
     aligns: Array.from({ length: safeCols }, () => "left"),
     rows: Array.from({ length: safeRows }, () => Array.from({ length: safeCols }, () => "")),
   };
@@ -1414,7 +1765,7 @@ function parseMarkdownTableLines(lines) {
   const headers = splitTableCells(lines[0]);
   const aligns = parseTableAlignments(lines[1]).map(alignFromClass);
   const colCount = Math.max(1, headers.length, aligns.length);
-  while (headers.length < colCount) headers.push(`列 ${headers.length + 1}`);
+  while (headers.length < colCount) headers.push(`Col ${headers.length + 1}`);
   while (aligns.length < colCount) aligns.push("left");
   const rows = lines.slice(2).map((line) => {
     const cells = splitTableCells(line);
@@ -1513,7 +1864,7 @@ function parseClipboardTable(plainText, htmlText = "") {
 function matrixToTableModel(matrix) {
   const colCount = matrix.reduce((m, row) => Math.max(m, row.length), 1);
   const pad = (row) => Array.from({ length: colCount }, (_, i) => row[i] ?? "");
-  const headers = pad(matrix[0]).map((c, i) => c || `列 ${i + 1}`);
+  const headers = pad(matrix[0]).map((c, i) => c || `Col ${i + 1}`);
   const aligns = Array.from({ length: colCount }, () => "left");
   const rows = matrix.length > 1 ? matrix.slice(1).map(pad) : [Array.from({ length: colCount }, () => "")];
   return { headers, aligns, rows };
@@ -1527,7 +1878,7 @@ function transposeTable(model) {
     Array.from({ length: rowCount }, (_, r) => matrix[r]?.[c] ?? ""),
   );
   return {
-    headers: transposed[0] ?? ["列 1"],
+    headers: transposed[0] ?? ["Col 1"],
     aligns: Array.from({ length: rowCount }, () => "left"),
     rows: transposed.length > 1 ? transposed.slice(1) : [Array.from({ length: rowCount }, () => "")],
   };
@@ -1549,6 +1900,7 @@ function buildMatrixLatex(rows, cols, env = "pmatrix", cells = null) {
 }
 
 /* --- web/app.js --- */
+const { t: edT } = createEditorI18n();
 /**
  * Zero-backend browser controller for qbank-editor.
  * Reuses qbank-search's validateJsonlRecord, parseBankJsonl, choiceKey, TYPE_LABELS,
@@ -1565,14 +1917,13 @@ const DEFAULT_SAMPLE_JSONL = [
   JSON.stringify({
     id: "demo-0001",
     type: "calc",
-    question:
-      "如图所示直流串联回路，$U_S = 12\\,\\text{V}$，$R_1 = 2\\,\\Omega$，$R_2 = 4\\,\\Omega$，求回路电流 $I$。\n![示例回路：US=12V 与 R1=2Ω、R2=4Ω 串联](data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-8%200%20330%20120%22%20width%3D%22330%22%20height%3D%22120%22%3E%3Crect%20x%3D%22-8%22%20y%3D%220%22%20width%3D%22330%22%20height%3D%22120%22%20fill%3D%22%23ffffff%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111827%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M50%2040%20V25%20H120%20M180%2025%20H270%20V40%20M270%2080%20V95%20H50%20V80%22%2F%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2260%22%20r%3D%2220%22%2F%3E%3Crect%20x%3D%22120%22%20y%3D%2215%22%20width%3D%2260%22%20height%3D%2220%22%2F%3E%3Crect%20x%3D%22260%22%20y%3D%2240%22%20width%3D%2220%22%20height%3D%2240%22%2F%3E%3C%2Fg%3E%3Cg%20font-family%3D%22sans-serif%22%20font-size%3D%2213%22%20fill%3D%22%23111827%22%3E%3Ctext%20x%3D%2246%22%20y%3D%2256%22%3E%2B%3C%2Ftext%3E%3Ctext%20x%3D%2247%22%20y%3D%2274%22%3E%E2%88%92%3C%2Ftext%3E%3Ctext%20x%3D%22-2%22%20y%3D%2264%22%3E12V%3C%2Ftext%3E%3Ctext%20x%3D%22133%22%20y%3D%2252%22%3ER1=2%CE%A9%3C%2Ftext%3E%3Ctext%20x%3D%22208%22%20y%3D%2264%22%3ER2=4%CE%A9%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E)",
+    question: edT("editor.demoStem"),
     choices: [],
     answer: "$2\\,\\text{A}$",
-    category: "电路原理",
-    tags: ["欧姆定律", "串联"],
-    hints: ["先计算总电阻 $R = R_1 + R_2$。"],
-    explanation: "| 元件 | 参数 |\n| --- | :---: |\n| $U_S$ | $12\\,\\text{V}$ |\n| $R_1 + R_2$ | $6\\,\\Omega$ |\n\n由欧姆定律得 $$I = \\frac{12}{6} = 2\\,\\text{A}.$$",
+    category: edT("editor.demoCategory"),
+    tags: [edT("editor.demoTag1"), edT("editor.demoTag2")],
+    hints: [edT("editor.demoHint")],
+    explanation: edT("editor.demoExplanation"),
   }),
 ];
 
@@ -1722,7 +2073,7 @@ const state = {
   editorMode: "visual",
   jsonlLineUids: [],
   jsonlSyncTimer: 0,
-  autosaveStatus: "尚未保存",
+  autosaveStatus: edT("editor.autosaveNever"),
   toastTimer: 0,
   autosaveTimer: 0,
   globalDragDepth: 0,
@@ -1767,7 +2118,7 @@ async function copyText(text, label) {
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       await navigator.clipboard.writeText(text);
-      showToast(`已复制${label}`);
+      showToast(edT("editor.copied", { label }));
       return;
     }
   } catch {
@@ -1780,7 +2131,7 @@ async function copyText(text, label) {
   ta.select();
   try {
     const ok = document.execCommand("copy");
-    showToast(ok ? `已复制${label}` : "复制失败，请手动复制", !ok);
+    showToast(ok ? edT("editor.copied", { label }) : edT("editor.copyFailed"), !ok);
   } finally {
     ta.remove();
   }
@@ -1796,7 +2147,7 @@ function downloadTextFile(content, filename) {
   a.click();
   a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  showToast(`已下载 ${filename}`);
+  showToast(edT("editor.downloaded", { name: filename }));
 }
 
 function openDialog(dialog) {
@@ -1811,6 +2162,7 @@ function closeDialog(dialog) {
 
 function richOptsForEditor() {
   return {
+    t: edT,
     resolveImageSrc: (rawSrc) => {
       const key = String(rawSrc ?? "").trim();
       const slot = state.slots.get(key);
@@ -1943,7 +2295,7 @@ function draftToCandidateObject(draft, opts = {}) {
 
 function validateEntry(entry, index, idCounts) {
   if (!entry.ok) {
-    return { valid: false, errors: [entry.error || "JSON 解析失败"], record: null, jsonLine: entry.raw };
+    return { valid: false, errors: [entry.error || edT("editor.jsonParseFailed")], record: null, jsonLine: entry.raw };
   }
   const candidate = draftToCandidateObject(entry.draft);
   const errors = [];
@@ -1955,7 +2307,7 @@ function validateEntry(entry, index, idCounts) {
   }
   const id = candidate.id;
   if (id && (idCounts.get(id) || 0) > 1) {
-    errors.push(`id 重复: "${id}"（当前题库共有 ${idCounts.get(id)} 题使用此 id）`);
+    errors.push(edT("editor.duplicateId", { id, count: idCounts.get(id) }));
   }
   const jsonLine = JSON.stringify(record || candidate);
   return { valid: errors.length === 0, errors, record, jsonLine };
@@ -1993,7 +2345,7 @@ function createEmptyDraft() {
     id: nextAutoId(),
     type: "single",
     question: "",
-    choices: ["选项 A", "选项 B", "选项 C", "选项 D"],
+    choices: ["A", "B", "C", "D"].map((label) => edT("editor.choiceDefault", { label })),
     answerObj: [0],
     answerSubj: "",
     category: "",
@@ -2064,7 +2416,7 @@ function parseTolerantJsonl(rawText) {
         uid: state.nextUid++,
         ok: false,
         raw: trimmed,
-        error: `第 ${i + 1} 行 JSON 语法错误: ${err instanceof Error ? err.message : String(err)}`,
+        error: edT("editor.jsonSyntaxLine", { line: i + 1, error: err instanceof Error ? err.message : String(err) }),
       });
       continue;
     }
@@ -2115,7 +2467,7 @@ function parseTolerantJsonl(rawText) {
 function importJsonlText(rawText, mode = "replace") {
   const incoming = parseTolerantJsonl(rawText);
   if (incoming.length === 0) {
-    showToast("未识别到任何 JSONL 行", true);
+    showToast(edT("editor.noJsonlFound"), true);
     return;
   }
   if (mode === "replace") {
@@ -2130,8 +2482,8 @@ function importJsonlText(rawText, mode = "replace") {
   scheduleAutosave();
   showToast(
     brokenCount > 0
-      ? `已导入 ${incoming.length} 条（其中 ${brokenCount} 条需修复原始行）`
-      : `已导入 ${incoming.length} 题`,
+      ? edT("editor.importedWithBroken", { total: incoming.length, broken: brokenCount })
+      : edT("editor.importedCount", { count: incoming.length }),
     brokenCount > 0,
   );
 }
@@ -2151,9 +2503,9 @@ function saveDraftNow() {
   try {
     globalThis.localStorage?.setItem(DRAFT_KEY, JSON.stringify(payload));
     const timeStr = new Date(payload.savedAt).toTimeString().slice(0, 8);
-    state.autosaveStatus = `已自动保存 ${timeStr}`;
+    state.autosaveStatus = edT("editor.autosaveAt", { time: timeStr });
   } catch {
-    state.autosaveStatus = "⚠ 草稿超出 localStorage 容量，请及时下载 .jsonl";
+    state.autosaveStatus = edT("editor.autosaveFull");
   }
   updateStatusLine();
 }
@@ -2175,7 +2527,7 @@ function loadInitialDraft() {
               uid: state.nextUid++,
               ok: false,
               raw: String(it.raw ?? ""),
-              error: String(it.error ?? "JSON 解析失败"),
+              error: String(it.error ?? edT("editor.jsonParseFailed")),
             };
           }
           return {
@@ -2187,7 +2539,7 @@ function loadInitialDraft() {
         });
         const idx = Math.min(state.entries.length - 1, Math.max(0, Number(parsed.selectedIndex) || 0));
         state.selectedUid = state.entries[idx].uid;
-        state.autosaveStatus = "已恢复本地草稿";
+        state.autosaveStatus = edT("editor.autosaveRestored");
         return;
       }
     }
@@ -2196,7 +2548,7 @@ function loadInitialDraft() {
   }
   state.entries = parseTolerantJsonl(DEFAULT_SAMPLE_JSONL.join("\n"));
   state.selectedUid = state.entries[0]?.uid || 0;
-  state.autosaveStatus = "示例题库（修改后自动保存）";
+  state.autosaveStatus = edT("editor.autosaveDemo");
 }
 
 /* --- Rich toolbars & figure slot strips --- */
@@ -2230,19 +2582,19 @@ function buildRichToolbars() {
     const ta = document.getElementById(targetId);
     if (!ta) continue;
     const buttons = [
-      { label: "🖼 图片", action: () => openImageDialog({ targetTextarea: ta }) },
-      { label: "⊞ 表格", action: () => openTableDialog(ta, false) },
+      { label: edT("editor.toolbarImage"), action: () => openImageDialog({ targetTextarea: ta }) },
+      { label: edT("editor.toolbarTable"), action: () => openTableDialog(ta, false) },
       {
-        label: "✎ 编辑此表格",
+        label: edT("editor.toolbarEditTable"),
         cls: "tb-btn tb-btn-edit-tbl",
         hidden: true,
         action: () => openTableDialog(ta, true),
       },
-      { label: "$ 公式", action: () => wrapSelection(ta, "$", "$", "x^2") },
-      { label: "$$ 块公式", action: () => wrapSelection(ta, "\n$$\n", "\n$$\n", "a^2 + b^2 = c^2") },
-      { label: "[ ] 矩阵", action: () => openMatrixDialog(ta) },
-      { label: "加粗", action: () => wrapSelection(ta, "**", "**", "重点") },
-      { label: "代码", action: () => wrapSelection(ta, "`", "`", "code") },
+      { label: edT("editor.toolbarInlineMath"), action: () => wrapSelection(ta, "$", "$", "x^2") },
+      { label: edT("editor.toolbarBlockMath"), action: () => wrapSelection(ta, "\n$\n", "\n$\n", "a^2 + b^2 = c^2") },
+      { label: edT("editor.toolbarMatrix"), action: () => openMatrixDialog(ta) },
+      { label: edT("editor.toolbarBold"), action: () => wrapSelection(ta, "**", "**", edT("editor.boldDefault")) },
+      { label: edT("editor.toolbarCode"), action: () => wrapSelection(ta, "`", "`", "code") },
     ];
     const frag = document.createDocumentFragment();
     for (const def of buttons) {
@@ -2320,14 +2672,14 @@ function renderSlotStripForTextarea(ta) {
     info.className = "fig-slot-info";
     const altEl = document.createElement("span");
     altEl.className = "fig-slot-alt";
-    altEl.textContent = ref.alt || "（未填图注）";
+    altEl.textContent = ref.alt || edT("editor.figNoAlt");
     const metaEl = document.createElement("span");
     metaEl.className = "fig-slot-meta";
-    const parts = [ref.standalone ? "独立" : "行内"];
+    const parts = [ref.standalone ? edT("editor.figBlock") : edT("editor.figInline")];
     if (slot) {
       parts.push(slot.mime.replace("image/", ""), formatBytes(slot.bytes));
     } else {
-      parts.push("外链");
+      parts.push(edT("editor.figExternal"));
     }
     metaEl.textContent = parts.join(" · ");
     info.appendChild(altEl);
@@ -2337,7 +2689,7 @@ function renderSlotStripForTextarea(ta) {
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "btn btn-sm";
-    editBtn.textContent = "编辑";
+    editBtn.textContent = edT("editor.edit");
     editBtn.addEventListener("click", () => {
       openImageDialog({ targetTextarea: ta, editRef: ref });
     });
@@ -2401,21 +2753,24 @@ function syncImageDialogPreview() {
     const safe = safeImageUrl(raw);
     if (safe) {
       previewSrc = safe;
-      metaText = `外链/相对路径：${raw}`;
+      metaText = edT("editor.imgMetaUrl", { url: raw });
       canApply = true;
     } else if (raw) {
-      metaText = "⚠ 不安全的图片地址（仅支持相对路径 / http(s) / data:image）";
+      metaText = edT("editor.imgMetaUnsafe");
     }
   } else if (imgDialogCtx.encoded) {
     const enc = imgDialogCtx.encoded;
     previewSrc = enc.dataUrl;
     const saved =
       enc.originalBytes > 0
-        ? `原图 ${formatBytes(enc.originalBytes)} → ${formatBytes(enc.bytes)}（${
-            enc.bytes < enc.originalBytes
-              ? `省 ${Math.round((1 - enc.bytes / enc.originalBytes) * 100)}%`
-              : "未缩小"
-          }）`
+        ? edT("editor.imgMetaConverted", {
+            orig: formatBytes(enc.originalBytes),
+            next: formatBytes(enc.bytes),
+            delta:
+              enc.bytes < enc.originalBytes
+                ? edT("editor.imgMetaSaved", { pct: Math.round((1 - enc.bytes / enc.originalBytes) * 100) })
+                : edT("editor.imgMetaNotSmaller"),
+          })
         : formatBytes(enc.bytes);
     const dim = enc.width && enc.height ? ` · ${enc.width}×${enc.height}` : "";
     metaText = `${saved}${dim} · ${enc.mime.replace("image/", "")}`;
@@ -2423,7 +2778,7 @@ function syncImageDialogPreview() {
   } else if (imgDialogCtx.existingSrc) {
     previewSrc = imgDialogCtx.existingSrc;
     const slot = imgDialogCtx.existingSlotId ? state.slots.get(imgDialogCtx.existingSlotId) : null;
-    metaText = slot ? `当前配图：${slot.mime.replace("image/", "")} · ${formatBytes(slot.bytes)}` : "当前配图";
+    metaText = slot ? edT("editor.imgMetaCurrent", { mime: slot.mime.replace("image/", ""), size: formatBytes(slot.bytes) }) : edT("editor.imgMetaCurrentFallback");
     canApply = true;
   }
 
@@ -2448,7 +2803,7 @@ async function reencodeImageDialogFile() {
     imgDialogCtx.encoded = enc;
     syncImageDialogPreview();
   } catch (err) {
-    showToast(`图片编码失败: ${err instanceof Error ? err.message : String(err)}`, true);
+    showToast(edT("editor.imgEncodeFailed", { error: err instanceof Error ? err.message : String(err) }), true);
   }
 }
 
@@ -2460,8 +2815,8 @@ function openImageDialog({ targetTextarea, editRef = null, initialFile = null })
   imgDialogCtx.existingSrc = "";
   imgDialogCtx.existingSlotId = "";
 
-  els.imgDialogTitle.textContent = editRef ? "编辑配图" : "添加图片";
-  els.imgApplyBtn.textContent = editRef ? "保存修改" : "插入图片";
+  els.imgDialogTitle.textContent = editRef ? edT("editor.imgTitleEdit") : edT("editor.imgTitleAdd");
+  els.imgApplyBtn.textContent = editRef ? edT("editor.imgApplyEdit") : edT("editor.imgApplyAdd");
   els.imgDeleteBtn.hidden = !editRef;
   els.imgUrlInput.value = "";
   els.imgAltInput.value = editRef ? editRef.alt : "";
@@ -2509,7 +2864,7 @@ function renderTableGrid() {
   const thead = document.createElement("thead");
   const hr = document.createElement("tr");
   const corner = document.createElement("th");
-  corner.textContent = "操作";
+  corner.textContent = edT("editor.tblOps");
   hr.appendChild(corner);
 
   model.headers.forEach((h, ci) => {
@@ -2520,9 +2875,9 @@ function renderTableGrid() {
     const alignBtn = document.createElement("button");
     alignBtn.type = "button";
     alignBtn.className = "btn btn-sm";
-    const alignLabel = model.aligns[ci] === "center" ? "中" : model.aligns[ci] === "right" ? "右" : "左";
+    const alignLabel = model.aligns[ci] === "center" ? edT("editor.tblAlignCenter") : model.aligns[ci] === "right" ? edT("editor.tblAlignRight") : edT("editor.tblAlignLeft");
     alignBtn.textContent = alignLabel;
-    alignBtn.title = "切换列对齐";
+    alignBtn.title = edT("editor.tblAlignTitle");
     alignBtn.addEventListener("click", () => {
       const order = ["left", "center", "right"];
       model.aligns[ci] = order[(order.indexOf(model.aligns[ci]) + 1) % order.length];
@@ -2565,7 +2920,7 @@ function renderTableGrid() {
     inp.type = "text";
     inp.className = "tbl-cell-input";
     inp.value = h;
-    inp.placeholder = `表头 ${ci + 1}`;
+    inp.placeholder = edT("editor.tblHeaderPlaceholder", { n: ci + 1 });
     inp.addEventListener("input", () => {
       model.headers[ci] = inp.value;
       syncTableDialogPreview();
@@ -2658,17 +3013,17 @@ function openTableDialog(targetTextarea, editExisting) {
     if (found) {
       tblDialogCtx.replaceRange = { start: found.start, end: found.end };
       tblDialogCtx.model = found.model;
-      els.tblDialogTitle.textContent = "编辑现有表格";
-      els.tblApplyBtn.textContent = "更新此表格";
+      els.tblDialogTitle.textContent = edT("editor.tblTitleEdit");
+      els.tblApplyBtn.textContent = edT("editor.tblApplyEdit");
     } else {
       tblDialogCtx.model = createEmptyTable(2, 3);
-      els.tblDialogTitle.textContent = "可视化表格编辑器";
-      els.tblApplyBtn.textContent = "插入表格";
+      els.tblDialogTitle.textContent = edT("editor.tblTitleNew");
+      els.tblApplyBtn.textContent = edT("editor.tblApplyNew");
     }
   } else {
     tblDialogCtx.model = createEmptyTable(2, 3);
-    els.tblDialogTitle.textContent = "可视化表格编辑器";
-    els.tblApplyBtn.textContent = "插入表格";
+    els.tblDialogTitle.textContent = edT("editor.tblTitleNew");
+    els.tblApplyBtn.textContent = edT("editor.tblApplyNew");
   }
   renderTableGrid();
   syncTableDialogPreview();
@@ -2739,10 +3094,10 @@ function updateStatusLine() {
   }
   const errCount = state.entries.length - okCount;
   const imgBytes = totalSlotBytes();
-  const parts = [`共 ${state.entries.length} 题`];
-  if (errCount > 0) parts.push(`⚠ ${errCount} 条待修`);
-  else if (state.entries.length > 0) parts.push("全部通过校验");
-  if (imgBytes > 0) parts.push(`配图 ${formatBytes(imgBytes)}`);
+  const parts = [edT("editor.statusCount", { count: state.entries.length })];
+  if (errCount > 0) parts.push(edT("editor.statusErrors", { count: errCount }));
+  else if (state.entries.length > 0) parts.push(edT("editor.statusValid"));
+  if (imgBytes > 0) parts.push(edT("editor.statusImages", { size: formatBytes(imgBytes) }));
   parts.push(state.autosaveStatus);
   els.status.textContent = parts.join(" · ");
 }
@@ -2761,7 +3116,7 @@ function renderItemStrip() {
     dot.className = !entry.ok ? "strip-dot err" : !check.valid ? "strip-dot warn" : "strip-dot";
     btn.appendChild(dot);
     const label = document.createElement("span");
-    label.textContent = entry.ok ? entry.draft.id || `#${idx + 1}` : `坏行 #${idx + 1}`;
+    label.textContent = entry.ok ? entry.draft.id || `#${idx + 1}` : edT("editor.brokenChip", { n: idx + 1 });
     btn.appendChild(label);
     btn.addEventListener("click", () => {
       selectEntryByUid(entry.uid);
@@ -2814,7 +3169,7 @@ function renderChoicesEditor(draft) {
     inp.className = "field-input";
     inp.value = opt;
     inp.disabled = isBool;
-    inp.placeholder = `选项 ${choiceKey(idx)}（支持 $...$ 公式）`;
+    inp.placeholder = edT("editor.choicePlaceholder", { key: choiceKey(idx) });
     inp.addEventListener("input", () => {
       draft.choices[idx] = inp.value;
       renderPreviewAndValidation();
@@ -2829,8 +3184,8 @@ function renderChoicesEditor(draft) {
       const imgBtn = document.createElement("button");
       imgBtn.type = "button";
       imgBtn.className = "btn btn-sm";
-      imgBtn.textContent = "图";
-      imgBtn.title = "为选项插入图片";
+      imgBtn.textContent = edT("editor.choiceImageBtn");
+      imgBtn.title = edT("editor.choiceImageTitle");
       imgBtn.addEventListener("click", () => openImageDialog({ targetTextarea: inp }));
 
       const delBtn = document.createElement("button");
@@ -2865,7 +3220,7 @@ function renderHintsEditor(draft) {
     ta.className = "field-textarea";
     ta.rows = 2;
     ta.value = h;
-    ta.placeholder = `提示 ${idx + 1}（支持 $...$ 公式）`;
+    ta.placeholder = edT("editor.hintPlaceholder", { n: idx + 1 });
     ta.addEventListener("input", () => {
       draft.hints[idx] = ta.value;
       renderPreviewAndValidation();
@@ -2898,20 +3253,20 @@ function renderFormFromSelected() {
   els.delBtn.disabled = !entry;
 
   if (!entry) {
-    els.activeLabel.textContent = "暂无题目";
-    els.activeBadge.textContent = "空";
+    els.activeLabel.textContent = edT("editor.noItems");
+    els.activeBadge.textContent = edT("editor.emptyBadge");
     els.brokenPanel.hidden = true;
     els.form.hidden = true;
     return;
   }
 
   if (!entry.ok) {
-    els.activeLabel.textContent = `损坏行 #${idx + 1}`;
-    els.activeBadge.textContent = "需修复";
+    els.activeLabel.textContent = edT("editor.brokenTitle", { n: idx + 1 });
+    els.activeBadge.textContent = edT("editor.brokenBadge");
     els.activeBadge.className = "badge badge-err";
     els.brokenPanel.hidden = false;
     els.form.hidden = true;
-    els.brokenMsg.textContent = entry.error || "JSON 解析失败";
+    els.brokenMsg.textContent = entry.error || edT("editor.jsonParseFailed");
     els.brokenRawInput.value = entry.raw;
     return;
   }
@@ -2919,8 +3274,8 @@ function renderFormFromSelected() {
   const d = entry.draft;
   els.brokenPanel.hidden = true;
   els.form.hidden = false;
-  els.activeLabel.textContent = `编辑第 ${idx + 1} / ${state.entries.length} 题`;
-  els.activeBadge.textContent = TYPE_LABELS[d.type] || d.type;
+  els.activeLabel.textContent = edT("editor.editingTitle", { idx: idx + 1, total: state.entries.length });
+  els.activeBadge.textContent = edT(`type.${d.type}`);
   els.activeBadge.className = "badge";
 
   els.fId.value = d.id;
@@ -2940,8 +3295,8 @@ function renderFormFromSelected() {
   els.choicesSection.hidden = subj;
   els.subjAnswerSection.hidden = !subj;
   els.altAnswersHint.textContent = subj
-    ? "主观题：每行一个等价答案文本"
-    : "客观题：每行一组选项字母（如 A 或 A,C）";
+    ? edT("editor.altSubjHint")
+    : edT("editor.altObjHint");
 
   renderChoicesEditor(d);
   renderHintsEditor(d);
@@ -2996,7 +3351,7 @@ function syncKatexBanner() {
 function wirePreviewJumpEdit(node, targetTextarea, fieldLabel, openExtra = false) {
   if (!node || !targetTextarea) return;
   node.setAttribute("data-edit-target", targetTextarea.id || fieldLabel);
-  node.setAttribute("title", `点击编辑「${fieldLabel}」（点表格直接打开表格编辑器，点图片编辑配图）`);
+  node.setAttribute("title", edT("editor.jumpEditTitle", { field: fieldLabel }));
   node.addEventListener("click", (e) => {
     // Let image clicks open the image editor instead of stealing focus.
     if (e.target && typeof e.target.closest === "function") {
@@ -3038,12 +3393,12 @@ function renderPreviewAndValidation() {
   const entry = getSelectedEntry();
   const idx = state.entries.findIndex((e) => e.uid === state.selectedUid);
   if (!entry) {
-    els.validationBadge.textContent = "空";
+    els.validationBadge.textContent = edT("editor.emptyBadge");
     els.validationBadge.className = "badge";
     els.validationBox.hidden = true;
     const empty = document.createElement("div");
     empty.className = "preview-empty";
-    empty.textContent = "点击「新建题目」或导入 .jsonl 开始编辑。";
+    empty.textContent = edT("editor.emptyPreview");
     els.previewHost.replaceChildren(empty);
     els.rawJsonlCode.textContent = "";
     els.rawBytesBadge.textContent = "0 B";
@@ -3054,11 +3409,11 @@ function renderPreviewAndValidation() {
   const idCounts = computeIdCounts();
   const result = validateEntry(entry, idx, idCounts);
   if (result.valid) {
-    els.validationBadge.textContent = "✓ 校验通过";
+    els.validationBadge.textContent = edT("editor.validBadge");
     els.validationBadge.className = "badge badge-ok";
     els.validationBox.hidden = true;
   } else {
-    els.validationBadge.textContent = "× 校验未通过";
+    els.validationBadge.textContent = edT("editor.invalidBadge");
     els.validationBadge.className = "badge badge-err";
     els.validationBox.hidden = false;
     els.validationBox.textContent = result.errors.join("；");
@@ -3070,7 +3425,7 @@ function renderPreviewAndValidation() {
   if (!entry.ok) {
     const broken = document.createElement("div");
     broken.className = "preview-empty";
-    broken.textContent = "请先在左侧修复原始 JSONL 行并点击「重新解析」。";
+    broken.textContent = edT("editor.brokenPreview");
     els.previewHost.replaceChildren(broken);
     updateStatusLine();
     return;
@@ -3085,11 +3440,11 @@ function renderPreviewAndValidation() {
   meta.className = "card-meta";
   const qid = document.createElement("span");
   qid.className = "qid";
-  qid.textContent = d.id || "(未填 id)";
+  qid.textContent = d.id || edT("editor.missingId");
   meta.appendChild(qid);
   const typeBadge = document.createElement("span");
   typeBadge.className = "badge badge-accent";
-  typeBadge.textContent = TYPE_LABELS[d.type] || d.type;
+  typeBadge.textContent = edT(`type.${d.type}`);
   meta.appendChild(typeBadge);
   if (d.category) {
     const cb = document.createElement("span");
@@ -3110,15 +3465,15 @@ function renderPreviewAndValidation() {
   if (d.examOnly) {
     const eb = document.createElement("span");
     eb.className = "badge badge-warn";
-    eb.textContent = "仅考试·待核";
+    eb.textContent = edT("editor.examOnly");
     meta.appendChild(eb);
   }
   card.appendChild(meta);
 
   const stem = document.createElement("div");
   stem.className = "stem stem-rich";
-  appendRichBlock(stem, d.question || "（题干预览）", rOpts);
-  wirePreviewJumpEdit(stem, els.fQuestion, "题干");
+  appendRichBlock(stem, d.question || edT("editor.stemPreview"), rOpts);
+  wirePreviewJumpEdit(stem, els.fQuestion, edT("editor.fieldStem"));
   card.appendChild(stem);
 
   const subj = isSubjectiveType(d.type);
@@ -3131,7 +3486,7 @@ function renderPreviewAndValidation() {
       const li = document.createElement("li");
       li.className = hit ? "option is-correct" : "option";
       li.setAttribute("data-edit-target", `choice-${i}`);
-      li.setAttribute("title", `点击编辑选项 ${choiceKey(i)}`);
+      li.setAttribute("title", edT("editor.choiceClickEdit", { key: choiceKey(i) }));
       li.addEventListener("click", (e) => {
         if (e.target && typeof e.target.closest === "function" && e.target.closest("img")) return;
         if (state.editorMode === "jsonl") switchEditorMode("visual", false);
@@ -3143,7 +3498,7 @@ function renderPreviewAndValidation() {
       mark.textContent = hit && els.pvAnswer.checked ? `✓ ${choiceKey(i)}.` : `○ ${choiceKey(i)}.`;
       const body = document.createElement("span");
       body.className = "opt-body";
-      appendInline(body, opt || "（空选项）", rOpts);
+      appendInline(body, opt || edT("editor.emptyChoice"), rOpts);
       li.append(mark, body);
       ul.appendChild(li);
     });
@@ -3153,14 +3508,14 @@ function renderPreviewAndValidation() {
   (d.hints || []).forEach((h, i) => {
     if (!h.trim()) return;
     card.appendChild(
-      makePreviewDisclosure(d.hints.length === 1 ? "提示" : `提示 ${i + 1}`, els.pvHint.checked, (body) => {
+      makePreviewDisclosure(d.hints.length === 1 ? edT("editor.hintSingle") : edT("editor.hintNth", { n: i + 1 }), els.pvHint.checked, (body) => {
         appendRichBlock(body, h, rOpts);
       }),
     );
   });
 
   card.appendChild(
-    makePreviewDisclosure("答案", els.pvAnswer.checked, (body) => {
+    makePreviewDisclosure(edT("editor.answerLabel"), els.pvAnswer.checked, (body) => {
       const ansRow = document.createElement("div");
       ansRow.className = "qbank-answer-row";
       const rawAns = subj ? d.answerSubj : formatAnswerText(d.choices, d.answerObj, d.type);
@@ -3172,27 +3527,27 @@ function renderPreviewAndValidation() {
       }
       const ab = document.createElement("div");
       ab.className = "answer-body";
-      appendRichBlock(ab, rawAns || "（未填答案）", rOpts);
+      appendRichBlock(ab, rawAns || edT("editor.emptyAnswer"), rOpts);
       ansRow.appendChild(ab);
-      if (subj) wirePreviewJumpEdit(ansRow, els.fAnswer, "参考答案");
+      if (subj) wirePreviewJumpEdit(ansRow, els.fAnswer, edT("editor.fieldAnswer"));
       body.appendChild(ansRow);
     }),
   );
 
   if (d.explanation.trim()) {
     card.appendChild(
-      makePreviewDisclosure("完整解答", els.pvSolution.checked, (body) => {
+      makePreviewDisclosure(edT("editor.fieldSolution"), els.pvSolution.checked, (body) => {
         appendRichBlock(body, d.explanation, rOpts);
-        wirePreviewJumpEdit(body, els.fExplanation, "完整解答", true);
+        wirePreviewJumpEdit(body, els.fExplanation, edT("editor.fieldSolution"), true);
       }),
     );
   }
 
   if (d.review.trim()) {
     card.appendChild(
-      makePreviewDisclosure("复盘", els.pvReview.checked, (body) => {
+      makePreviewDisclosure(edT("editor.fieldReview"), els.pvReview.checked, (body) => {
         appendRichBlock(body, d.review, rOpts);
-        wirePreviewJumpEdit(body, els.fReview, "复盘", true);
+        wirePreviewJumpEdit(body, els.fReview, edT("editor.fieldReview"), true);
       }),
     );
   }
@@ -3200,7 +3555,7 @@ function renderPreviewAndValidation() {
   if (d.source.trim()) {
     const src = document.createElement("div");
     src.className = "qbank-source";
-    src.textContent = `来源：${d.source.trim()}`;
+    src.textContent = `${edT("editor.sourcePrefix")}${d.source.trim()}`;
     card.appendChild(src);
   }
 
@@ -3280,7 +3635,7 @@ function syncEntriesFromTextarea(foldDataUrls = false) {
         uid,
         ok: false,
         raw: trimmed,
-        error: `第 ${i + 1} 行 JSON 语法错误: ${err instanceof Error ? err.message : String(err)}`,
+        error: edT("editor.jsonSyntaxLine", { line: i + 1, error: err instanceof Error ? err.message : String(err) }),
       });
       continue;
     }
@@ -3381,7 +3736,7 @@ function renderJsonlGutterAndErrors() {
       const check = validateEntry(entry, nonEmptyCount - 1, idCounts);
       if (!check.valid) {
         hasErr = true;
-        errItems.push({ lineIdx: i, msg: `第 ${i + 1} 行：${check.errors.join("；")}` });
+        errItems.push({ lineIdx: i, msg: edT("editor.jsonlLineError", { line: i + 1, errors: check.errors.join("; ") }) });
       }
     }
     const ln = document.createElement("div");
@@ -3393,7 +3748,7 @@ function renderJsonlGutterAndErrors() {
   }
   els.jsonlGutter.replaceChildren(gutterFrag);
   els.jsonlModeBadge.textContent =
-    errItems.length > 0 ? `${nonEmptyCount} 题 · ${errItems.length} 处错误` : `${nonEmptyCount} 题`;
+    errItems.length > 0 ? edT("editor.jsonlModeErrors", { count: nonEmptyCount, errors: errItems.length }) : edT("editor.jsonlModeBadge", { count: nonEmptyCount });
   els.jsonlModeBadge.className = errItems.length > 0 ? "badge badge-err" : "badge badge-ok";
 
   if (errItems.length === 0) {
@@ -3484,7 +3839,7 @@ function buildExportJsonl(entries) {
   entries.forEach((entry, idx) => {
     const res = validateEntry(entry, idx, idCounts);
     if (!res.valid) {
-      errors.push(`第 ${idx + 1} 题：${res.errors.join("；")}`);
+      errors.push(edT("editor.itemError", { idx: idx + 1, errors: res.errors.join("; ") }));
     }
     lines.push(res.jsonLine);
   });
@@ -3530,7 +3885,7 @@ els.fType.addEventListener("change", () => {
     d.answerObj = [d.answerObj?.[0] === 1 ? 1 : 0];
   } else if (!isSubjectiveType(nextType)) {
     if (!Array.isArray(d.choices) || d.choices.length < 2) {
-      d.choices = ["选项 A", "选项 B", "选项 C", "选项 D"];
+      d.choices = ["A", "B", "C", "D"].map((label) => edT("editor.choiceDefault", { label }));
     }
     if (nextType === "single" && (d.answerObj || []).length > 1) {
       d.answerObj = [d.answerObj[0]];
@@ -3594,7 +3949,7 @@ els.dupBtn.addEventListener("click", () => {
   state.selectedUid = created.uid;
   renderAll();
   scheduleAutosave();
-  showToast("已创建副本");
+  showToast(edT("editor.duplicated"));
 });
 
 els.delBtn.addEventListener("click", () => {
@@ -3608,7 +3963,7 @@ els.delBtn.addEventListener("click", () => {
   }
   renderAll();
   scheduleAutosave();
-  showToast("已删除题目");
+  showToast(edT("editor.deleted"));
 });
 
 els.prevItemBtn.addEventListener("click", () => {
@@ -3642,8 +3997,8 @@ els.reparseBtn.addEventListener("click", () => {
   if (!entry || entry.ok) return;
   const parsed = parseTolerantJsonl(els.brokenRawInput.value);
   if (parsed.length !== 1 || !parsed[0].ok) {
-    els.brokenMsg.textContent = parsed[0]?.error || "请填入恰好一行合法 JSON 对象";
-    showToast("仍有语法错误，请继续修正", true);
+    els.brokenMsg.textContent = parsed[0]?.error || edT("editor.reparsePrompt");
+    showToast(edT("editor.reparseFail"), true);
     return;
   }
   entry.ok = true;
@@ -3652,7 +4007,7 @@ els.reparseBtn.addEventListener("click", () => {
   entry.draft = parsed[0].draft;
   renderAll();
   scheduleAutosave();
-  showToast("已恢复为表单编辑");
+  showToast(edT("editor.reparseOk"));
 });
 
 // Action menus (导入 ▾ / 输出 ▾): native <details> with click-outside, Escape, and arrow-key support
@@ -3733,11 +4088,11 @@ els.fileInput.addEventListener("change", () => {
   els.fileInput.value = "";
   if (!file) return;
   if (file.size > MAX_IMPORT_BYTES) {
-    showToast("文件超过 25 MB 上限", true);
+    showToast(edT("editor.fileTooLarge"), true);
     return;
   }
   const reader = new FileReader();
-  reader.onerror = () => showToast("读取文件失败", true);
+  reader.onerror = () => showToast(edT("editor.fileReadError"), true);
   reader.onload = () => importJsonlText(String(reader.result ?? ""), "replace");
   reader.readAsText(file, "utf-8");
 });
@@ -3762,34 +4117,34 @@ els.copyLineJsonlBtn.addEventListener("click", () => {
   closeActionMenus();
   const entry = getSelectedEntry();
   if (!entry) {
-    showToast("当前没有可复制的题目", true);
+    showToast(edT("editor.nothingToCopy"), true);
     return;
   }
   const { jsonLine, valid } = validateEntry(entry, 0, computeIdCounts());
-  if (!valid) showToast("注意：当前题仍有校验错误", true);
-  void copyText(`${jsonLine}\n`, "该行 JSONL");
+  if (!valid) showToast(edT("editor.currentItemWarn"), true);
+  void copyText(`${jsonLine}\n`, edT("editor.copyLineLabel"));
 });
 
 els.copyAllJsonlBtn.addEventListener("click", () => {
   closeActionMenus();
   if (state.entries.length === 0) {
-    showToast("当前没有可复制的题目", true);
+    showToast(edT("editor.nothingToCopy"), true);
     return;
   }
   const { content, errors } = buildExportJsonl(state.entries);
-  if (errors.length > 0) showToast(`注意：${errors.length} 题校验未通过`, true);
-  void copyText(content, `全部 JSONL（${state.entries.length} 题）`);
+  if (errors.length > 0) showToast(edT("editor.someInvalidWarn", { count: errors.length }), true);
+  void copyText(content, edT("editor.copyAllLabel", { count: state.entries.length }));
 });
 
 els.exportBtn.addEventListener("click", () => {
   closeActionMenus();
   if (state.entries.length === 0) {
-    showToast("当前没有可下载的题目", true);
+    showToast(edT("editor.nothingToDownload"), true);
     return;
   }
   const { content, errors } = buildExportJsonl(state.entries);
   if (errors.length > 0) {
-    showToast(`存在 ${errors.length} 处校验错误，已仍下载供修复`, true);
+    showToast(edT("editor.downloadErrorsWarn", { count: errors.length }), true);
   }
   downloadTextFile(content, "qbank-edited.jsonl");
 });
@@ -3797,16 +4152,16 @@ els.exportBtn.addEventListener("click", () => {
 els.copyMdBlockBtn.addEventListener("click", () => {
   closeActionMenus();
   if (state.entries.length === 0) {
-    showToast("当前没有可复制的题目", true);
+    showToast(edT("editor.nothingToCopy"), true);
     return;
   }
   const { content, errors } = buildExportJsonl(state.entries);
-  if (errors.length > 0) showToast(`注意：${errors.length} 题校验未通过`, true);
-  void copyText(`\`\`\`qbank\n${content}\`\`\`\n`, `Markdown 代码块（${state.entries.length} 题）`);
+  if (errors.length > 0) showToast(edT("editor.someInvalidWarn", { count: errors.length }), true);
+  void copyText(`\`\`\`qbank\n${content}\`\`\`\n`, edT("editor.copyMdLabel", { count: state.entries.length }));
 });
 
 els.clearDraftBtn.addEventListener("click", () => {
-  if (typeof globalThis.confirm === "function" && !globalThis.confirm("确定清空当前草稿与配图？")) return;
+  if (typeof globalThis.confirm === "function" && !globalThis.confirm(edT("editor.confirmClear"))) return;
   try {
     globalThis.localStorage?.removeItem(DRAFT_KEY);
   } catch {
@@ -3816,9 +4171,9 @@ els.clearDraftBtn.addEventListener("click", () => {
   state.nextFigId.value = 1;
   state.entries = [{ uid: state.nextUid++, ok: true, raw: "", draft: createEmptyDraft() }];
   state.selectedUid = state.entries[0].uid;
-  state.autosaveStatus = "已清空草稿";
+  state.autosaveStatus = edT("editor.autosaveCleared");
   renderAll();
-  showToast("已清空草稿");
+  showToast(edT("editor.draftCleared"));
 });
 
 // Image dialog bindings
@@ -3875,7 +4230,7 @@ els.imgApplyBtn.addEventListener("click", () => {
   if (imgDialogCtx.mode === "url") {
     const safe = safeImageUrl(els.imgUrlInput.value);
     if (!safe) {
-      showToast("请输入安全的图片地址", true);
+      showToast(edT("editor.imgBadUrl"), true);
       return;
     }
     finalSrc = safe;
@@ -3911,7 +4266,7 @@ els.imgApplyBtn.addEventListener("click", () => {
     state.slots.get(imgDialogCtx.existingSlotId).alt = alt;
   }
   closeDialog(els.imgDialog);
-  showToast(imgDialogCtx.editRef ? "已更新配图" : "已插入配图");
+  showToast(imgDialogCtx.editRef ? edT("editor.imgUpdated") : edT("editor.imgInserted"));
 });
 
 els.imgDeleteBtn.addEventListener("click", () => {
@@ -3921,7 +4276,7 @@ els.imgDeleteBtn.addEventListener("click", () => {
   ta.value = `${ta.value.slice(0, ref.start)}${ta.value.slice(ref.end)}`.replace(/\n{3,}/g, "\n\n");
   ta.dispatchEvent(new Event("input", { bubbles: true }));
   closeDialog(els.imgDialog);
-  showToast("已移除配图引用");
+  showToast(edT("editor.imgRemoved"));
 });
 
 // Visual table dialog bindings
@@ -3933,7 +4288,7 @@ els.tblAddRowBtn.addEventListener("click", () => {
   syncTableDialogPreview();
 });
 els.tblAddColBtn.addEventListener("click", () => {
-  tblDialogCtx.model.headers.push(`列 ${tblDialogCtx.model.headers.length + 1}`);
+  tblDialogCtx.model.headers.push(edT("editor.tblColLabel", { n: tblDialogCtx.model.headers.length + 1 }));
   tblDialogCtx.model.aligns.push("left");
   for (const row of tblDialogCtx.model.rows) row.push("");
   renderTableGrid();
@@ -3962,14 +4317,14 @@ els.tblPasteInput.addEventListener("paste", (e) => {
       els.tblPasteBox.hidden = true;
       renderTableGrid();
       syncTableDialogPreview();
-      showToast("已从富文本表格解析");
+      showToast(edT("editor.tblParsedRich"));
     }
   }
 });
 els.tblPasteApplyBtn.addEventListener("click", () => {
   const parsed = parseClipboardTable(els.tblPasteInput.value);
   if (!parsed) {
-    showToast("未识别到表格数据", true);
+    showToast(edT("editor.tblNotDetected"), true);
     return;
   }
   tblDialogCtx.model = parsed;
@@ -3979,11 +4334,11 @@ els.tblPasteApplyBtn.addEventListener("click", () => {
 });
 els.tblTplParamsBtn.addEventListener("click", () => {
   tblDialogCtx.model = {
-    headers: ["参数", "符号", "数值"],
+    headers: [edT("editor.tblTplHeader1"), edT("editor.tblTplHeader2"), edT("editor.tblTplHeader3")],
     aligns: ["left", "center", "right"],
     rows: [
-      ["电压源", "$U_S$", "$12\\,\\text{V}$"],
-      ["电阻", "$R_1$", "$2\\,\\Omega$"],
+      [edT("editor.tblTplRow1"), "$U_S$", "$12\\,\\text{V}$"],
+      [edT("editor.tblTplRow2"), "$R_1$", "$2\\,\\Omega$"],
     ],
   };
   renderTableGrid();
@@ -4009,7 +4364,7 @@ els.tblTplBlankBtn.addEventListener("click", () => {
   syncTableDialogPreview();
 });
 els.tblCopyMdBtn.addEventListener("click", () => {
-  void copyText(`${serializeMarkdownTable(tblDialogCtx.model)}\n`, "Markdown 表格");
+  void copyText(`${serializeMarkdownTable(tblDialogCtx.model)}\n`, edT("editor.tblCopyMdLabel"));
 });
 els.tblApplyBtn.addEventListener("click", () => {
   const ta = tblDialogCtx.targetTextarea;
@@ -4020,7 +4375,7 @@ els.tblApplyBtn.addEventListener("click", () => {
     ta.value = `${ta.value.slice(0, start)}${md}${ta.value.slice(end)}`;
     ta.setSelectionRange?.(start, start + md.length);
     ta.dispatchEvent(new Event("input", { bubbles: true }));
-    showToast("已更新表格");
+    showToast(edT("editor.tblUpdated"));
   } else {
     const start = ta.selectionStart ?? ta.value.length;
     const before = ta.value.slice(0, start);
@@ -4028,7 +4383,7 @@ els.tblApplyBtn.addEventListener("click", () => {
     const pre = before && !before.endsWith("\n") ? "\n\n" : "";
     const post = after && !after.startsWith("\n") ? "\n\n" : "";
     insertAtCursor(ta, `${pre}${md}${post}`);
-    showToast("已插入表格");
+    showToast(edT("editor.tblInserted"));
   }
   closeDialog(els.tblDialog);
 });
@@ -4047,7 +4402,7 @@ els.matApplyBtn.addEventListener("click", () => {
   const latex = buildMatrixLatex(matDialogCtx.rows, matDialogCtx.cols, matDialogCtx.env, matDialogCtx.cells);
   insertAtCursor(matDialogCtx.targetTextarea, latex);
   closeDialog(els.matDialog);
-  showToast("已插入矩阵");
+  showToast(edT("editor.matInserted"));
 });
 
 // Global drag-and-drop JSONL import
@@ -4082,11 +4437,11 @@ window.addEventListener("drop", (e) => {
       openImageDialog({ targetTextarea: els.fQuestion, initialFile: file });
       return;
     }
-    showToast("请拖入 .jsonl / .jsonl.txt 或图片文件", true);
+    showToast(edT("editor.dropUnsupported"), true);
     return;
   }
   const reader = new FileReader();
-  reader.onerror = () => showToast("读取文件失败", true);
+  reader.onerror = () => showToast(edT("editor.fileReadError"), true);
   reader.onload = () => importJsonlText(String(reader.result ?? ""), "replace");
   reader.readAsText(file, "utf-8");
 });
@@ -4154,6 +4509,10 @@ els.jsonlTextarea.addEventListener("input", () => {
 });
 
 // Boot
+if (globalThis.QBANK_EDITOR_LOCALE && typeof document !== "undefined") {
+  const editorRoot = document.querySelector?.(".shirone-tool-qeditor");
+  if (editorRoot) applyEditorI18n(editorRoot, edT);
+}
 buildRichToolbars();
 loadInitialDraft();
 renderAll();

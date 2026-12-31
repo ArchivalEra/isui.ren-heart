@@ -1,5 +1,6 @@
 (() => {
 "use strict";
+globalThis.__QBANK_STAGE_BASE_EN_US__ = {"page.title":"qbank-stage","page.subtitle":"Zero-coupling, site-root-anchored JSONL staging area backed by <code>qbank-search</code> strict validation. Ships both a standalone manager and embeddable assets (<code>./qbank-stage.js</code>, <code>./qbank-stage.iife.js</code>, <code>./qbank-stage.css</code>).","page.boundaryLabel":"Storage boundary:","page.boundaryBody":"localStorage is shared only within the same origin (scheme, host, port). Multiple sites on one origin are isolated by qbank-staging:v1:<siteRoot> and stay synced across tabs via storage events. Cross-subdomain origins (e.g. isui.ren vs tool.isui.ren) do not share storage; use Copy all JSONL, Download .jsonl, or Copy & open qbank-editor.","core.jsonSyntaxError":"Line {lineno} JSON syntax error: {error}","core.emptyInput":"Paste at least one valid JSONL line first","core.noStorage":"localStorage is unavailable in this environment","core.manualPaste":"Manual paste","core.stageFailed":"Stage failed (storage quota may be full): {error}","core.removeFailed":"Remove failed: {error}","core.clearFailed":"Clear failed: {error}","type.single":"Single","type.multi":"Multi","type.tf":"True/False","type.short":"Short","type.calc":"Calc","type.proof":"Proof","type.essay":"Essay","type.fill":"Fill","ui.panelTitle.one":"JSONL Staging ({count} item)","ui.panelTitle.other":"JSONL Staging ({count} items)","ui.triggerLabel.one":"JSONL Staging ({count} item)","ui.triggerLabel.other":"JSONL Staging ({count} items)","ui.anchor":"Key: {key} (same-origin · cross-tab live sync)","ui.close":"Close","ui.closeAria":"Close staging panel","ui.pasteLabel":"Paste JSONL (single or multi-line; supports ```qbank fences, deduplicated by id)","ui.pastePlaceholder":"{\"id\":\"demo-99\",\"type\":\"single\",\"question\":\"...\",\"choices\":[\"A\",\"B\"],\"answer\":[0],\"category\":\"Demo\"}","ui.addBtn":"Validate & stage","ui.validateFailed":"Validation failed: {error}","ui.invalidLines":"Invalid lines found","ui.stagedToast":"Staged: +{added} added, {updated} updated ({total} total)","ui.copyAll":"Copy all JSONL","ui.download":"Download .jsonl","ui.empty":"Staging area is empty.","ui.emptyList":"Staging area is empty. Stage items from a practice page or paste valid JSONL above.","ui.copiedAll.one":"Copied {count} JSONL item","ui.copiedAll.other":"Copied all {count} JSONL items","ui.copyFailed":"Copy failed; copy manually","ui.downloaded.one":"Downloaded {count} item ({name})","ui.downloaded.other":"Downloaded {count} items ({name})","ui.downloadFailed":"Download failed","ui.copyAndOpenEditor":"Copy & open qbank-editor","ui.copiedOpeningEditor.one":"Copied {count} item, opening qbank-editor (paste to import)","ui.copiedOpeningEditor.other":"Copied {count} items, opening qbank-editor (paste to import)","ui.openSearch":"Open qbank-search","ui.clear":"Clear","ui.clearConfirm":"Click again to clear","ui.clearConfirmAria":"Click Clear again to confirm emptying staging","ui.cleared":"Staging area cleared","ui.copyLine":"Copy line JSONL","ui.copyLineAria":"Copy line JSONL for {id}","ui.copiedLine":"Copied {id} JSONL","ui.remove":"Remove","ui.removeAria":"Remove staged item {id}","ui.removed":"Removed {id}, {total} remaining"};
 /* --- qbank-search/src/normalize.ts --- */
 /**
  * Text normalization, source-offset mapping, and connector-preserving query tokenization.
@@ -578,6 +579,377 @@ function parseBankJsonl(input) {
   return { items };
 }
 
+/* --- web/i18n.js --- */
+/**
+ * Zero-dependency BCP 47 / POSIX + strict flat JSON locale runtime for qbank-stage.
+ * Single source of truth: base en-US messages come from locales/en-US.json (injected at build time
+ * as globalThis.__QBANK_STAGE_BASE_EN_US__, or passed via options.baseMessages).
+ */
+
+const QSTAGE_DEFAULT_LOCALE = "en-US";
+const QSTAGE_PRIMARY_DEFAULTS = { en: "en-US", zh: "zh-CN" };
+const QSTAGE_BCP47_RE = /^([a-z]{2,3})(?:-([a-z]{4}))?(?:-([a-z]{2}|\d{3}))?(?:-[a-z0-9]{2,8})*$/i;
+const QSTAGE_PLURAL_SUFFIXES = new Set(["zero", "one", "two", "few", "many", "other"]);
+
+function splitStagePluralKey(key) {
+  const dot = key.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const form = key.slice(dot + 1);
+  if (!QSTAGE_PLURAL_SUFFIXES.has(form)) return null;
+  return { base: key.slice(0, dot), form };
+}
+
+function getStagePluralCategories(lang) {
+  const normalized = normalizeStageLocale(lang);
+  try {
+    return new Set(new Intl.PluralRules(normalized).resolvedOptions().pluralCategories);
+  } catch {
+    return new Set(["other"]);
+  }
+}
+
+function normalizeStageLocale(lang, fallback = QSTAGE_DEFAULT_LOCALE) {
+  const cleaned = String(lang || "")
+    .trim()
+    .replace(/[.@].*$/, "")
+    .replace(/_/g, "-");
+  if (!cleaned) return fallback;
+  const lower = cleaned.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(QSTAGE_PRIMARY_DEFAULTS, lower)) {
+    return QSTAGE_PRIMARY_DEFAULTS[lower];
+  }
+  const m = QSTAGE_BCP47_RE.exec(cleaned);
+  if (m) {
+    const base = m[1].toLowerCase();
+    const script = m[2] ? `${m[2][0].toUpperCase()}${m[2].slice(1).toLowerCase()}` : "";
+    const region = m[3] ? m[3].toUpperCase() : "";
+    if (!script && !region && Object.prototype.hasOwnProperty.call(QSTAGE_PRIMARY_DEFAULTS, base)) {
+      return QSTAGE_PRIMARY_DEFAULTS[base];
+    }
+    return [base, script, region].filter(Boolean).join("-");
+  }
+  const primary = lower.split("-", 1)[0];
+  if (Object.prototype.hasOwnProperty.call(QSTAGE_PRIMARY_DEFAULTS, primary)) {
+    return QSTAGE_PRIMARY_DEFAULTS[primary];
+  }
+  return fallback;
+}
+
+function getStageFallbackChain(lang) {
+  const normalized = normalizeStageLocale(lang);
+  if (normalized === QSTAGE_DEFAULT_LOCALE) return [QSTAGE_DEFAULT_LOCALE];
+  const parts = normalized.split("-");
+  const chain = [];
+  for (let i = parts.length; i >= 1; i -= 1) {
+    const candidate = parts.slice(0, i).join("-");
+    if (!chain.includes(candidate)) chain.push(candidate);
+  }
+  const primary = parts[0];
+  if (Object.prototype.hasOwnProperty.call(QSTAGE_PRIMARY_DEFAULTS, primary)) {
+    const primaryDefault = QSTAGE_PRIMARY_DEFAULTS[primary];
+    if (!chain.includes(primaryDefault)) chain.push(primaryDefault);
+  }
+  if (!chain.includes(QSTAGE_DEFAULT_LOCALE)) chain.push(QSTAGE_DEFAULT_LOCALE);
+  return chain;
+}
+
+function findJsonValueEnd(src, start) {
+  const ch = src[start];
+  if (ch === '"') {
+    let j = start + 1;
+    while (j < src.length) {
+      if (src[j] === "\\") j += 2;
+      else if (src[j] === '"') return j + 1;
+      else j += 1;
+    }
+    return src.length;
+  }
+  if (ch === "{" || ch === "[") {
+    let depth = 1;
+    let j = start + 1;
+    while (j < src.length && depth > 0) {
+      const c = src[j];
+      if (c === '"') {
+        j = findJsonValueEnd(src, j);
+        continue;
+      }
+      if (c === "{" || c === "[") depth += 1;
+      else if (c === "}" || c === "]") depth -= 1;
+      j += 1;
+    }
+    return j;
+  }
+  let j = start;
+  while (j < src.length && src[j] !== "," && src[j] !== "}" && !/\s/.test(src[j])) j += 1;
+  return j;
+}
+
+function scanTopLevelJsonEntries(text) {
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
+  const len = src.length;
+  const skipWs = (idx) => {
+    while (idx < len && /\s/.test(src[idx])) idx += 1;
+    return idx;
+  };
+  let i = skipWs(0);
+  if (i >= len || src[i] !== "{") return null;
+  i = skipWs(i + 1);
+  const entries = [];
+  while (i < len && src[i] !== "}") {
+    if (src[i] !== '"') break;
+    const keyEnd = findJsonValueEnd(src, i);
+    if (keyEnd <= i || src[keyEnd - 1] !== '"') break;
+    let rawKey;
+    try {
+      rawKey = JSON.parse(src.slice(i, keyEnd));
+    } catch {
+      break;
+    }
+    i = skipWs(keyEnd);
+    if (src[i] !== ":") break;
+    i = skipWs(i + 1);
+    const valEnd = findJsonValueEnd(src, i);
+    let value;
+    try {
+      value = JSON.parse(src.slice(i, valEnd));
+    } catch {
+      break;
+    }
+    entries.push([rawKey, value]);
+    i = skipWs(valEnd);
+    if (src[i] === ",") {
+      i = skipWs(i + 1);
+      continue;
+    }
+    break;
+  }
+  return entries;
+}
+
+function findDuplicateJsonKeys(text) {
+  const entries = scanTopLevelJsonEntries(text);
+  if (!entries) return [];
+  const seen = new Set();
+  const duplicates = [];
+  for (const [rawKey] of entries) {
+    const key = rawKey.trim();
+    if (!key) continue;
+    if (seen.has(key)) duplicates.push(key);
+    else seen.add(key);
+  }
+  return duplicates;
+}
+
+function parseStageLocaleJson(text, label = "locale.json", warn = (msg) => console.warn(msg)) {
+  const clean = String(text ?? "").replace(/^\uFEFF/, "");
+  let obj;
+  try {
+    obj = JSON.parse(clean);
+  } catch (err) {
+    throw new SyntaxError(`[i18n:qbank-stage:${label}] invalid JSON (${err instanceof Error ? err.message : String(err)})`);
+  }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new TypeError(`[i18n:qbank-stage:${label}] expected a flat JSON object { "key": "text" }`);
+  }
+
+  const warnings = [];
+  const entries = scanTopLevelJsonEntries(clean) ?? Object.entries(obj);
+  const messages = Object.create(null);
+  for (const [rawKey, value] of entries) {
+    const key = rawKey.trim();
+    if (!key) {
+      throw new TypeError(`[i18n:qbank-stage:${label}] empty key is not allowed`);
+    }
+    if (typeof value !== "string") {
+      throw new TypeError(`[i18n:qbank-stage:${label}] value for key "${key}" must be a string`);
+    }
+    if (Object.prototype.hasOwnProperty.call(messages, key)) {
+      const msg = `[i18n:qbank-stage:${label}] duplicate key "${key}" (last value wins)`;
+      warnings.push(msg);
+      if (typeof warn === "function") warn(msg);
+    }
+    messages[key] = value;
+  }
+  return { messages, warnings };
+}
+
+function checkStageLocaleCoverage(baseMessages, targetMessages, label = "locale") {
+  const base = baseMessages || {};
+  const target = targetMessages || {};
+  const baseKeys = Object.keys(base);
+  const targetCats = getStagePluralCategories(label);
+  const basePlainKeys = [];
+  const basePluralBases = new Set();
+
+  for (const key of baseKeys) {
+    const sp = splitStagePluralKey(key);
+    if (sp) basePluralBases.add(sp.base);
+    else basePlainKeys.push(key);
+  }
+
+  const missing = [];
+  const extra = [];
+  const warnings = [];
+
+  for (const key of basePlainKeys) {
+    if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== "string") {
+      missing.push(key);
+      warnings.push(`[i18n:qbank-stage:${label}] missing key "${key}" (falling back to ${QSTAGE_DEFAULT_LOCALE})`);
+    }
+  }
+  for (const pluralBase of basePluralBases) {
+    for (const cat of targetCats) {
+      const pk = `${pluralBase}.${cat}`;
+      if (!Object.prototype.hasOwnProperty.call(target, pk) || typeof target[pk] !== "string") {
+        missing.push(pk);
+        warnings.push(`[i18n:qbank-stage:${label}] missing key "${pk}" (falling back to ${QSTAGE_DEFAULT_LOCALE})`);
+      }
+    }
+  }
+
+  for (const key of Object.keys(target)) {
+    if (Object.prototype.hasOwnProperty.call(base, key)) continue;
+    const sp = splitStagePluralKey(key);
+    if (sp && basePluralBases.has(sp.base) && targetCats.has(sp.form)) continue;
+    extra.push(key);
+    warnings.push(`[i18n:qbank-stage:${label}] unknown key "${key}"`);
+  }
+
+  return { missing, extra, warnings };
+}
+
+function applyStageI18n(root, t) {
+  if (!root || typeof root.querySelectorAll !== "function" || typeof t !== "function") return;
+  for (const el of root.querySelectorAll("[data-i18n]")) {
+    const key = el.getAttribute("data-i18n");
+    if (key) el.textContent = t(key);
+  }
+  for (const el of root.querySelectorAll("[data-i18n-html]")) {
+    const key = el.getAttribute("data-i18n-html");
+    if (key) el.innerHTML = t(key);
+  }
+  for (const [attr, target] of [
+    ["data-i18n-placeholder", "placeholder"],
+    ["data-i18n-aria-label", "aria-label"],
+    ["data-i18n-title", "title"],
+  ]) {
+    for (const el of root.querySelectorAll(`[${attr}]`)) {
+      const key = el.getAttribute(attr);
+      if (key) el.setAttribute(target, t(key));
+    }
+  }
+}
+
+function createStageI18n(options = {}) {
+  const docLang = typeof document !== "undefined" ? document.documentElement?.lang : "";
+  const cfg = globalThis.QBANK_STAGE_LOCALE && typeof globalThis.QBANK_STAGE_LOCALE === "object"
+    ? globalThis.QBANK_STAGE_LOCALE
+    : {};
+  const warn = typeof options.warn === "function" ? options.warn : (msg) => console.warn(msg);
+  const lang = normalizeStageLocale(options.lang || cfg.lang || docLang || QSTAGE_DEFAULT_LOCALE);
+  const fallbackChain = getStageFallbackChain(lang);
+  const base = options.baseMessages || globalThis.__QBANK_STAGE_BASE_EN_US__ || {};
+  const warnings = [];
+  const collectWarn = (msg) => {
+    warnings.push(msg);
+    warn(msg);
+  };
+  const pack = Object.create(null);
+  let check = false;
+
+  if (typeof cfg.localeJson === "string" && cfg.localeJson.trim()) {
+    const parsed = parseStageLocaleJson(cfg.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (cfg.messages && typeof cfg.messages === "object") {
+    for (const [k, v] of Object.entries(cfg.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(cfg.messages).length > 0 && lang !== QSTAGE_DEFAULT_LOCALE) check = true;
+  }
+  if (typeof options.localeJson === "string" && options.localeJson.trim()) {
+    const parsed = parseStageLocaleJson(options.localeJson, lang, collectWarn);
+    Object.assign(pack, parsed.messages);
+    check = true;
+  }
+  if (options.messages && typeof options.messages === "object") {
+    for (const [k, v] of Object.entries(options.messages)) {
+      if (typeof v === "string") pack[k] = v;
+    }
+    if (Object.keys(options.messages).length > 0 && lang !== QSTAGE_DEFAULT_LOCALE) check = true;
+  }
+  if (check && Object.keys(base).length > 0) {
+    const cov = checkStageLocaleCoverage(base, pack, lang);
+    for (const msg of cov.warnings) collectWarn(msg);
+  }
+
+  let pluralRules = null;
+  try {
+    pluralRules = new Intl.PluralRules(lang);
+  } catch {
+    pluralRules = null;
+  }
+  let enPluralRules = null;
+  try {
+    enPluralRules = lang === QSTAGE_DEFAULT_LOCALE ? pluralRules : new Intl.PluralRules(QSTAGE_DEFAULT_LOCALE);
+  } catch {
+    enPluralRules = null;
+  }
+
+  const messages = Object.assign({}, base, pack);
+  const hasOwn = (obj, k) => Object.prototype.hasOwnProperty.call(obj, k);
+
+  const selectPluralCategory = (rules, n) => {
+    if (rules) {
+      try {
+        return rules.select(n);
+      } catch {
+        return n === 1 ? "one" : "other";
+      }
+    }
+    return n === 1 ? "one" : "other";
+  };
+
+  const resolvePlural = (dict, key, rules, n) => {
+    const cat = selectPluralCategory(rules, n);
+    const pluralKey = `${key}.${cat}`;
+    if (hasOwn(dict, pluralKey)) return dict[pluralKey];
+    const otherKey = `${key}.other`;
+    if (hasOwn(dict, otherKey)) return dict[otherKey];
+    if (hasOwn(dict, key)) return dict[key];
+    return undefined;
+  };
+
+  const t = (key, vars) => {
+    const countVal = vars && typeof vars === "object"
+      ? (typeof vars.count === "number" && Number.isFinite(vars.count)
+          ? vars.count
+          : (typeof vars.n === "number" && Number.isFinite(vars.n) ? vars.n : undefined))
+      : undefined;
+
+    let text;
+    if (countVal !== undefined) {
+      text = resolvePlural(pack, key, pluralRules, countVal);
+      if (text === undefined) text = resolvePlural(base, key, enPluralRules, countVal);
+      if (text === undefined) text = key;
+    } else {
+      text = hasOwn(pack, key) ? pack[key] : (hasOwn(base, key) ? base[key] : key);
+    }
+
+    if (vars && typeof vars === "object") {
+      text = text.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, name) =>
+        hasOwn(vars, name) && vars[name] !== undefined && vars[name] !== null
+          ? String(vars[name])
+          : match,
+      );
+    }
+    return text;
+  };
+
+  return { lang, fallbackChain, messages, warnings, t };
+}
+
 /* --- web/stage-core.js --- */
 /**
  * Pure site-root anchored JSONL staging store & validator for qbank-stage.
@@ -647,7 +1019,8 @@ function stripQbankFence(rawText) {
  * @param {string} rawText
  * @returns {{ ok: boolean, records: object[], errors: Array<{ lineno: number, message: string, raw: string }> }}
  */
-function parseAndValidateJsonl(rawText) {
+function parseAndValidateJsonl(rawText, i18n) {
+  const t = (i18n && typeof i18n.t === "function" ? i18n : createStageI18n()).t;
   const unwrapped = stripQbankFence(rawText);
   const lines = unwrapped.split("\n");
   const records = [];
@@ -663,7 +1036,7 @@ function parseAndValidateJsonl(rawText) {
     } catch (err) {
       errors.push({
         lineno,
-        message: `第 ${lineno} 行 JSON 语法错误: ${err instanceof Error ? err.message : String(err)}`,
+        message: t("core.jsonSyntaxError", { lineno, error: err instanceof Error ? err.message : String(err) }),
         raw: trimmed,
       });
       continue;
@@ -682,7 +1055,7 @@ function parseAndValidateJsonl(rawText) {
   if (records.length === 0 && errors.length === 0) {
     errors.push({
       lineno: 1,
-      message: "请先粘贴至少一行标准 JSONL",
+      message: t("core.emptyInput"),
       raw: "",
     });
   }
@@ -708,6 +1081,8 @@ function cloneEntry(entry) {
  * @param {{ siteRoot?: string, storage?: Storage | null, onChange?: (entries: any[], meta: object) => void }} [options]
  */
 function createStagingStore(options = {}) {
+  const i18n = options.i18n && typeof options.i18n.t === "function" ? options.i18n : createStageI18n(options);
+  const t = i18n.t;
   const siteRoot = normalizeSiteRoot(options.siteRoot);
   const key = stagingStorageKey(siteRoot);
   const storage = options.storage !== undefined ? options.storage : globalThis.localStorage ?? null;
@@ -731,7 +1106,7 @@ function createStagingStore(options = {}) {
 
   function saveRaw(entries) {
     if (!storage || typeof storage.setItem !== "function") {
-      return { ok: false, error: "当前环境不支持 localStorage" };
+      return { ok: false, error: t("core.noStorage") };
     }
     try {
       storage.setItem(key, JSON.stringify(entries));
@@ -774,7 +1149,7 @@ function createStagingStore(options = {}) {
     for (const rec of validated) {
       const nextEntry = {
         record: rec,
-        from: from || "手动粘贴",
+        from: from || t("core.manualPaste"),
         savedAt: now,
       };
       const existingIdx = indexById.get(rec.id);
@@ -790,7 +1165,7 @@ function createStagingStore(options = {}) {
 
     const saved = saveRaw(entries);
     if (!saved.ok) {
-      throw new Error(`暂存失败（存储空间可能已满）：${saved.error}`);
+      throw new Error(t("core.stageFailed", { error: saved.error }));
     }
     const result = { added, updated, total: entries.length };
     notify(entries, { reason: "stage", ...result });
@@ -805,7 +1180,7 @@ function createStagingStore(options = {}) {
     if (!removed) return { removed: false, total: entries.length };
     const saved = saveRaw(next);
     if (!saved.ok) {
-      throw new Error(`删除失败：${saved.error}`);
+      throw new Error(t("core.removeFailed", { error: saved.error }));
     }
     notify(next, { reason: "remove", id: target, total: next.length });
     return { removed: true, total: next.length };
@@ -814,7 +1189,7 @@ function createStagingStore(options = {}) {
   function clear() {
     const saved = saveRaw([]);
     if (!saved.ok) {
-      throw new Error(`清空失败：${saved.error}`);
+      throw new Error(t("core.clearFailed", { error: saved.error }));
     }
     notify([], { reason: "clear", total: 0 });
     return { total: 0 };
@@ -848,7 +1223,7 @@ function createStagingStore(options = {}) {
     remove,
     clear,
     toJsonl,
-    parseAndValidate: parseAndValidateJsonl,
+    parseAndValidate: (raw) => parseAndValidateJsonl(raw, i18n),
     subscribe,
     handleStorageEvent,
   };
@@ -961,6 +1336,16 @@ function defaultDownloadText(content, filename) {
 function createQbankStage(options = {}) {
   const doc = globalThis.document;
   const instanceId = nextInstanceId++;
+  const i18n = createStageI18n(options);
+  const t = i18n.t;
+  const hasRuntimeLocale = Boolean(
+    (globalThis.QBANK_STAGE_LOCALE && typeof globalThis.QBANK_STAGE_LOCALE === "object") ||
+    options.localeJson ||
+    options.messages,
+  );
+  if (hasRuntimeLocale && doc) {
+    applyStageI18n(doc, t);
+  }
   const rawSiteRoot =
     options.siteRoot !== undefined
       ? options.siteRoot
@@ -974,6 +1359,7 @@ function createQbankStage(options = {}) {
   const store = createStagingStore({
     siteRoot: rawSiteRoot,
     storage: options.storage,
+    i18n,
   });
 
   const titleId = `qbank-stage-title-${instanceId}`;
@@ -1029,22 +1415,20 @@ function createQbankStage(options = {}) {
     const titleEl = doc.createElement(isDialog ? "h2" : "h2");
     titleEl.id = titleId;
     titleEl.className = "qbank-stage-title";
-    const titlePrefix = doc.createTextNode("JSONL 暂存区（");
     const countSpan = doc.createElement("span");
     countSpan.setAttribute("data-qbank-stage-count", "");
     countSpan.textContent = "0";
-    const titleSuffix = doc.createTextNode(" 题）");
-    titleEl.append(titlePrefix, countSpan, titleSuffix);
+    titleEl.appendChild(countSpan);
 
     const anchorEl = doc.createElement("div");
     anchorEl.className = "qbank-stage-anchor";
-    anchorEl.textContent = `锚点：${store.key}（同源共享 · 跨标签实时同步）`;
+    anchorEl.textContent = t("ui.anchor", { key: store.key });
     headMain.append(titleEl, anchorEl);
     head.appendChild(headMain);
 
     if (isDialog) {
-      const closeBtn = makeButton("关闭", "qbank-stage-btn", () => close());
-      closeBtn.setAttribute("aria-label", "关闭暂存区");
+      const closeBtn = makeButton(t("ui.close"), "qbank-stage-btn", () => close());
+      closeBtn.setAttribute("aria-label", t("ui.closeAria"));
       head.appendChild(closeBtn);
     }
 
@@ -1057,14 +1441,13 @@ function createQbankStage(options = {}) {
     const pasteLabel = doc.createElement("label");
     pasteLabel.className = "qbank-stage-paste-label";
     pasteLabel.setAttribute("for", pasteId);
-    pasteLabel.textContent = "手动粘贴 JSONL（单行或多行；兼容 ```qbank 围栏，校验通过后按 id 去重覆盖）";
+    pasteLabel.textContent = t("ui.pasteLabel");
     const pasteInput = doc.createElement("textarea");
     pasteInput.id = pasteId;
     pasteInput.className = "qbank-stage-textarea";
     pasteInput.setAttribute("rows", "4");
     pasteInput.setAttribute("spellcheck", "false");
-    pasteInput.placeholder =
-      '{"id":"demo-99","type":"single","question":"...","choices":["A","B"],"answer":[0],"category":"示例"}';
+    pasteInput.placeholder = t("ui.pastePlaceholder");
 
     const pasteRow = doc.createElement("div");
     pasteRow.className = "qbank-stage-paste-row";
@@ -1072,20 +1455,20 @@ function createQbankStage(options = {}) {
     errorBox.className = "qbank-stage-error";
     errorBox.setAttribute("role", "alert");
     errorBox.hidden = true;
-    const addBtn = makeButton("校验并加入暂存", "qbank-stage-btn qbank-stage-btn-primary", () => {
+    const addBtn = makeButton(t("ui.addBtn"), "qbank-stage-btn qbank-stage-btn-primary", () => {
       const parsed = store.parseAndValidate(pasteInput.value);
       if (!parsed.ok) {
         errorBox.textContent = parsed.errors.map((e) => e.message).join("\n");
         errorBox.hidden = false;
-        announce(`校验失败：${parsed.errors[0]?.message || "存在无效行"}`);
+        announce(t("ui.validateFailed", { error: parsed.errors[0]?.message || t("ui.invalidLines") }));
         return;
       }
       errorBox.textContent = "";
       errorBox.hidden = true;
       try {
-        const res = store.stage(parsed.records, "手动粘贴");
+        const res = store.stage(parsed.records, t("core.manualPaste"));
         pasteInput.value = "";
-        showToast(`已暂存：新增 ${res.added} 题，更新 ${res.updated} 题（共 ${res.total} 题）`);
+        showToast(t("ui.stagedToast", { added: res.added, updated: res.updated, total: res.total }));
       } catch (err) {
         errorBox.textContent = err instanceof Error ? err.message : String(err);
         errorBox.hidden = false;
@@ -1107,35 +1490,35 @@ function createQbankStage(options = {}) {
     const footGroup = doc.createElement("div");
     footGroup.className = "qbank-stage-foot-group";
 
-    const copyAllBtn = makeButton("复制全部 JSONL", "qbank-stage-btn qbank-stage-btn-primary", async () => {
+    const copyAllBtn = makeButton(t("ui.copyAll"), "qbank-stage-btn qbank-stage-btn-primary", async () => {
       const jsonl = store.toJsonl();
       if (!jsonl) {
-        showToast("暂存区为空", true);
+        showToast(t("ui.empty"), true);
         return;
       }
       const ok = await copyFn(jsonl);
       const count = store.list().length;
-      showToast(ok ? `已复制全部 ${count} 题 JSONL` : "复制失败，请手动复制", !ok);
+      showToast(ok ? t("ui.copiedAll", { count }) : t("ui.copyFailed"), !ok);
     });
-    const dlBtn = makeButton("下载 .jsonl", "qbank-stage-btn", () => {
+    const dlBtn = makeButton(t("ui.download"), "qbank-stage-btn", () => {
       const jsonl = store.toJsonl();
       if (!jsonl) {
-        showToast("暂存区为空", true);
+        showToast(t("ui.empty"), true);
         return;
       }
       const count = store.list().length;
       const ok = downloadFn(`${jsonl}\n`, downloadName);
-      showToast(ok ? `已下载 ${count} 题（${downloadName}）` : "下载失败", !ok);
+      showToast(ok ? t("ui.downloaded", { count, name: downloadName }) : t("ui.downloadFailed"), !ok);
     });
     footGroup.append(copyAllBtn, dlBtn);
 
     if (editorUrl) {
-      const openEditorBtn = makeButton("复制并打开 qbank-editor", "qbank-stage-btn", async () => {
+      const openEditorBtn = makeButton(t("ui.copyAndOpenEditor"), "qbank-stage-btn", async () => {
         const jsonl = store.toJsonl();
         const count = store.list().length;
         if (jsonl) {
           await copyFn(jsonl);
-          showToast(`已复制 ${count} 题，正在打开 qbank-editor（直接粘贴导入）`);
+          showToast(t("ui.copiedOpeningEditor", { count }));
         }
         globalThis.open?.(editorUrl, "_blank", "noopener,noreferrer");
       });
@@ -1148,30 +1531,30 @@ function createQbankStage(options = {}) {
       searchLink.href = searchUrl;
       searchLink.target = "_blank";
       searchLink.rel = "noopener noreferrer";
-      searchLink.textContent = "打开 qbank-search";
+      searchLink.textContent = t("ui.openSearch");
       footGroup.appendChild(searchLink);
     }
 
-    const clearBtn = makeButton("清空", "qbank-stage-btn qbank-stage-btn-danger", () => {
+    const clearBtn = makeButton(t("ui.clear"), "qbank-stage-btn qbank-stage-btn-danger", () => {
       const count = store.list().length;
       if (count === 0) return;
       if (!clearArmed) {
         clearArmed = true;
-        clearBtn.textContent = "再点一次确认清空";
+        clearBtn.textContent = t("ui.clearConfirm");
         globalThis.clearTimeout?.(clearArmTimer);
         clearArmTimer = globalThis.setTimeout?.(() => {
           clearArmed = false;
-          clearBtn.textContent = "清空";
+          clearBtn.textContent = t("ui.clear");
         }, 3000) || 0;
-        announce("再次点击清空按钮以确认清空暂存区");
+        announce(t("ui.clearConfirmAria"));
         return;
       }
       clearArmed = false;
       globalThis.clearTimeout?.(clearArmTimer);
-      clearBtn.textContent = "清空";
+      clearBtn.textContent = t("ui.clear");
       try {
         store.clear();
-        showToast("已清空暂存区");
+        showToast(t("ui.cleared"));
       } catch (err) {
         showToast(err instanceof Error ? err.message : String(err), true);
       }
@@ -1180,7 +1563,7 @@ function createQbankStage(options = {}) {
     foot.append(footGroup, clearBtn);
     root.append(head, body, foot);
 
-    return { root, countSpan, errorBox, pasteInput, listMount, clearBtn };
+    return { root, titleEl, countSpan, errorBox, pasteInput, listMount, clearBtn };
   }
 
   const isInline = Boolean(options.inlineMount);
@@ -1231,12 +1614,24 @@ function createQbankStage(options = {}) {
   function renderEntries(entries) {
     const count = entries.length;
     if (panel) {
-      panel.countSpan.textContent = String(count);
+      const titleText = t("ui.panelTitle", { count });
+      const countStr = String(count);
+      panel.countSpan.textContent = countStr;
+      const idx = titleText.indexOf(countStr);
+      if (idx >= 0) {
+        panel.titleEl.replaceChildren(
+          doc.createTextNode(titleText.slice(0, idx)),
+          panel.countSpan,
+          doc.createTextNode(titleText.slice(idx + countStr.length)),
+        );
+      } else {
+        panel.titleEl.textContent = titleText;
+      }
       panel.clearBtn.disabled = count === 0;
     }
 
     for (const ref of triggerButtons) {
-      const label = `JSONL 暂存区（${count} 题）`;
+      const label = t("ui.triggerLabel", { count });
       ref.button.setAttribute("aria-label", label);
       ref.button.title = label;
       ref.badge.textContent = String(count);
@@ -1247,7 +1642,7 @@ function createQbankStage(options = {}) {
     if (count === 0) {
       const empty = doc.createElement("div");
       empty.className = "qbank-stage-empty";
-      empty.textContent = "暂存区为空。可在练习页暂存全部/错题，或在上方粘贴标准 JSONL。";
+      empty.textContent = t("ui.emptyList");
       panel.listMount.replaceChildren(empty);
       return;
     }
@@ -1269,11 +1664,11 @@ function createQbankStage(options = {}) {
 
       const typeChip = doc.createElement("span");
       typeChip.className = "qbank-stage-chip qbank-stage-chip-accent";
-      typeChip.textContent = TYPE_LABELS[r.type] || r.type;
+      typeChip.textContent = t(`type.${r.type}`) !== `type.${r.type}` ? t(`type.${r.type}`) : r.type;
 
       const fromChip = doc.createElement("span");
       fromChip.className = "qbank-stage-chip";
-      fromChip.textContent = entry.from || "手动粘贴";
+      fromChip.textContent = entry.from || t("core.manualPaste");
       meta.append(idEl, typeChip, fromChip);
 
       const qEl = doc.createElement("div");
@@ -1283,20 +1678,20 @@ function createQbankStage(options = {}) {
 
       const actions = doc.createElement("div");
       actions.className = "qbank-stage-item-actions";
-      const cpBtn = makeButton("复制该行 JSONL", "qbank-stage-btn qbank-stage-btn-sm", async () => {
+      const cpBtn = makeButton(t("ui.copyLine"), "qbank-stage-btn qbank-stage-btn-sm", async () => {
         const ok = await copyFn(JSON.stringify(r));
-        showToast(ok ? `已复制 ${r.id} JSONL` : "复制失败，请手动复制", !ok);
+        showToast(ok ? t("ui.copiedLine", { id: r.id }) : t("ui.copyFailed"), !ok);
       });
-      cpBtn.setAttribute("aria-label", `复制该行 JSONL，${r.id}`);
-      const delBtn = makeButton("删除", "qbank-stage-btn qbank-stage-btn-sm qbank-stage-btn-danger", () => {
+      cpBtn.setAttribute("aria-label", t("ui.copyLineAria", { id: r.id }));
+      const delBtn = makeButton(t("ui.remove"), "qbank-stage-btn qbank-stage-btn-sm qbank-stage-btn-danger", () => {
         try {
           const res = store.remove(r.id);
-          if (res.removed) announce(`已移除 ${r.id}，剩余 ${res.total} 题`);
+          if (res.removed) announce(t("ui.removed", { id: r.id, total: res.total }));
         } catch (err) {
           showToast(err instanceof Error ? err.message : String(err), true);
         }
       });
-      delBtn.setAttribute("aria-label", `删除暂存题目，${r.id}`);
+      delBtn.setAttribute("aria-label", t("ui.removeAria", { id: r.id }));
       actions.append(cpBtn, delBtn);
 
       row.append(info, actions);
@@ -1332,7 +1727,7 @@ function createQbankStage(options = {}) {
     btn.className = "m3-icon-btn qbank-stage-trigger";
     btn.setAttribute("aria-haspopup", "dialog");
     if (dialogEl) btn.setAttribute("aria-controls", dialogId);
-    const label = `JSONL 暂存区（${count} 题）`;
+    const label = t("ui.triggerLabel", { count });
     btn.setAttribute("aria-label", label);
     btn.title = label;
 
@@ -1363,7 +1758,7 @@ function createQbankStage(options = {}) {
 
   function stageWithToast(records, sourceLabel) {
     const res = store.stage(records, sourceLabel);
-    showToast(`已暂存：新增 ${res.added} 题，更新 ${res.updated} 题（暂存区共 ${res.total} 题）`);
+    showToast(t("ui.stagedToast", { added: res.added, updated: res.updated, total: res.total }));
     return res;
   }
 
@@ -1396,7 +1791,7 @@ function createQbankStage(options = {}) {
   };
 }
 
-const api = { createQbankStage, createStagingStore, parseAndValidateJsonl, normalizeSiteRoot, stagingStorageKey, stripQbankFence, validateJsonlRecord };
+const api = { createQbankStage, createStagingStore, createStageI18n, normalizeStageLocale, getStageFallbackChain, findDuplicateJsonKeys, parseStageLocaleJson, checkStageLocaleCoverage, applyStageI18n, parseAndValidateJsonl, normalizeSiteRoot, stagingStorageKey, stripQbankFence, validateJsonlRecord };
 globalThis.QbankStage = api;
 const cur = typeof document !== "undefined" ? document.currentScript : null;
 const body = typeof document !== "undefined" ? document.body : null;
