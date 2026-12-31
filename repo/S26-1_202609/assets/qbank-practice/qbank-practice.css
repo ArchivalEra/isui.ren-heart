@@ -1,0 +1,465 @@
+/* Scoped stylesheet for qbank-practice.
+ * Strictly consumes --md-sys-color-* tokens (no hardcoded light/dark inversions).
+ */
+
+:root {
+  --qp-ok: #15803d;
+  --qp-ok-bd: #16a34a;
+  --qp-ok-bg: color-mix(in oklab, #16a34a 14%, transparent);
+  --qp-err: #b91c1c;
+  --qp-err-bd: #dc2626;
+  --qp-err-bg: color-mix(in oklab, #dc2626 14%, transparent);
+}
+
+[data-theme="dark"],
+[data-mode="dark"] {
+  --qp-ok: #4ade80;
+  --qp-ok-bd: #22c55e;
+  --qp-err: #f87171;
+  --qp-err-bd: #ef4444;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]):not([data-theme="light"]):not([data-theme="gray"]):not([data-theme="green"]):not([data-theme="cream"]) {
+    --qp-ok: #4ade80;
+    --qp-ok-bd: #22c55e;
+    --qp-err: #f87171;
+    --qp-err-bd: #ef4444;
+  }
+}
+
+/* Header split button (0/N 练习中 ▾) */
+.qbank-practice-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  flex-shrink: 0;
+  margin-inline-end: 0.25rem;
+}
+
+.qbank-practice-split[hidden],
+.qbank-practice-split .ans-split-menu[hidden],
+.qbank-practice-split [hidden],
+.qbank-practice-toast[hidden] {
+  display: none !important;
+}
+
+.qbank-practice-split .ans-split-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.qbank-practice-split .ans-split-btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.qbank-practice-split .ans-split-main {
+  border-radius: 9999px 0 0 9999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.qbank-practice-split .ans-split-main[data-state="practice"] {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.qbank-practice-split .ans-split-caret {
+  border-inline-start: 0;
+  border-radius: 0 9999px 9999px 0;
+  padding: 0 0.45rem;
+}
+
+.qbank-practice-split .ans-split-caret[data-state="practice"] {
+  border-color: var(--md-sys-color-primary);
+}
+
+.qbank-practice-split .ans-split-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  min-width: 238px;
+  padding: 0.35rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--shadow-2, 0 10px 28px color-mix(in oklab, var(--md-sys-color-on-surface) 18%, transparent));
+  z-index: 80;
+}
+
+.qbank-practice-split .ans-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.42rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.82rem;
+  text-align: start;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.qbank-practice-split .ans-menu-item:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.qbank-practice-split .ans-menu-item[aria-checked="true"] {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+  background: var(--md-sys-color-primary-container);
+}
+
+.qbank-practice-split .ans-menu-check {
+  font-size: 0.78rem;
+  opacity: 0;
+}
+
+.qbank-practice-split .ans-menu-item[aria-checked="true"] .ans-menu-check {
+  opacity: 1;
+}
+
+.qbank-practice-split .split-divider {
+  height: 1px;
+  margin: 0.3rem 0.25rem;
+  background: var(--md-sys-color-outline-variant);
+  opacity: 0.65;
+}
+
+.qbank-practice-split .ans-menu-stat {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.74rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.qbank-practice-split .ans-menu-label {
+  padding: 0.22rem 0.6rem 0.12rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  letter-spacing: 0.03em;
+}
+
+/* Article .qcard styles */
+.qcard {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 0.95rem 1.15rem;
+  margin: 0 0 0.95rem;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  transition: border-color 0.15s ease;
+}
+
+.qcard[data-result="correct"] {
+  border-color: var(--qp-ok-bd);
+}
+
+.qcard[data-result="wrong"] {
+  border-color: var(--qp-err-bd);
+}
+
+.qcard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  margin-block-end: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.qcard-head-spacer {
+  flex: 1;
+}
+
+.qchip {
+  padding: 0.1rem 0.46rem;
+  border-radius: 6px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 0.73rem;
+}
+
+.qchip-accent {
+  background: var(--md-sys-color-primary-container);
+  border-color: transparent;
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 600;
+}
+
+.qchip-ok {
+  background: var(--qp-ok-bg);
+  border-color: transparent;
+  color: var(--qp-ok);
+  font-weight: 600;
+}
+
+.qchip-err {
+  background: var(--qp-err-bg);
+  border-color: transparent;
+  color: var(--qp-err);
+  font-weight: 600;
+}
+
+.q-copy-btn {
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.q-copy-btn:hover {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+.qcard-opts {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.qcard-opts.opts-1col {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 560px) {
+  .qcard-opts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qcard-opts li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 0.9rem;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+html.answers-practice .qcard-opts li {
+  cursor: pointer;
+  user-select: none;
+}
+
+html.answers-practice .qcard-opts li:hover {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.qcard-opts li.is-selected {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+}
+
+.qcard-opts li.is-correct {
+  border-color: var(--qp-ok-bd);
+  background: var(--qp-ok-bg);
+}
+
+.qcard-opts li.is-wrong {
+  border-color: var(--qp-err-bd);
+  background: var(--qp-err-bg);
+}
+
+/* Practice action bar */
+.q-practice-bar {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+html.answers-practice .q-practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.q-mini-btn {
+  padding: 0.26rem 0.65rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 7px;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.q-mini-btn-primary {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.q-mini-btn-ok:hover,
+.q-mini-btn-ok[aria-pressed="true"] {
+  border-color: var(--qp-ok-bd);
+  background: var(--qp-ok-bg);
+  color: var(--qp-ok);
+}
+
+.q-mini-btn-err:hover,
+.q-mini-btn-err[aria-pressed="true"] {
+  border-color: var(--qp-err-bd);
+  background: var(--qp-err-bg);
+  color: var(--qp-err);
+}
+
+/* Answer disclosure states */
+details[data-answer] {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 8px;
+  padding: 0.42rem 0.72rem;
+  margin-block-start: 0.55rem;
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+details[data-answer] > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.84rem;
+  color: var(--md-sys-color-primary);
+}
+
+html.answers-hidden details[data-answer] {
+  display: none !important;
+}
+
+@media screen {
+  details[data-answer] {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 56px;
+  }
+}
+
+/* qbank-search card integration */
+.shirone-tool-qsearch .card[data-result="correct"] {
+  border-color: var(--qp-ok-bd) !important;
+}
+
+.shirone-tool-qsearch .card[data-result="wrong"] {
+  border-color: var(--qp-err-bd) !important;
+}
+
+.shirone-tool-qsearch .card.qp-hide-spoiler li.option,
+.shirone-tool-qsearch .card.qp-hide-spoiler li.option.is-correct,
+.shirone-tool-qsearch .card.qp-hide-spoiler.answer-revealed li.option.is-correct {
+  border-color: var(--md-sys-color-outline-variant) !important;
+  background: var(--md-sys-color-surface-container-low) !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font-weight: 400 !important;
+}
+
+.shirone-tool-qsearch .card.qp-hide-spoiler li.option .opt-mark-check,
+.shirone-tool-qsearch .card.qp-hide-spoiler li.option .sr-correct {
+  display: none !important;
+}
+
+.shirone-tool-qsearch .card.qp-hide-spoiler li.option .opt-mark-circle {
+  display: inline !important;
+}
+
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option.is-correct,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler.answer-revealed li.option.is-correct {
+  background: var(--md-sys-color-surface-container-lowest) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border-color: var(--md-sys-color-outline-variant) !important;
+  font-weight: 400 !important;
+}
+
+html.answers-practice .shirone-tool-qsearch .card .options > .option {
+  cursor: pointer;
+  user-select: none;
+}
+
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option:hover,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option.is-correct:hover,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler.answer-revealed li.option.is-correct:hover {
+  border-color: var(--md-sys-color-primary) !important;
+}
+
+.shirone-tool-qsearch .card .options > .option.qp-is-selected,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option.qp-is-selected,
+html.answers-practice .shirone-tool-qsearch .card.qp-hide-spoiler li.option.is-correct.qp-is-selected {
+  border-color: var(--md-sys-color-primary) !important;
+  background: var(--md-sys-color-primary-container) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+.shirone-tool-qsearch .card .options > .option.qp-is-correct {
+  border-color: var(--qp-ok-bd) !important;
+  background: var(--qp-ok-bg) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  font-weight: 600 !important;
+}
+
+.shirone-tool-qsearch .card .options > .option.qp-is-wrong {
+  border-color: var(--qp-err-bd) !important;
+  background: var(--qp-err-bg) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+html.answers-hidden .shirone-tool-qsearch details[data-panel="answer"],
+html.answers-hidden .shirone-tool-qsearch details[data-panel="solution"],
+html.answers-hidden .shirone-tool-qsearch details[data-panel="review"] {
+  display: none !important;
+}
+
+.shirone-tool-qsearch .card .q-practice-bar {
+  margin: 0.6rem 0 0.2rem;
+}
+
+/* Toast */
+.qbank-practice-toast {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-2, none);
+  z-index: 200;
+}
+
+.qbank-practice-toast.is-error {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+  border: 1px solid var(--md-sys-color-error);
+}
+
+@media print {
+  .qbank-practice-split,
+  .q-copy-btn,
+  .q-practice-bar,
+  .qbank-practice-toast {
+    display: none !important;
+  }
+}

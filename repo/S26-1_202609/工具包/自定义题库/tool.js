@@ -6,7 +6,6 @@
  * Pure, zero-dependency, works identically in Node.js and browsers.
  */
 
-                                                                 
 
 const DASH_RE = /[–—－]/g;
 const TILDE_RE = /～/g;
@@ -20,18 +19,13 @@ const COMBINING_RE = /\p{M}/u;
 const HANGUL_JAMO_RE = /[\u1100-\u11FF\u3130-\u318F\uA960-\uA97F\uD7B0-\uD7FF]/u;
 const CASE_SENSITIVE_RUN_RE = /[\p{L}\p{M}]/u;
 
-                      
-             
-                
-              
- 
 
 /**
  * Apply canonical Unicode folding rules to any string.
  * Maps Unicode fraction slashes (`\u2044`/`\u2215`) to `/` BEFORE separator stripping
  * so `½` becomes `1/2` instead of colliding with `12`.
  */
-function foldText(input         )         {
+function foldText(input) {
   return String(input ?? "")
     .replaceAll("\x00", " ")
     .normalize("NFKC")
@@ -42,7 +36,7 @@ function foldText(input         )         {
     .toLowerCase();
 }
 
-function foldPiece(piece        )         {
+function foldPiece(piece) {
   return piece
     .replaceAll("\x00", " ")
     .normalize("NFKC")
@@ -52,8 +46,8 @@ function foldPiece(piece        )         {
     .replace(TILDE_RE, "~");
 }
 
-function readSourceUnits(raw        )                                                      {
-  const cps                                                    = [];
+function readSourceUnits(raw) {
+  const cps = [];
   let offset = 0;
   for (const ch of raw) {
     const end = offset + ch.length;
@@ -61,7 +55,7 @@ function readSourceUnits(raw        )                                           
     offset = end;
   }
 
-  const units                                                      = [];
+  const units = [];
   let i = 0;
   while (i < cps.length) {
     const cur = cps[i];
@@ -84,9 +78,9 @@ function readSourceUnits(raw        )                                           
   return units;
 }
 
-function mapFoldedUnits(raw        )               {
+function mapFoldedUnits(raw) {
   const units = readSourceUnits(raw);
-  const folded               = [];
+  const folded = [];
   let i = 0;
 
   while (i < units.length) {
@@ -134,7 +128,7 @@ function mapFoldedUnits(raw        )               {
   return folded;
 }
 
-function isKeptPlus(chars              , idx        )          {
+function isKeptPlus(chars, idx) {
   const prev = idx > 0 ? chars[idx - 1].ch : "";
   const next = idx + 1 < chars.length ? chars[idx + 1].ch : "";
   // Preserve `N+1`, `1+2`, `C++`, `a+b`, while dropping isolated spaced ` ＋ ` separators.
@@ -146,7 +140,7 @@ function isKeptPlus(chars              , idx        )          {
   return false;
 }
 
-function isKeptChar(chars              , idx        )          {
+function isKeptChar(chars, idx) {
   const ch = chars[idx].ch;
   if (KEEP_CHAR_RE.test(ch)) return true;
   if (ch === "+") return isKeptPlus(chars, idx);
@@ -162,12 +156,12 @@ function isKeptChar(chars              , idx        )          {
  * Single source of truth for normalization and character-span mapping.
  * Guarantees: normalizeWithMap(s).norm === splitSegments(s).join("") === normalizeText(s).
  */
-function normalizeWithMap(input         )                    {
+function normalizeWithMap(input) {
   const raw = String(input ?? "");
   if (!raw) return { norm: "", charMap: [] };
   const chars = mapFoldedUnits(raw);
   let norm = "";
-  const charMap                          = [];
+  const charMap = [];
   for (let i = 0; i < chars.length; i += 1) {
     if (!isKeptChar(chars, i)) continue;
     norm += chars[i].ch;
@@ -180,11 +174,11 @@ function normalizeWithMap(input         )                    {
  * Split text into normalized non-empty segments.
  * Preserves numeric connectors (1.5, 1/2, 1:5000, 2-3, 200~500) and `+` terms (N+1, C++).
  */
-function splitSegments(input         )           {
+function splitSegments(input) {
   const raw = String(input ?? "");
   if (!raw) return [];
   const chars = mapFoldedUnits(raw);
-  const segments           = [];
+  const segments = [];
   let cur = "";
   for (let i = 0; i < chars.length; i += 1) {
     if (isKeptChar(chars, i)) {
@@ -202,7 +196,7 @@ function splitSegments(input         )           {
  * Normalize text for contiguous substring matching.
  * Guaranteed invariant: normalizeText(s) === splitSegments(s).join("").
  */
-function normalizeText(input         )         {
+function normalizeText(input) {
   return splitSegments(input).join("");
 }
 
@@ -212,11 +206,11 @@ function normalizeText(input         )         {
  * When repeated tokens collapse to a single unique segment (e.g. "劳动 劳动"),
  * `norm` uses that single segment so exact-match ranking stays accurate.
  */
-function parseQuery(rawQuery         )              {
+function parseQuery(rawQuery) {
   const raw = String(rawQuery ?? "");
   const parts = splitSegments(raw);
-  const seen = new Set        ();
-  const segments           = [];
+  const seen = new Set();
+  const segments = [];
   for (const seg of parts) {
     if (!seen.has(seg)) {
       seen.add(seg);
@@ -230,15 +224,12 @@ function parseQuery(rawQuery         )              {
 /* --- src/parser.ts --- */
 /**
  * Strict JSONL question-bank parser and validator.
- * Zero legacy `.txt` or nested `.json` compatibility fallbacks.
+ * Note: `.txt` / `.jsonl.txt` inputs must still contain strict UTF-8 JSONL (one JSON object per non-empty line);
+ * arbitrary free-form plain-text question banks are NOT parsed.
+ * Supports objective (`single` | `multi` | `boolean`) and subjective (`fill` | `short` | `calc`),
+ * plus rich content metadata (`hints`, `explanation`, `review`, `source`, `tags`).
  */
 
-             
-                      
-                  
-                   
-               
-                    
 
 const VALID_TYPES = new Set(["single", "multi", "boolean", "fill", "short", "calc"]);
 const SUBJECTIVE_TYPES = new Set(["fill", "short", "calc"]);
@@ -304,10 +295,18 @@ function choiceKey(index) {
 /**
  * Resolve answer text joined cleanly for display and full-text indexing.
  */
-function formatAnswerText(choices, answer, type) {
+function formatAnswerText(
+  choices,
+  answer,
+  type,
+) {
   if (isSubjectiveType(type)) return typeof answer === "string" ? answer : "";
+  if (!Array.isArray(answer)) return "";
   if (type === "boolean") return choices[answer[0]] ?? "";
-  return answer.map((idx) => choices[idx]).filter(Boolean).join(" / ");
+  return answer
+    .map((idx) => choices[idx])
+    .filter(Boolean)
+    .join(" / ");
 }
 
 /**
@@ -317,7 +316,13 @@ function getCorrectOptionIndices(item) {
   return new Set(Array.isArray(item.answer) ? item.answer : []);
 }
 
-function validateAnswerArray(value, choiceCount, qtype, lineno, label) {
+function validateAnswerArray(
+  value,
+  choiceCount,
+  qtype,
+  lineno,
+  label,
+) {
   if (!Array.isArray(value) || value.length === 0) {
     fail(lineno, `${label} 必须是非空整数数组`);
   }
@@ -337,9 +342,19 @@ function validateAnswerArray(value, choiceCount, qtype, lineno, label) {
   return [...value].sort((a, b) => a - b);
 }
 
-function validateOptionalFields(obj, choiceCount, qtype, lineno, out) {
+function validateOptionalFields(
+  obj,
+  choiceCount,
+  qtype,
+  lineno,
+  out,
+) {
   if (obj.duplicates !== undefined) {
-    if (typeof obj.duplicates !== "number" || !Number.isInteger(obj.duplicates) || obj.duplicates < 1) {
+    if (
+      typeof obj.duplicates !== "number" ||
+      !Number.isInteger(obj.duplicates) ||
+      obj.duplicates < 1
+    ) {
       fail(lineno, "duplicates 必须是 >= 1 的整数");
     }
     out.duplicates = obj.duplicates;
@@ -352,7 +367,9 @@ function validateOptionalFields(obj, choiceCount, qtype, lineno, out) {
     if (!Array.isArray(obj.altAnswers)) fail(lineno, "altAnswers 必须是数组");
     if (isSubjectiveType(qtype)) {
       out.altAnswers = obj.altAnswers.map((alt) => {
-        if (typeof alt !== "string" || !alt.trim()) fail(lineno, "主观题 altAnswers 每项必须是非空字符串");
+        if (typeof alt !== "string" || !alt.trim()) {
+          fail(lineno, "主观题 altAnswers 每项必须是非空字符串");
+        }
         return alt.trim();
       });
     } else {
@@ -365,7 +382,7 @@ function validateOptionalFields(obj, choiceCount, qtype, lineno, out) {
     if (!Array.isArray(obj.hints) || obj.hints.some((h) => typeof h !== "string" || !h.trim())) {
       fail(lineno, "hints 必须是非空字符串数组");
     }
-    const hints = obj.hints.map((h) => h.trim()).filter(Boolean);
+    const hints = (obj.hints).map((h) => h.trim()).filter(Boolean);
     if (hints.length > 0) out.hints = hints;
   }
   if (obj.explanation !== undefined) {
@@ -384,14 +401,15 @@ function validateOptionalFields(obj, choiceCount, qtype, lineno, out) {
     if (!Array.isArray(obj.tags) || obj.tags.some((t) => typeof t !== "string")) {
       fail(lineno, "tags 必须是字符串数组");
     }
-    out.tags = obj.tags.map((t) => t.trim()).filter(Boolean);
+    out.tags = (obj.tags).map((t) => t.trim()).filter(Boolean);
   }
 }
 
 /**
  * Validate a single parsed JSON value against the canonical JSONL record contract.
+ * `lineno` defaults to `1` so external builders validating standalone records can call `validateJsonlRecord(obj)`.
  */
-function validateJsonlRecord(raw, lineno) {
+function validateJsonlRecord(raw, lineno = 1) {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     fail(lineno, "每行必须是一个 JSON 对象");
   }
@@ -404,7 +422,10 @@ function validateJsonlRecord(raw, lineno) {
     fail(lineno, `id 无效: ${String(obj.id)}`);
   }
   if (typeof obj.type !== "string" || !VALID_TYPES.has(obj.type)) {
-    fail(lineno, `type 无效: ${String(obj.type)}（仅允许 single | multi | boolean | fill | short | calc）`);
+    fail(
+      lineno,
+      `type 无效: ${String(obj.type)}（仅允许 single | multi | boolean | fill | short | calc）`,
+    );
   }
   const qtype = obj.type;
   if (typeof obj.question !== "string" || !obj.question.trim()) {
@@ -435,7 +456,9 @@ function validateJsonlRecord(raw, lineno) {
     });
     if (
       qtype === "boolean" &&
-      (choices.length !== 2 || choices[0] !== BOOLEAN_CHOICES[0] || choices[1] !== BOOLEAN_CHOICES[1])
+      (choices.length !== 2 ||
+        choices[0] !== BOOLEAN_CHOICES[0] ||
+        choices[1] !== BOOLEAN_CHOICES[1])
     ) {
       fail(lineno, 'boolean 题型的 choices 必须为 ["正确", "错误"]');
     }
@@ -461,18 +484,24 @@ function validateJsonlRecord(raw, lineno) {
 /**
  * Build an indexed item ready for fast searching.
  */
-function prepareItem(record, meta) {
+function prepareItem(
+  record,
+  meta,
+) {
   const answerText = formatAnswerText(record.choices, record.answer, record.type);
   const _id = normalizeText(record.id);
   const _question = normalizeText(stripImageUrls(record.question));
   const _answer = normalizeText(stripImageUrls(answerText));
   const _category = normalizeText(record.category);
   const _choices = record.choices.map((c) => normalizeText(stripImageUrls(c)));
-  const _hints = Array.isArray(record.hints) ? normalizeText(stripImageUrls(record.hints.join(" "))) : "";
+  const _hints = Array.isArray(record.hints)
+    ? normalizeText(stripImageUrls(record.hints.join(" ")))
+    : "";
   const _explanation = record.explanation ? normalizeText(stripImageUrls(record.explanation)) : "";
   const _review = record.review ? normalizeText(stripImageUrls(record.review)) : "";
   const _source = record.source ? normalizeText(record.source) : "";
   const _tags = Array.isArray(record.tags) ? normalizeText(record.tags.join(" ")) : "";
+  const richFields = [..._choices, _hints, _explanation, _review, _source, _tags];
   const item = {
     ...record,
     answerText,
@@ -481,7 +510,13 @@ function prepareItem(record, meta) {
     _answer,
     _category,
     _choices,
-    _all: [_id, _question, _answer, _category, ..._choices, _hints, _explanation, _review, _source, _tags].join(FIELD_JOIN),
+    _hints,
+    _explanation,
+    _review,
+    _source,
+    _tags,
+    _all: [_id, _question, _answer, _category, ...richFields].join(FIELD_JOIN),
+    _allNoCategory: [_id, _question, _answer, ...richFields].join(FIELD_JOIN),
   };
   if (meta?.lineno !== undefined) item.lineno = meta.lineno;
   if (meta?.raw !== undefined) item.raw = meta.raw;
@@ -491,11 +526,11 @@ function prepareItem(record, meta) {
 /**
  * Validate and normalize an array of canonical JSONL question records.
  */
-function normalizeItems(records                       )                     {
+function normalizeItems(records) {
   if (!Array.isArray(records)) {
     throw new TypeError("records must be an array");
   }
-  const seenIds = new Set        ();
+  const seenIds = new Set();
   return records.map((rec, idx) => {
     const validated = validateJsonlRecord(rec, idx + 1);
     if (seenIds.has(validated.id)) {
@@ -510,14 +545,14 @@ function normalizeItems(records                       )                     {
  * Parse a strict JSONL question bank (one JSON object per non-empty line).
  * Rejects malformed JSON, invalid schema fields, and duplicate IDs.
  */
-function parseBankJsonl(input                           )                  {
-  const lines                   =
+function parseBankJsonl(input) {
+  const lines =
     typeof input === "string"
       ? input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")
       : input;
 
-  const items                     = [];
-  const seenIds = new Set        ();
+  const items = [];
+  const seenIds = new Set();
   let lineno = 0;
 
   for (const rawInput of lines) {
@@ -526,7 +561,7 @@ function parseBankJsonl(input                           )                  {
     const trimmed = raw.trim();
     if (!trimmed) continue;
 
-    let parsed         ;
+    let parsed;
     try {
       parsed = JSON.parse(trimmed);
     } catch (err) {
@@ -545,37 +580,16 @@ function parseBankJsonl(input                           )                  {
 
 /* --- src/search.ts --- */
 /**
- * Unified match evaluation and ranking module (JSONL schema).
- * Every filter, rank, coverage, hit-attribution, and strength decision
- * respects `mode` and runs once per candidate item.
+ * Pure, framework-free multi-segment ranking search engine for question banks.
+ * Includes exact single-token ID lookup (rank 0, strength 100) aligned with S26-1.
  */
 
-             
-            
-                
-                      
-                  
-            
-              
-                   
-               
-             
-                
-                  
-                    
 
-const VALID_MODES = new Set        (["all", "question", "answer"]);
+const VALID_MODES = new Set(["all", "question", "answer"]);
 
-                        
-                   
-                 
-                    
-                   
-              
- 
 
-function isPrepared(item                                        )                           {
-  const candidate = item                             ;
+function isPrepared(item) {
+  const candidate = item;
   return (
     typeof candidate._question === "string" &&
     typeof candidate._answer === "string" &&
@@ -585,8 +599,8 @@ function isPrepared(item                                        )               
   );
 }
 
-function detectUniformCategory(items                    )          {
-  if (items.length <= 1) return false;
+function detectUniformCategory(items) {
+  if (items.length < 2) return false;
   const first = items[0]._category;
   if (!first) return false;
   for (let i = 1; i < items.length; i += 1) {
@@ -595,42 +609,112 @@ function detectUniformCategory(items                    )          {
   return true;
 }
 
-function getScopedFields(
+function shouldAllowCategory(
+  mode,
+  uniformCategory,
+  searchCategory,
+) {
+  if (mode !== "all") return false;
+  if (typeof searchCategory === "boolean") return searchCategory;
+  return !uniformCategory;
+}
+
+function candidateFieldsForMode(
   item,
   mode,
   allowCategory,
 ) {
   if (mode === "question") {
-    return { id: "", question: item._question, answer: "", choices: [], category: "", hay: item._question };
+    return {
+      id: "",
+      question: item._question,
+      answer: "",
+      choices: [],
+      category: "",
+      hints: "",
+      explanation: "",
+      review: "",
+      source: "",
+      tags: "",
+      hay: item._question,
+    };
   }
   if (mode === "answer") {
-    return { id: "", question: "", answer: item._answer, choices: [], category: "", hay: item._answer };
+    return {
+      id: "",
+      question: "",
+      answer: item._answer,
+      choices: [],
+      category: "",
+      hints: "",
+      explanation: "",
+      review: "",
+      source: "",
+      tags: "",
+      hay: item._answer,
+    };
   }
   const id = typeof item._id === "string" ? item._id : normalizeText(item.id);
   const category = allowCategory ? item._category : "";
+  const hints =
+    typeof item._hints === "string"
+      ? item._hints
+      : Array.isArray(item.hints)
+        ? normalizeText(stripImageUrls(item.hints.join(" ")))
+        : "";
+  const explanation =
+    typeof item._explanation === "string"
+      ? item._explanation
+      : item.explanation
+        ? normalizeText(stripImageUrls(item.explanation))
+        : "";
+  const review =
+    typeof item._review === "string"
+      ? item._review
+      : item.review
+        ? normalizeText(stripImageUrls(item.review))
+        : "";
+  const source =
+    typeof item._source === "string"
+      ? item._source
+      : item.source
+        ? normalizeText(item.source)
+        : "";
+  const tags =
+    typeof item._tags === "string"
+      ? item._tags
+      : Array.isArray(item.tags)
+        ? normalizeText(item.tags.join(" "))
+        : "";
   const hay = allowCategory
     ? item._all
-    : [id, item._question, item._answer, ...item._choices].join("\x00");
+    : typeof item._allNoCategory === "string"
+      ? item._allNoCategory
+      : [id, item._question, item._answer, ...item._choices, hints, explanation, review, source, tags].join("\x00");
   return {
     id,
     question: item._question,
     answer: item._answer,
     choices: item._choices,
     category,
+    hints,
+    explanation,
+    review,
+    source,
+    tags,
     hay,
   };
 }
 
-function anyIncludes(list          , needle        )          {
-  return list.some((entry) => entry && entry.includes(needle));
+function anyIncludes(list, needle) {
+  return list.some((s) => s.includes(needle));
 }
 
-function anyIncludesSome(list          , needles          )          {
-  return list.some((entry) => entry && needles.some((s) => entry.includes(s)));
+function anyIncludesSome(list, needles) {
+  return needles.some((n) => anyIncludes(list, n));
 }
 
 function primaryHasExact(fields, qNorm) {
-  if (!qNorm) return false;
   return Boolean(
     (fields.id && fields.id.includes(qNorm)) ||
       (fields.question && fields.question.includes(qNorm)) ||
@@ -640,24 +724,20 @@ function primaryHasExact(fields, qNorm) {
 }
 
 function categoryHasExact(fields, qNorm) {
-  return Boolean(qNorm && fields.category && fields.category.includes(qNorm));
+  return Boolean(fields.category && fields.category.includes(qNorm));
 }
 
 function computeRank(fields, qNorm, segments) {
   if (fields.id && fields.id.includes(qNorm)) return 0;
   if (fields.question && fields.question.includes(qNorm)) return 0;
-  if ((fields.answer && fields.answer.includes(qNorm)) || anyIncludes(fields.choices, qNorm)) {
-    return 1;
-  }
+  if (fields.answer && fields.answer.includes(qNorm)) return 1;
+  if (anyIncludes(fields.choices, qNorm)) return 1;
+  if (categoryHasExact(fields, qNorm)) return 1.5;
   if (fields.id && segments.some((s) => fields.id.includes(s))) return 2;
   if (fields.question && segments.some((s) => fields.question.includes(s))) return 2;
-  if (
-    (fields.answer && segments.some((s) => fields.answer.includes(s))) ||
-    anyIncludesSome(fields.choices, segments)
-  ) {
-    return 3;
-  }
-  return 4;
+  if (fields.answer && segments.some((s) => fields.answer.includes(s))) return 3;
+  if (anyIncludesSome(fields.choices, segments)) return 3;
+  return 3.5;
 }
 
 function computeHitFields(fields, segments) {
@@ -667,29 +747,33 @@ function computeHitFields(fields, segments) {
   if (fields.answer && segments.some((s) => fields.answer.includes(s))) hit.push("答案");
   if (anyIncludesSome(fields.choices, segments)) hit.push("选项");
   if (fields.category && segments.some((s) => fields.category.includes(s))) hit.push("类别");
+  if (fields.hints && segments.some((s) => fields.hints.includes(s))) hit.push("提示");
+  if (fields.explanation && segments.some((s) => fields.explanation.includes(s))) hit.push("解析");
+  if (fields.review && segments.some((s) => fields.review.includes(s))) hit.push("复盘");
+  if (fields.source && segments.some((s) => fields.source.includes(s))) hit.push("来源");
+  if (fields.tags && segments.some((s) => fields.tags.includes(s))) hit.push("标签");
   return hit;
 }
 
-function dropSubsumed(segments          )           {
-  const byLen = [...segments].sort((a, b) => b.length - a.length);
-  const kept           = [];
-  for (const seg of byLen) {
-    if (!seg || kept.some((existing) => existing.includes(seg))) continue;
-    kept.push(seg);
+function dropSubsumed(segments) {
+  const sorted = [...new Set(segments)].sort((a, b) => b.length - a.length);
+  const kept = [];
+  for (const seg of sorted) {
+    if (!kept.some((longer) => longer.includes(seg))) kept.push(seg);
   }
   return kept;
 }
 
-function mergedCoverageLength(field        , needles          )         {
-  const ranges                          = [];
+function mergedCoverageLength(field, needles) {
+  const ranges = [];
   for (const needle of needles) {
     if (!needle) continue;
-    let pos = 0;
-    while (pos < field.length) {
-      const idx = field.indexOf(needle, pos);
+    let from = 0;
+    while (from < field.length) {
+      const idx = field.indexOf(needle, from);
       if (idx === -1) break;
       ranges.push([idx, idx + needle.length]);
-      pos = idx + 1;
+      from = idx + 1;
     }
   }
   if (ranges.length === 0) return 0;
@@ -697,86 +781,98 @@ function mergedCoverageLength(field        , needles          )         {
   let total = 0;
   let [curStart, curEnd] = ranges[0];
   for (let i = 1; i < ranges.length; i += 1) {
-    const [s, e] = ranges[i];
-    if (s <= curEnd) {
-      curEnd = Math.max(curEnd, e);
+    const [nextStart, nextEnd] = ranges[i];
+    if (nextStart <= curEnd) {
+      if (nextEnd > curEnd) curEnd = nextEnd;
     } else {
       total += curEnd - curStart;
-      curStart = s;
-      curEnd = e;
+      curStart = nextStart;
+      curEnd = nextEnd;
     }
   }
   return total + (curEnd - curStart);
 }
 
-function fieldCover(field        , qNorm        , segments          )         {
+function fieldCover(field, qNorm, segments) {
   if (!field) return 0;
-  const needles = qNorm && field.includes(qNorm) ? [qNorm] : segments;
-  return Math.min(1, mergedCoverageLength(field, needles) / field.length);
+  const effective = segments.length > 0 ? segments : [qNorm];
+  return Math.min(1, mergedCoverageLength(field, effective) / qNorm.length);
 }
 
 function computeCoverRatio(
-  fields              ,
-  qNorm        ,
-  segments          ,
-  isCategoryOnly         ,
-)         {
-  let ratio = 0;
-  for (const f of [fields.question, fields.answer, ...fields.choices]) {
-    if (f) ratio = Math.max(ratio, fieldCover(f, qNorm, segments));
+  fields,
+  qNorm,
+  segments,
+  isCategoryOnly,
+) {
+  if (!qNorm) return 0;
+  if (isCategoryOnly) return fieldCover(fields.category, qNorm, segments);
+  const pool = [fields.id, fields.question, fields.answer, ...fields.choices];
+  let best = 0;
+  for (const field of pool) {
+    const ratio = fieldCover(field, qNorm, segments);
+    if (ratio > best) best = ratio;
   }
-  if (isCategoryOnly && fields.category) {
-    ratio = Math.max(ratio, fieldCover(fields.category, qNorm, segments));
-  }
-  return ratio;
+  return best;
 }
 
-function allSegmentsInOneField(fields              , segments          )          {
-  const candidates = [fields.question, fields.answer, fields.category, ...fields.choices];
-  return candidates.some((f) => f && segments.every((s) => f.includes(s)));
+function allSegmentsInOneField(fields, segments) {
+  const pool = [
+    fields.id,
+    fields.question,
+    fields.answer,
+    ...fields.choices,
+    fields.category,
+    fields.hints,
+    fields.explanation,
+    fields.review,
+    fields.source,
+    fields.tags,
+  ];
+  return pool.some((f) => Boolean(f) && segments.every((s) => f.includes(s)));
 }
 
 function classifyMatch(
-  fields              ,
-  qNorm        ,
-  effectiveSegments          ,
-  hitEffective          ,
-  isCategoryOnly         ,
-  hitRatio        ,
-)                                             {
-  const exactHit = primaryHasExact(fields, qNorm) || (isCategoryOnly && categoryHasExact(fields, qNorm));
-  if (exactHit) return { matchKind: "exact", strength: 100 };
-  if (hitEffective.length === effectiveSegments.length) {
-    const matchKind = allSegmentsInOneField(fields, effectiveSegments)
-      ? "field-segments"
-      : "cross-field";
-    return { matchKind, strength: Math.min(99, Math.round(100 * hitRatio)) };
+  fields,
+  qNorm,
+  effectiveSegments,
+  hitEffective,
+  isCategoryOnly,
+  hitRatio,
+) {
+  if (primaryHasExact(fields, qNorm) || (isCategoryOnly && categoryHasExact(fields, qNorm))) {
+    return { matchKind: "exact", strength: 100 };
   }
-  return { matchKind: "partial", strength: Math.round(100 * hitRatio) };
+  if (hitEffective.length === effectiveSegments.length) {
+    const sameField = allSegmentsInOneField(fields, effectiveSegments);
+    return {
+      matchKind: sameField ? "field-segments" : "cross-field",
+      strength: sameField ? 90 : 80,
+    };
+  }
+  return { matchKind: "partial", strength: Math.round(hitRatio * 75) };
 }
 
 function evaluateCandidate(
-  item                  ,
-  parsedQuery             ,
-  effectiveSegments          ,
-  mode            ,
-  allowCategory         ,
-)                         {
-  const { norm: qNorm, segments } = parsedQuery;
-  const fields = getScopedFields(item, mode, allowCategory);
-  const hitSegments = segments.filter((s) => fields.hay.includes(s));
-  if (hitSegments.length === 0) return null;
-
-  const rank = computeRank(fields, qNorm, hitSegments);
-  const hitFields = computeHitFields(fields, hitSegments);
-  const isCategoryOnly = hitFields.length === 1 && hitFields[0] === "类别";
-  const coverRatio = computeCoverRatio(fields, qNorm, hitSegments, isCategoryOnly);
-
+  item,
+  parsedQuery,
+  effectiveSegments,
+  mode,
+  allowCategory,
+) {
+  const qNorm = parsedQuery.norm;
+  const fields = candidateFieldsForMode(item, mode, allowCategory);
+  const matchedSegments = parsedQuery.segments.filter((s) => fields.hay.includes(s));
   const hitEffective = effectiveSegments.filter((s) => fields.hay.includes(s));
-  const totalLen = effectiveSegments.reduce((sum, s) => sum + s.length, 0);
-  const hitLen = hitEffective.reduce((sum, s) => sum + s.length, 0);
-  const hitRatio = totalLen > 0 ? hitLen / totalLen : 0;
+  if (hitEffective.length === 0 && !fields.hay.includes(qNorm)) return null;
 
+  const hitLen = hitEffective.reduce((sum, s) => sum + s.length, 0);
+  const effLen = effectiveSegments.reduce((sum, s) => sum + s.length, 0) || qNorm.length;
+  const hitRatio = Math.min(1, hitLen / effLen);
+  const rank = computeRank(fields, qNorm, parsedQuery.segments);
+  const hitFields = computeHitFields(fields, parsedQuery.segments);
+  const isCategoryOnly = hitFields.length === 1 && hitFields[0] === "类别";
+  const coverRatio = computeCoverRatio(fields, qNorm, effectiveSegments, isCategoryOnly);
   const { matchKind, strength } = classifyMatch(
     fields,
     qNorm,
@@ -795,75 +891,77 @@ function evaluateCandidate(
     hitLen,
     matchKind,
     hitFields,
-    hitSegments,
+    hitSegments: matchedSegments,
   };
 }
 
-function tallyHits(matches                   )            {
+function tallyHits(matches) {
   let question = 0;
   let answerOrChoice = 0;
   let category = 0;
+  let extra = 0;
   for (const m of matches) {
-    if (m.hitFields.includes("题干")) {
-      question += 1;
-    } else if (m.hitFields.length === 1 && m.hitFields[0] === "类别") {
-      category += 1;
-    } else {
-      answerOrChoice += 1;
-    }
+    if (m.hitFields.includes("题号") || m.hitFields.includes("题干")) question += 1;
+    else if (m.hitFields.includes("答案") || m.hitFields.includes("选项")) answerOrChoice += 1;
+    else if (m.hitFields.includes("类别")) category += 1;
+    else extra += 1;
   }
-  return { question, answerOrChoice, category };
+  return { question, answerOrChoice, category, extra };
 }
 
-function compareMatches(a                 , b                 )         {
-  const numericDiff =
-    (a.rank - b.rank) ||
-    (b.strength - a.strength) ||
-    (b.coverRatio - a.coverRatio) ||
-    (b.hitRatio - a.hitRatio) ||
-    (b.hitLen - a.hitLen);
-  if (numericDiff !== 0) return numericDiff;
-  return a.item.id.localeCompare(b.item.id);
+function compareMatches(a, b) {
+  return (
+    b.strength - a.strength ||
+    b.coverRatio - a.coverRatio ||
+    a.rank - b.rank ||
+    b.hitRatio - a.hitRatio ||
+    b.hitLen - a.hitLen ||
+    (a.item.lineno ?? 0) - (b.item.lineno ?? 0) ||
+    a.item.id.localeCompare(b.item.id)
+  );
 }
 
-function validateSearchArgs(items         , mode        , limit        )       {
+function validateSearchArgs(
+  items,
+  mode,
+  limit,
+) {
   if (!Array.isArray(items)) throw new TypeError("items must be an array");
   if (!VALID_MODES.has(mode)) {
-    throw new RangeError(`Invalid mode: ${mode}. Expected all, question, or answer.`);
+    throw new RangeError(`Invalid search mode: ${mode}. Expected "all", "question", or "answer".`);
   }
   if (!Number.isInteger(limit) || limit < 0) {
     throw new RangeError(`Invalid limit: ${limit}. Expected a non-negative integer.`);
   }
 }
 
-function emptyResult(query        , mode            )                  {
-  const zero = { question: 0, answerOrChoice: 0, category: 0 };
-  return { query, mode, total: 0, shown: 0, counts: zero, shownCounts: { ...zero }, results: [] };
+function emptyResult(query, mode) {
+  const counts = { question: 0, answerOrChoice: 0, category: 0, extra: 0 };
+  return {
+    query,
+    mode,
+    total: 0,
+    shown: 0,
+    counts,
+    shownCounts: { ...counts },
+    results: [],
+  };
 }
 
-function shouldAllowCategory(
-  mode            ,
-  uniformCategory         ,
-  searchCategory                     ,
-)          {
-  if (mode !== "all") return false;
-  if (typeof searchCategory === "boolean") return searchCategory;
-  return !uniformCategory;
-}
-
-function passesTypeFilter(typeSet                          , type              )          {
-  return !typeSet || typeSet.size === 0 || typeSet.has(type);
+function passesTypeFilter(typeSet, type) {
+  if (!typeSet) return true;
+  if (!VALID_TYPES.has(type)) return false;
+  return typeSet.has(type);
 }
 
 /**
- * Search a JSONL question bank and return ranked results with full match diagnostics.
- * Automatically suppresses a uniform bank-wide category label unless `options.searchCategory === true`.
+ * Search question bank items with multi-segment ranking and exact ID lookup.
  */
 function searchBank(
-  items                                               ,
-  query        ,
-  options                = {},
-)                  {
+  items,
+  query,
+  options = {},
+) {
   const { mode = "all", types = null, limit = 0, searchCategory } = options;
   validateSearchArgs(items, mode, limit);
 
@@ -877,11 +975,15 @@ function searchBank(
   const typeSet = types ? new Set(types) : null;
   const matched = [];
 
-  // Exact single-token ID lookup (e.g. "labor-0042", "custom-004") avoids returning
-  // hundreds of sibling items that only share the prefix before "-".
-  const looksLikeSingleId = mode === "all" && /^\S+$/.test(parsed.raw.trim()) && ID_RE.test(parsed.raw.trim());
+  const trimmedRaw = parsed.raw.trim();
+  const looksLikeSingleId =
+    mode === "all" && /^\S+$/.test(trimmedRaw) && ID_RE.test(trimmedRaw);
   const exactIdMatches = looksLikeSingleId
-    ? prepared.filter((item) => passesTypeFilter(typeSet, item.type) && item.id.toLowerCase() === parsed.raw.trim().toLowerCase())
+    ? prepared.filter(
+        (item) =>
+          passesTypeFilter(typeSet, item.type) &&
+          item.id.toLowerCase() === trimmedRaw.toLowerCase(),
+      )
     : [];
 
   if (exactIdMatches.length > 0) {
@@ -920,6 +1022,507 @@ function searchBank(
   };
 }
 
+/* --- web/rich.js --- */
+/**
+ * Pure, zero-dependency rich-content renderer shared by qbank-search and qbank-editor.
+ * Uses DOM APIs only (zero HTML string sinks, zero inline style writes, zero globals).
+ * Supports KaTeX math (`$...$`, `$$...$$`, `\(...\)`, `\[...\]`), GFM pipe tables,
+ * fenced code blocks, bold, inline code, and safe standalone/inline images.
+ *
+ * Optional `opts` hooks:
+ * - `highlight(parent, text)`: append plain text with custom search highlighting.
+ * - `isHit(tex)`: return true if a math formula matches an active query.
+ * - `onImageClick(safeSrc, alt, rawSrc)`: handle image clicks (e.g. lightbox / edit).
+ * - `resolveImageSrc(rawSrc)`: map editor placeholders (e.g. `fig:1`) before validation.
+ */
+
+const DATA_IMG_RE =
+  /^data:image\/(?:webp|png|jpeg|jpg|gif|svg\+xml);(?:base64,[A-Za-z0-9+/=\s]+|charset=utf-8,[^#]+)$/i;
+
+const STANDALONE_IMG_RE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
+
+function encodeSvgDataUrl(svgText) {
+  const encoded = encodeURIComponent(String(svgText ?? ""))
+    .replace(/\(/g, "%28")
+    .replace(/\)/g, "%29");
+  return `data:image/svg+xml;charset=utf-8,${encoded}`;
+}
+
+function safeImageUrl(rawUrl) {
+  const url = String(rawUrl ?? "").trim();
+  if (!url || /[\x00-\x1f\x7f]/.test(url)) return null;
+  if (url.startsWith("data:")) {
+    return DATA_IMG_RE.test(url) ? url : null;
+  }
+  if (url.startsWith("//")) return null;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {
+    return /^https?:\/\//i.test(url) ? url : null;
+  }
+  return url;
+}
+
+function appendPlain(parent, text, opts) {
+  const raw = String(text ?? "");
+  if (!raw) return;
+  if (opts && typeof opts.highlight === "function") {
+    opts.highlight(parent, raw);
+  } else {
+    parent.appendChild(document.createTextNode(raw));
+  }
+}
+
+function resolveImageUrl(rawUrl, opts) {
+  const mapped =
+    opts && typeof opts.resolveImageSrc === "function" ? opts.resolveImageSrc(rawUrl) : rawUrl;
+  return safeImageUrl(mapped);
+}
+
+function renderMathNode(tex, displayMode, opts) {
+  const wrap = document.createElement(displayMode ? "div" : "span");
+  wrap.className = displayMode
+    ? "math-display katex-scroll-container qbank-math-display"
+    : "qbank-math-inline";
+  if (opts && typeof opts.isHit === "function" && opts.isHit(tex)) {
+    wrap.classList.add("qbank-math-hit");
+  }
+  const katexApi =
+    globalThis.katex || (typeof window !== "undefined" ? window.katex : undefined);
+  if (katexApi && typeof katexApi.render === "function") {
+    try {
+      katexApi.render(tex, wrap, {
+        displayMode,
+        throwOnError: false,
+        trust: false,
+        strict: "ignore",
+      });
+      return wrap;
+    } catch (err) {
+      console.warn("KaTeX render failed:", tex, err);
+    }
+  }
+  const fallback = document.createElement("code");
+  fallback.className = "qbank-math-fallback";
+  fallback.textContent = displayMode ? `$$${tex}$$` : `$${tex}$`;
+  wrap.appendChild(fallback);
+  return wrap;
+}
+
+function makeImageEl(src, alt, isInline, opts) {
+  const safe = resolveImageUrl(src, opts);
+  if (!safe) {
+    const blocked = document.createElement("span");
+    blocked.className = "qbank-img-blocked";
+    blocked.textContent = alt ? `[已拦截不安全图片: ${alt}]` : "[已拦截不安全图片]";
+    return blocked;
+  }
+  const img = document.createElement("img");
+  img.src = safe;
+  img.alt = alt || "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  if (isInline) img.className = "qbank-inline-img";
+  if (opts && typeof opts.onImageClick === "function") {
+    img.addEventListener("click", () => opts.onImageClick(safe, alt, src));
+  }
+  return img;
+}
+
+function makeFigureEl(src, alt, opts) {
+  const safe = resolveImageUrl(src, opts);
+  if (!safe) {
+    return makeImageEl(src, alt, true, opts);
+  }
+  const fig = document.createElement("figure");
+  fig.className = "qbank-figure";
+  fig.appendChild(makeImageEl(src, alt, false, opts));
+  if (alt) {
+    const cap = document.createElement("figcaption");
+    cap.textContent = alt;
+    fig.appendChild(cap);
+  }
+  return fig;
+}
+
+function findInlineDollarClose(text, start) {
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i += 1;
+      continue;
+    }
+    if (ch === "$") {
+      if (i === start) return -1;
+      if (/\s/.test(text[i - 1])) continue;
+      if (i + 1 < text.length && /\d/.test(text[i + 1])) continue;
+      return i;
+    }
+  }
+  return -1;
+}
+
+function findDelimClose(text, closeToken, start) {
+  let i = start;
+  while (i < text.length) {
+    if (text[i] === "\\" && closeToken !== "\\)" && closeToken !== "\\]") {
+      i += 2;
+      continue;
+    }
+    if (text.startsWith(closeToken, i)) return i;
+    i += 1;
+  }
+  return -1;
+}
+
+function appendInline(parent, text, opts) {
+  const s = String(text ?? "");
+  let i = 0;
+  let buf = "";
+
+  const flush = () => {
+    if (buf) {
+      appendPlain(parent, buf, opts);
+      buf = "";
+    }
+  };
+
+  while (i < s.length) {
+    // Escaped markdown/math punctuation
+    if (
+      s[i] === "\\" &&
+      i + 1 < s.length &&
+      (s[i + 1] === "$" || s[i + 1] === "`" || s[i + 1] === "*")
+    ) {
+      buf += s[i + 1];
+      i += 2;
+      continue;
+    }
+
+    // Inline code `...`
+    if (s[i] === "`") {
+      const end = s.indexOf("`", i + 1);
+      if (end !== -1) {
+        flush();
+        const code = document.createElement("code");
+        code.className = "qbank-inline-code";
+        appendPlain(code, s.slice(i + 1, end), opts);
+        parent.appendChild(code);
+        i = end + 1;
+        continue;
+      }
+    }
+
+    // Inline image ![alt](src)
+    if (s[i] === "!" && s[i + 1] === "[") {
+      const altEnd = s.indexOf("]", i + 2);
+      if (altEnd !== -1 && s[altEnd + 1] === "(") {
+        const urlEnd = s.indexOf(")", altEnd + 2);
+        if (urlEnd !== -1) {
+          flush();
+          parent.appendChild(
+            makeImageEl(s.slice(altEnd + 2, urlEnd), s.slice(i + 2, altEnd), true, opts),
+          );
+          i = urlEnd + 1;
+          continue;
+        }
+      }
+    }
+
+    // Display math $$...$$ or \[...\]
+    if (s.startsWith("$$", i)) {
+      const end = findDelimClose(s, "$$", i + 2);
+      if (end !== -1) {
+        flush();
+        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), true, opts));
+        i = end + 2;
+        continue;
+      }
+    }
+    if (s.startsWith("\\[", i)) {
+      const end = findDelimClose(s, "\\]", i + 2);
+      if (end !== -1) {
+        flush();
+        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), true, opts));
+        i = end + 2;
+        continue;
+      }
+    }
+
+    // Inline math \(...\)
+    if (s.startsWith("\\(", i)) {
+      const end = findDelimClose(s, "\\)", i + 2);
+      if (end !== -1) {
+        flush();
+        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), false, opts));
+        i = end + 2;
+        continue;
+      }
+    }
+
+    // Inline math $...$ (Pandoc-style guard against currency like "$5 and $10")
+    if (s[i] === "$" && s[i + 1] !== "$" && i + 1 < s.length && !/\s/.test(s[i + 1])) {
+      const prev = i > 0 ? s[i - 1] : "";
+      if (!/\d/.test(prev)) {
+        const end = findInlineDollarClose(s, i + 1);
+        if (end !== -1) {
+          flush();
+          parent.appendChild(renderMathNode(s.slice(i + 1, end).trim(), false, opts));
+          i = end + 1;
+          continue;
+        }
+      }
+    }
+
+    // Bold **...**
+    if (s.startsWith("**", i)) {
+      const end = s.indexOf("**", i + 2);
+      if (end !== -1 && end > i + 2) {
+        flush();
+        const strong = document.createElement("strong");
+        appendInline(strong, s.slice(i + 2, end), opts);
+        parent.appendChild(strong);
+        i = end + 2;
+        continue;
+      }
+    }
+
+    buf += s[i];
+    i += 1;
+  }
+
+  flush();
+}
+
+function splitTableCells(line) {
+  let trimmed = String(line ?? "").trim();
+  if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith("|") && !trimmed.endsWith("\\|")) trimmed = trimmed.slice(0, -1);
+
+  const cells = [];
+  let cur = "";
+  let inCode = false;
+  let inDollar = false;
+  let inParenMath = false;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const ch = trimmed[i];
+    if (ch === "\\" && i + 1 < trimmed.length) {
+      if (trimmed[i + 1] === "|" && !inCode && !inDollar && !inParenMath) {
+        cur += "|";
+        i += 1;
+        continue;
+      }
+      if (trimmed[i + 1] === "(" && !inCode && !inDollar) inParenMath = true;
+      else if (trimmed[i + 1] === ")" && inParenMath) inParenMath = false;
+      cur += ch + trimmed[i + 1];
+      i += 1;
+      continue;
+    }
+    if (ch === "`" && !inDollar && !inParenMath) {
+      inCode = !inCode;
+      cur += ch;
+      continue;
+    }
+    if (ch === "$" && !inCode && !inParenMath) {
+      inDollar = !inDollar;
+      cur += ch;
+      continue;
+    }
+    if (ch === "|" && !inCode && !inDollar && !inParenMath) {
+      cells.push(cur.trim());
+      cur = "";
+      continue;
+    }
+    cur += ch;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
+function isTableSeparatorRow(line) {
+  const cells = splitTableCells(line);
+  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
+}
+
+function parseTableAlignments(line) {
+  return splitTableCells(line).map((c) => {
+    if (c.startsWith(":") && c.endsWith(":")) return "align-center";
+    if (c.endsWith(":")) return "align-right";
+    return "align-left";
+  });
+}
+
+function buildTableEl(headerLine, sepLine, bodyLines, opts) {
+  const wrap = document.createElement("div");
+  wrap.className = "table-scroll-container t-matrix qbank-table-wrap";
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", "题目表格");
+  wrap.setAttribute("tabindex", "0");
+  const table = document.createElement("table");
+  table.className = "qbank-table";
+
+  const aligns = parseTableAlignments(sepLine);
+  const thead = document.createElement("thead");
+  const hrow = document.createElement("tr");
+  splitTableCells(headerLine).forEach((cell, idx) => {
+    const th = document.createElement("th");
+    th.className = aligns[idx] || "align-left";
+    appendInline(th, cell, opts);
+    hrow.appendChild(th);
+  });
+  thead.appendChild(hrow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (const line of bodyLines) {
+    const tr = document.createElement("tr");
+    const cells = splitTableCells(line);
+    for (let idx = 0; idx < aligns.length; idx += 1) {
+      const td = document.createElement("td");
+      td.className = aligns[idx] || "align-left";
+      appendInline(td, cells[idx] ?? "", opts);
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  return wrap;
+}
+
+function appendRichBlock(parent, text, opts) {
+  const raw = String(text ?? "").replace(/\r\n?/g, "\n");
+  if (!raw) return;
+
+  const container = document.createElement("div");
+  container.className = "qbank-rich";
+
+  const lines = raw.split("\n");
+  let i = 0;
+  let paraLines = [];
+
+  const flushPara = () => {
+    if (paraLines.length === 0) return;
+    const p = document.createElement("p");
+    p.className = "qbank-rich-p";
+    paraLines.forEach((ln, idx) => {
+      if (idx > 0) p.appendChild(document.createElement("br"));
+      appendInline(p, ln, opts);
+    });
+    container.appendChild(p);
+    paraLines = [];
+  };
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      flushPara();
+      i += 1;
+      continue;
+    }
+
+    // Fenced code block
+    const fenceMatch = /^```([^\s`]*)\s*$/.exec(trimmed);
+    if (fenceMatch) {
+      flushPara();
+      const lang = fenceMatch[1] || "";
+      const codeLines = [];
+      i += 1;
+      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) {
+        codeLines.push(lines[i]);
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      const pre = document.createElement("pre");
+      pre.className = "qbank-code";
+      const code = document.createElement("code");
+      if (lang) code.setAttribute("data-lang", lang);
+      appendPlain(code, codeLines.join("\n"), opts);
+      pre.appendChild(code);
+      container.appendChild(pre);
+      continue;
+    }
+
+    // Standalone display math block $$...$$ or \[...\]
+    if (trimmed.startsWith("$$")) {
+      const sameLineEnd = trimmed.indexOf("$$", 2);
+      if (sameLineEnd !== -1 && sameLineEnd === trimmed.length - 2) {
+        flushPara();
+        container.appendChild(renderMathNode(trimmed.slice(2, sameLineEnd).trim(), true, opts));
+        i += 1;
+        continue;
+      }
+      if (trimmed === "$$") {
+        flushPara();
+        const mathLines = [];
+        i += 1;
+        while (i < lines.length && lines[i].trim() !== "$$") {
+          mathLines.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        container.appendChild(renderMathNode(mathLines.join("\n").trim(), true, opts));
+        continue;
+      }
+    }
+    if (trimmed.startsWith("\\[")) {
+      if (trimmed.endsWith("\\]") && trimmed.length >= 4) {
+        flushPara();
+        container.appendChild(renderMathNode(trimmed.slice(2, -2).trim(), true, opts));
+        i += 1;
+        continue;
+      }
+      if (trimmed === "\\[") {
+        flushPara();
+        const mathLines = [];
+        i += 1;
+        while (i < lines.length && lines[i].trim() !== "\\]") {
+          mathLines.push(lines[i]);
+          i += 1;
+        }
+        if (i < lines.length) i += 1;
+        container.appendChild(renderMathNode(mathLines.join("\n").trim(), true, opts));
+        continue;
+      }
+    }
+
+    // Markdown pipe table
+    if (
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      lines[i + 1].includes("|") &&
+      isTableSeparatorRow(lines[i + 1])
+    ) {
+      flushPara();
+      const headerLine = line;
+      const sepLine = lines[i + 1];
+      const bodyLines = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        bodyLines.push(lines[i]);
+        i += 1;
+      }
+      container.appendChild(buildTableEl(headerLine, sepLine, bodyLines, opts));
+      continue;
+    }
+
+    // Standalone image / circuit diagram
+    const imgMatch = STANDALONE_IMG_RE.exec(trimmed);
+    if (imgMatch) {
+      flushPara();
+      container.appendChild(makeFigureEl(imgMatch[2], imgMatch[1], opts));
+      i += 1;
+      continue;
+    }
+
+    paraLines.push(line);
+    i += 1;
+  }
+
+  flushPara();
+  parent.appendChild(container);
+}
+
 /* --- web/app.ts --- */
 /**
  * Zero-dependency browser controller for the JSONL question-bank search tool slot
@@ -929,28 +1532,15 @@ function searchBank(
  * Strictly uses DOM APIs only — zero HTML string sinks, zero inline style writes.
  */
 
-             
-                  
-              
-                   
-               
-             
-                         
-
-                    
-                   
-                   
-                     
-                            
-                                   
-                   
-                
-                     
-                                    
- 
-
-const rootEl = document.querySelector             (".shirone-tool-qsearch");
+const rootEl = document.querySelector(".shirone-tool-qsearch");
 const IS_CUSTOM_MODE = rootEl?.dataset.bankMode === "custom";
+const srcParamAttr = rootEl?.dataset.srcParam;
+const urlFormAttr = rootEl?.dataset.urlForm;
+const catalogAttr = rootEl?.dataset.catalog;
+const siteSearchHintAttr = rootEl?.dataset.siteSearchHint;
+const ALLOW_SRC_PARAM = srcParamAttr === "on" || (IS_CUSTOM_MODE && srcParamAttr !== "off");
+const ALLOW_URL_FORM = urlFormAttr === "on" || (IS_CUSTOM_MODE && urlFormAttr !== "off");
+const ALLOW_CATALOG = catalogAttr === "on" || (IS_CUSTOM_MODE && catalogAttr !== "off");
 const DEFAULT_BANK_NAME = IS_CUSTOM_MODE ? "自定义题库" : "劳动教育题库";
 const DEFAULT_BANK_NOTE = IS_CUSTOM_MODE ? "纯本地解析，不上传" : "JSONL 单一真源（离线内置）";
 const INITIAL_TITLE = document.title;
@@ -1027,59 +1617,64 @@ const state = {
   activeBuiltinId: "",
   activeRawText: "",
   activeDownloadName: "",
+  isCatalog: false,
   items: BUILTIN_ITEMS,
   activeType: "ALL",
   mode: "all",
   query: "",
   shownLimit: PAGE_SIZE,
   currentMatches: [],
+  answerSheetOpen: false,
   display: loadDisplayPrefs(),
 };
 
-function requireEl                       (id        )    {
+function requireEl(id) {
   const el = document.getElementById(id);
   if (!el) throw new Error(`Missing DOM element: #${id}`);
-  return el     ;
+  return el;
 }
 
 const els = {
-  title: requireEl                    ("bank-title"),
-  subtitle: requireEl                      ("bank-subtitle"),
-  form: requireEl                 ("search-form"),
-  query: requireEl                  ("query"),
-  clearBtn: requireEl                   ("clear-btn"),
-  mode: requireEl                   ("mode"),
-  typeChips: requireEl                ("type-chips"),
+  title: requireEl("bank-title"),
+  subtitle: requireEl("bank-subtitle"),
+  form: requireEl("search-form"),
+  query: requireEl("query"),
+  clearBtn: requireEl("clear-btn"),
+  mode: requireEl("mode"),
+  typeChips: requireEl("type-chips"),
   displayChips: document.getElementById("display-chips"),
-  resultsHeading: requireEl                    ("results-heading"),
-  statusBar: requireEl                 ("status-bar"),
-  liveRegion: requireEl                 ("live-region"),
-  results: requireEl                ("results"),
-  loadMoreBtn: requireEl                   ("load-more-btn"),
-  importBtn: document.getElementById("import-btn")                            ,
+  resultsHeading: requireEl("results-heading"),
+  statusBar: requireEl("status-bar"),
+  liveRegion: requireEl("live-region"),
+  results: requireEl("results"),
+  loadMoreBtn: requireEl("load-more-btn"),
+  answerSheet: document.getElementById("answer-sheet"),
+  importBtn: document.getElementById("import-btn"),
   builtinBankSelect: document.getElementById("builtin-bank-select"),
   downloadBankBtn: document.getElementById("download-bank-btn"),
-  exportAnkiBtn: document.getElementById("export-anki-btn")                            ,
-  resetBtn: document.getElementById("reset-btn")                            ,
-  fileInput: document.getElementById("file-input")                           ,
-  dropOverlay: document.getElementById("drop-overlay")                         ,
-  specDetails: document.getElementById("jsonl-spec")                             ,
-  exampleCode: document.getElementById("jsonl-example")                      ,
-  copyExampleBtn: document.getElementById("copy-example-btn")                            ,
-  downloadExampleBtn: document.getElementById("download-example-btn")                            ,
+  exportAnkiBtn: document.getElementById("export-anki-btn"),
+  resetBtn: document.getElementById("reset-btn"),
+  fileInput: document.getElementById("file-input"),
+  dropOverlay: document.getElementById("drop-overlay"),
+  specDetails: document.getElementById("jsonl-spec"),
+  exampleCode: document.getElementById("jsonl-example"),
+  copyExampleBtn: document.getElementById("copy-example-btn"),
+  downloadExampleBtn: document.getElementById("download-example-btn"),
   lightbox: document.getElementById("fig-lightbox"),
   lightboxImg: document.getElementById("fig-lightbox-img"),
   lightboxCaption: document.getElementById("fig-lightbox-caption"),
-  toast: requireEl                ("toast"),
+  toast: requireEl("toast"),
 };
 
 let toastTimer = 0;
 let liveTimer = 0;
+let jumpHighlightTimer = 0;
+let jumpedCardEl = null;
 let chipSignature = "";
-const chipButtons = new Map                           ();
+const chipButtons = new Map();
 let dragDepth = 0;
 
-function showToast(msg        , isError = false)       {
+function showToast(msg, isError = false) {
   els.toast.classList.toggle("error", isError);
   if (els.toast.textContent === msg) {
     els.toast.textContent = "";
@@ -1094,14 +1689,14 @@ function showToast(msg        , isError = false)       {
   toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), isError ? 2600 : 1600);
 }
 
-function announceStatus(msg        )       {
+function announceStatus(msg) {
   clearTimeout(liveTimer);
   liveTimer = window.setTimeout(() => {
     els.liveRegion.textContent = msg;
   }, LIVE_DEBOUNCE_MS);
 }
 
-function copyFallback(text        )          {
+function copyFallback(text) {
   const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const ta = document.createElement("textarea");
   ta.value = text;
@@ -1118,7 +1713,7 @@ function copyFallback(text        )          {
   }
 }
 
-async function copyText(text        , label        )                {
+async function copyText(text, label) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text);
@@ -1136,15 +1731,15 @@ async function copyText(text        , label        )                {
 }
 
 function collectMatchRanges(
-  normStr        ,
-  charMap                         ,
-  parsedQuery             ,
-)                          {
+  normStr,
+  charMap,
+  parsedQuery,
+) {
   const needles = normStr.includes(parsedQuery.norm)
     ? [parsedQuery.norm]
     : [...parsedQuery.segments].sort((a, b) => b.length - a.length);
 
-  const ranges                          = [];
+  const ranges = [];
   for (const needle of needles) {
     if (!needle) continue;
     let pos = 0;
@@ -1161,9 +1756,9 @@ function collectMatchRanges(
   return ranges;
 }
 
-function mergeRanges(ranges                         )                          {
+function mergeRanges(ranges) {
   const sorted = [...ranges].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const merged                          = [[sorted[0][0], sorted[0][1]]];
+  const merged = [[sorted[0][0], sorted[0][1]]];
   for (let i = 1; i < sorted.length; i += 1) {
     const prev = merged[merged.length - 1];
     const curr = sorted[i];
@@ -1202,22 +1797,7 @@ function appendHighlighted(
   if (cursor < raw.length) parent.appendChild(document.createTextNode(raw.slice(cursor)));
 }
 
-/* --- Rich content renderer (pure DOM APIs, zero HTML string sinks) --- */
-
-const DATA_IMG_RE = /^data:image\/(?:webp|png|jpeg|jpg|gif|svg\+xml);(?:base64,[A-Za-z0-9+/=\s]+|charset=utf-8,[^#]+)$/i;
-
-function safeImageUrl(rawUrl) {
-  const url = String(rawUrl ?? "").trim();
-  if (!url || /[\x00-\x1f\x7f]/.test(url)) return null;
-  if (url.startsWith("data:")) {
-    return DATA_IMG_RE.test(url) ? url : null;
-  }
-  if (url.startsWith("//")) return null;
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {
-    return /^https?:\/\//i.test(url) ? url : null;
-  }
-  return url;
-}
+/* --- Rich content renderer adapter (implementation lives in web/rich.js) --- */
 
 function queryHitsRaw(raw, parsedQuery) {
   if (!parsedQuery || !parsedQuery.norm) return false;
@@ -1225,33 +1805,6 @@ function queryHitsRaw(raw, parsedQuery) {
   if (!hay) return false;
   if (hay.includes(parsedQuery.norm)) return true;
   return parsedQuery.segments.some((s) => s && hay.includes(s));
-}
-
-function renderMathNode(tex, displayMode, parsedQuery) {
-  const wrap = document.createElement(displayMode ? "div" : "span");
-  wrap.className = displayMode ? "math-display katex-scroll-container qbank-math-display" : "qbank-math-inline";
-  if (queryHitsRaw(tex, parsedQuery)) {
-    wrap.classList.add("qbank-math-hit");
-  }
-  const katexApi = globalThis.katex;
-  if (katexApi && typeof katexApi.render === "function") {
-    try {
-      katexApi.render(tex, wrap, {
-        displayMode,
-        throwOnError: false,
-        trust: false,
-        strict: "ignore",
-      });
-      return wrap;
-    } catch {
-      // fall through to raw TeX code fallback
-    }
-  }
-  const fallback = document.createElement("code");
-  fallback.className = "qbank-math-fallback";
-  fallback.textContent = displayMode ? `$$${tex}$$` : `$${tex}$`;
-  wrap.appendChild(fallback);
-  return wrap;
 }
 
 function openLightbox(src, caption) {
@@ -1266,418 +1819,16 @@ function openLightbox(src, caption) {
   }
 }
 
-function makeImageEl(src, alt, isInline) {
-  const safe = safeImageUrl(src);
-  if (!safe) {
-    const blocked = document.createElement("span");
-    blocked.className = "qbank-img-blocked";
-    blocked.textContent = alt ? `[已拦截不安全图片: ${alt}]` : "[已拦截不安全图片]";
-    return blocked;
-  }
-  const img = document.createElement("img");
-  img.src = safe;
-  img.alt = alt || "";
-  img.loading = "lazy";
-  img.decoding = "async";
-  if (isInline) img.className = "qbank-inline-img";
-  img.addEventListener("click", () => openLightbox(safe, alt));
-  return img;
-}
-
-function makeFigureEl(src, alt) {
-  const safe = safeImageUrl(src);
-  if (!safe) {
-    return makeImageEl(src, alt, true);
-  }
-  const fig = document.createElement("figure");
-  fig.className = "qbank-figure";
-  fig.appendChild(makeImageEl(safe, alt, false));
-  if (alt) {
-    const cap = document.createElement("figcaption");
-    cap.textContent = alt;
-    fig.appendChild(cap);
-  }
-  return fig;
-}
-
-function findInlineDollarClose(text, start) {
-  for (let i = start; i < text.length; i += 1) {
-    const ch = text[i];
-    if (ch === "\\") {
-      i += 1;
-      continue;
-    }
-    if (ch === "$") {
-      if (i === start) return -1;
-      if (/\s/.test(text[i - 1])) continue;
-      if (i + 1 < text.length && /\d/.test(text[i + 1])) continue;
-      return i;
-    }
-  }
-  return -1;
-}
-
-function findDelimClose(text, closeToken, start) {
-  let i = start;
-  while (i < text.length) {
-    if (text[i] === "\\" && closeToken !== "\\)" && closeToken !== "\\]") {
-      i += 2;
-      continue;
-    }
-    if (text.startsWith(closeToken, i)) return i;
-    i += 1;
-  }
-  return -1;
-}
-
-function appendInline(parent, text, parsedQuery) {
-  const s = String(text ?? "");
-  let i = 0;
-  let buf = "";
-
-  const flush = () => {
-    if (buf) {
-      appendHighlighted(parent, buf, parsedQuery);
-      buf = "";
-    }
+function richOpts(parsedQuery) {
+  return {
+    highlight: parsedQuery ? (parent, text) => appendHighlighted(parent, text, parsedQuery) : null,
+    isHit: parsedQuery ? (tex) => queryHitsRaw(tex, parsedQuery) : null,
+    onImageClick: (src, caption) => openLightbox(src, caption),
   };
-
-  while (i < s.length) {
-    // Escaped markdown/math punctuation
-    if (s[i] === "\\" && i + 1 < s.length && (s[i + 1] === "$" || s[i + 1] === "`" || s[i + 1] === "*")) {
-      buf += s[i + 1];
-      i += 2;
-      continue;
-    }
-
-    // Inline code `...`
-    if (s[i] === "`") {
-      const end = s.indexOf("`", i + 1);
-      if (end !== -1) {
-        flush();
-        const code = document.createElement("code");
-        code.className = "qbank-inline-code";
-        appendHighlighted(code, s.slice(i + 1, end), parsedQuery);
-        parent.appendChild(code);
-        i = end + 1;
-        continue;
-      }
-    }
-
-    // Inline image ![alt](src)
-    if (s[i] === "!" && s[i + 1] === "[") {
-      const altEnd = s.indexOf("]", i + 2);
-      if (altEnd !== -1 && s[altEnd + 1] === "(") {
-        const urlEnd = s.indexOf(")", altEnd + 2);
-        if (urlEnd !== -1) {
-          flush();
-          parent.appendChild(makeImageEl(s.slice(altEnd + 2, urlEnd), s.slice(i + 2, altEnd), true));
-          i = urlEnd + 1;
-          continue;
-        }
-      }
-    }
-
-    // Display math $$...$$ or \[...\]
-    if (s.startsWith("$$", i)) {
-      const end = findDelimClose(s, "$$", i + 2);
-      if (end !== -1) {
-        flush();
-        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), true, parsedQuery));
-        i = end + 2;
-        continue;
-      }
-    }
-    if (s.startsWith("\\[", i)) {
-      const end = findDelimClose(s, "\\]", i + 2);
-      if (end !== -1) {
-        flush();
-        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), true, parsedQuery));
-        i = end + 2;
-        continue;
-      }
-    }
-
-    // Inline math \(...\)
-    if (s.startsWith("\\(", i)) {
-      const end = findDelimClose(s, "\\)", i + 2);
-      if (end !== -1) {
-        flush();
-        parent.appendChild(renderMathNode(s.slice(i + 2, end).trim(), false, parsedQuery));
-        i = end + 2;
-        continue;
-      }
-    }
-
-    // Inline math $...$ (Pandoc-style guard against currency like "$5 and $10")
-    if (s[i] === "$" && s[i + 1] !== "$" && i + 1 < s.length && !/\s/.test(s[i + 1])) {
-      const prev = i > 0 ? s[i - 1] : "";
-      if (!/\d/.test(prev)) {
-        const end = findInlineDollarClose(s, i + 1);
-        if (end !== -1) {
-          flush();
-          parent.appendChild(renderMathNode(s.slice(i + 1, end).trim(), false, parsedQuery));
-          i = end + 1;
-          continue;
-        }
-      }
-    }
-
-    // Bold **...**
-    if (s.startsWith("**", i)) {
-      const end = s.indexOf("**", i + 2);
-      if (end !== -1 && end > i + 2) {
-        flush();
-        const strong = document.createElement("strong");
-        appendInline(strong, s.slice(i + 2, end), parsedQuery);
-        parent.appendChild(strong);
-        i = end + 2;
-        continue;
-      }
-    }
-
-    buf += s[i];
-    i += 1;
-  }
-
-  flush();
 }
 
-function splitTableCells(line) {
-  let trimmed = line.trim();
-  if (trimmed.startsWith("|")) trimmed = trimmed.slice(1);
-  if (trimmed.endsWith("|") && !trimmed.endsWith("\\|")) trimmed = trimmed.slice(0, -1);
-
-  const cells = [];
-  let cur = "";
-  let inCode = false;
-  let inDollar = false;
-  let inParenMath = false;
-  for (let i = 0; i < trimmed.length; i += 1) {
-    const ch = trimmed[i];
-    if (ch === "\\" && i + 1 < trimmed.length) {
-      if (trimmed[i + 1] === "|" && !inCode && !inDollar && !inParenMath) {
-        cur += "|";
-        i += 1;
-        continue;
-      }
-      if (trimmed[i + 1] === "(" && !inCode && !inDollar) inParenMath = true;
-      else if (trimmed[i + 1] === ")" && inParenMath) inParenMath = false;
-      cur += ch + trimmed[i + 1];
-      i += 1;
-      continue;
-    }
-    if (ch === "`" && !inDollar && !inParenMath) {
-      inCode = !inCode;
-      cur += ch;
-      continue;
-    }
-    if (ch === "$" && !inCode && !inParenMath) {
-      inDollar = !inDollar;
-      cur += ch;
-      continue;
-    }
-    if (ch === "|" && !inCode && !inDollar && !inParenMath) {
-      cells.push(cur.trim());
-      cur = "";
-      continue;
-    }
-    cur += ch;
-  }
-  cells.push(cur.trim());
-  return cells;
-}
-
-function isTableSeparatorRow(line) {
-  const cells = splitTableCells(line);
-  return cells.length > 0 && cells.every((c) => /^:?-{2,}:?$/.test(c));
-}
-
-function parseTableAlignments(line) {
-  return splitTableCells(line).map((c) => {
-    if (c.startsWith(":") && c.endsWith(":")) return "align-center";
-    if (c.endsWith(":")) return "align-right";
-    return "align-left";
-  });
-}
-
-function buildTableEl(headerLine, sepLine, bodyLines, parsedQuery) {
-  const wrap = document.createElement("div");
-  wrap.className = "table-scroll-container t-matrix qbank-table-wrap";
-  wrap.setAttribute("role", "region");
-  wrap.setAttribute("aria-label", "题目表格");
-  wrap.setAttribute("tabindex", "0");
-  const table = document.createElement("table");
-  table.className = "qbank-table";
-
-  const aligns = parseTableAlignments(sepLine);
-  const thead = document.createElement("thead");
-  const hrow = document.createElement("tr");
-  splitTableCells(headerLine).forEach((cell, idx) => {
-    const th = document.createElement("th");
-    th.className = aligns[idx] || "align-left";
-    appendInline(th, cell, parsedQuery);
-    hrow.appendChild(th);
-  });
-  thead.appendChild(hrow);
-  table.appendChild(thead);
-
-  const tbody = document.createElement("tbody");
-  for (const line of bodyLines) {
-    const tr = document.createElement("tr");
-    const cells = splitTableCells(line);
-    for (let idx = 0; idx < aligns.length; idx += 1) {
-      const td = document.createElement("td");
-      td.className = aligns[idx] || "align-left";
-      appendInline(td, cells[idx] ?? "", parsedQuery);
-      tr.appendChild(td);
-    }
-    tbody.appendChild(tr);
-  }
-  table.appendChild(tbody);
-  wrap.appendChild(table);
-  return wrap;
-}
-
-const STANDALONE_IMG_RE = /^!\[([^\]]*)\]\(([^)\s]+)\)$/;
-
-function appendRichBlock(parent, text, parsedQuery) {
-  const raw = String(text ?? "").replace(/\r\n?/g, "\n");
-  if (!raw) return;
-
-  const container = document.createElement("div");
-  container.className = "qbank-rich";
-
-  const lines = raw.split("\n");
-  let i = 0;
-  let paraLines = [];
-
-  const flushPara = () => {
-    if (paraLines.length === 0) return;
-    const p = document.createElement("p");
-    p.className = "qbank-rich-p";
-    paraLines.forEach((ln, idx) => {
-      if (idx > 0) p.appendChild(document.createElement("br"));
-      appendInline(p, ln, parsedQuery);
-    });
-    container.appendChild(p);
-    paraLines = [];
-  };
-
-  while (i < lines.length) {
-    const line = lines[i];
-    const trimmed = line.trim();
-
-    if (!trimmed) {
-      flushPara();
-      i += 1;
-      continue;
-    }
-
-    // Fenced code block
-    const fenceMatch = /^```([^\s`]*)\s*$/.exec(trimmed);
-    if (fenceMatch) {
-      flushPara();
-      const lang = fenceMatch[1] || "";
-      const codeLines = [];
-      i += 1;
-      while (i < lines.length && !/^```\s*$/.test(lines[i].trim())) {
-        codeLines.push(lines[i]);
-        i += 1;
-      }
-      if (i < lines.length) i += 1;
-      const pre = document.createElement("pre");
-      pre.className = "qbank-code";
-      const code = document.createElement("code");
-      if (lang) code.setAttribute("data-lang", lang);
-      appendHighlighted(code, codeLines.join("\n"), parsedQuery);
-      pre.appendChild(code);
-      container.appendChild(pre);
-      continue;
-    }
-
-    // Standalone display math block $$...$$ or \[...\]
-    if (trimmed.startsWith("$$")) {
-      const sameLineEnd = trimmed.indexOf("$$", 2);
-      if (sameLineEnd !== -1 && sameLineEnd === trimmed.length - 2) {
-        flushPara();
-        container.appendChild(renderMathNode(trimmed.slice(2, sameLineEnd).trim(), true, parsedQuery));
-        i += 1;
-        continue;
-      }
-      if (trimmed === "$$") {
-        flushPara();
-        const mathLines = [];
-        i += 1;
-        while (i < lines.length && lines[i].trim() !== "$$") {
-          mathLines.push(lines[i]);
-          i += 1;
-        }
-        if (i < lines.length) i += 1;
-        container.appendChild(renderMathNode(mathLines.join("\n").trim(), true, parsedQuery));
-        continue;
-      }
-    }
-    if (trimmed.startsWith("\\[")) {
-      if (trimmed.endsWith("\\]") && trimmed.length >= 4) {
-        flushPara();
-        container.appendChild(renderMathNode(trimmed.slice(2, -2).trim(), true, parsedQuery));
-        i += 1;
-        continue;
-      }
-      if (trimmed === "\\[") {
-        flushPara();
-        const mathLines = [];
-        i += 1;
-        while (i < lines.length && lines[i].trim() !== "\\]") {
-          mathLines.push(lines[i]);
-          i += 1;
-        }
-        if (i < lines.length) i += 1;
-        container.appendChild(renderMathNode(mathLines.join("\n").trim(), true, parsedQuery));
-        continue;
-      }
-    }
-
-    // Markdown pipe table
-    if (
-      line.includes("|") &&
-      i + 1 < lines.length &&
-      lines[i + 1].includes("|") &&
-      isTableSeparatorRow(lines[i + 1])
-    ) {
-      flushPara();
-      const headerLine = line;
-      const sepLine = lines[i + 1];
-      const bodyLines = [];
-      i += 2;
-      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
-        bodyLines.push(lines[i]);
-        i += 1;
-      }
-      container.appendChild(buildTableEl(headerLine, sepLine, bodyLines, parsedQuery));
-      continue;
-    }
-
-    // Standalone image / circuit diagram
-    const imgMatch = STANDALONE_IMG_RE.exec(trimmed);
-    if (imgMatch) {
-      flushPara();
-      container.appendChild(makeFigureEl(imgMatch[2], imgMatch[1]));
-      i += 1;
-      continue;
-    }
-
-    paraLines.push(line);
-    i += 1;
-  }
-
-  flushPara();
-  parent.appendChild(container);
-}
-
-function countTypes(items                    )                            {
-  const map = new Map                      ();
+function countTypes(items) {
+  const map = new Map();
   for (const it of items) {
     map.set(it.type, (map.get(it.type) || 0) + 1);
   }
@@ -1740,15 +1891,15 @@ function renderHeader() {
   syncBuiltinSelectDisplay();
 }
 
-function syncChipStates()       {
+function syncChipStates() {
   for (const [value, btn] of chipButtons) {
     btn.setAttribute("aria-pressed", String(state.activeType === value));
   }
 }
 
-function renderTypeChips()       {
+function renderTypeChips() {
   const counts = countTypes(state.items);
-  const entries                                        = [["ALL", `全部 (${state.items.length})`]];
+  const entries = [["ALL", `全部 (${state.items.length})`]];
   for (const [t, n] of counts) entries.push([t, `${TYPE_LABELS[t]} (${n})`]);
   const sig = entries.map(([k, l]) => `${k}\x00${l}`).join("\x01");
 
@@ -1778,22 +1929,40 @@ function renderTypeChips()       {
   els.typeChips.replaceChildren(frag);
 }
 
-function makeBadge(text        , extraClass = "")                  {
+function makeBadge(text, extraClass = "") {
   const span = document.createElement("span");
   span.className = extraClass ? `badge ${extraClass}` : "badge";
   span.textContent = text;
   return span;
 }
 
-function buildStrengthLabel(match                 )         {
+function buildStrengthLabel(match) {
   if (match.matchKind === "cross-field") return `跨字段 ${match.strength}%`;
   if (match.matchKind === "field-segments") return `片段 ${match.strength}%`;
   return `匹配 ${match.strength}%`;
 }
 
-function buildCopyActions(item                  )                 {
+function isBankLinkUrl(raw) {
+  const s = String(raw ?? "").trim();
+  return /^https?:\/\//i.test(s) && /\.(?:jsonl|jsonl\.txt|txt)(?:[?#]|$)/i.test(s) && isSafeBankUrl(s);
+}
+
+function buildCopyActions(item) {
   const actions = document.createElement("div");
   actions.className = "card-actions";
+
+  const bankUrl = typeof item.answer === "string" ? item.answer.trim() : "";
+  if ((ALLOW_URL_FORM || ALLOW_SRC_PARAM || ALLOW_CATALOG) && isBankLinkUrl(bankUrl)) {
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button";
+    loadBtn.className = "btn btn-sm btn-primary";
+    loadBtn.textContent = "打开此题库";
+    loadBtn.setAttribute("aria-label", `打开题库，${item.question}`);
+    loadBtn.addEventListener("click", () => {
+      void loadBankFromUrl(bankUrl, item.question);
+    });
+    actions.appendChild(loadBtn);
+  }
 
   const copyAnsBtn = document.createElement("button");
   copyAnsBtn.type = "button";
@@ -1823,10 +1992,22 @@ function buildCopyActions(item                  )                 {
     void copyText(`${item.question}${optText}${hintsText}\n答案：${item.answerText}${expText}${revText}`, "整题");
   });
   actions.appendChild(copyAllBtn);
+
+  if (!isBankLinkUrl(bankUrl)) {
+    const copyJsonlBtn = document.createElement("button");
+    copyJsonlBtn.type = "button";
+    copyJsonlBtn.className = "btn btn-sm";
+    copyJsonlBtn.textContent = "复制该行 JSONL";
+    copyJsonlBtn.setAttribute("aria-label", `复制该行 JSONL，${item.id}`);
+    copyJsonlBtn.addEventListener("click", () => {
+      void copyText(JSON.stringify(snapshotPublicItems([item])[0]), "JSONL");
+    });
+    actions.appendChild(copyJsonlBtn);
+  }
   return actions;
 }
 
-function buildCardMeta(match                 , parsedQuery             )              {
+function buildCardMeta(match, parsedQuery) {
   const { item } = match;
   const meta = document.createElement("div");
   meta.className = "card-meta";
@@ -1908,8 +2089,251 @@ function renderDisplayChips() {
       applyDisplayToggleToRenderedCards(meta.key, next);
     });
     frag.appendChild(btn);
+    if (meta.key === "answer") {
+      const sheetBtn = document.createElement("button");
+      sheetBtn.type = "button";
+      sheetBtn.id = "answer-sheet-btn";
+      sheetBtn.className = "chip chip-action";
+      sheetBtn.textContent = "汇总答案";
+      sheetBtn.setAttribute("data-action", "answer-sheet");
+      sheetBtn.setAttribute("aria-pressed", String(state.answerSheetOpen));
+      sheetBtn.setAttribute("aria-controls", "answer-sheet");
+      sheetBtn.addEventListener("click", () => {
+        toggleAnswerSheet();
+      });
+      frag.appendChild(sheetBtn);
+    }
   }
   els.displayChips.replaceChildren(frag);
+}
+
+function cardDomId(id) {
+  return `qcard-${id}`;
+}
+
+function syncAnswerSheetButton() {
+  const btn = document.getElementById("answer-sheet-btn");
+  if (btn) btn.setAttribute("aria-pressed", String(state.answerSheetOpen));
+}
+
+function jumpToQuestionCard(itemId, matchIndex) {
+  if (typeof matchIndex === "number" && matchIndex >= state.shownLimit) {
+    state.shownLimit = Math.ceil((matchIndex + 1) / PAGE_SIZE) * PAGE_SIZE;
+    runSearch();
+  }
+  const target = document.getElementById(cardDomId(itemId));
+  if (!target) return;
+  if (jumpedCardEl && jumpedCardEl !== target) {
+    jumpedCardEl.classList.remove("card-jump-highlight");
+  }
+  target.setAttribute("tabindex", "-1");
+  target.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  target.focus?.({ preventScroll: true });
+  target.classList.add("card-jump-highlight");
+  jumpedCardEl = target;
+  clearTimeout(jumpHighlightTimer);
+  jumpHighlightTimer = window.setTimeout(() => {
+    target.classList.remove("card-jump-highlight");
+    if (jumpedCardEl === target) jumpedCardEl = null;
+  }, 1600);
+}
+
+function formatObjectiveSheetKey(item) {
+  if (item.type === "boolean") {
+    return formatAnswerText(item.choices, item.answer, item.type);
+  }
+  return Array.isArray(item.answer) ? item.answer.map(choiceKey).join("") : "";
+}
+
+function formatAltSummary(item) {
+  if (!Array.isArray(item.altAnswers) || item.altAnswers.length === 0) return "";
+  if (isSubjectiveType(item.type)) return item.altAnswers.join(" | ");
+  return item.altAnswers
+    .map((indices) =>
+      item.type === "boolean"
+        ? formatAnswerText(item.choices, indices, item.type)
+        : indices.map(choiceKey).join(""),
+    )
+    .filter(Boolean)
+    .join(" / ");
+}
+
+function renderAnswerSheet() {
+  if (!els.answerSheet) return;
+  if (!state.answerSheetOpen || state.items.length === 0) {
+    els.answerSheet.hidden = true;
+    els.answerSheet.replaceChildren();
+    return;
+  }
+
+  const objective = [];
+  const subjective = [];
+  state.currentMatches.forEach((match, matchIndex) => {
+    if (isSubjectiveType(match.item.type)) subjective.push({ item: match.item, matchIndex });
+    else objective.push({ item: match.item, matchIndex });
+  });
+
+  const frag = document.createDocumentFragment();
+  const header = document.createElement("div");
+  header.className = "answer-sheet-header";
+
+  const headingGroup = document.createElement("div");
+  const title = document.createElement("h2");
+  title.id = "answer-sheet-title";
+  title.className = "answer-sheet-title";
+  title.textContent = "参考答案汇总";
+  headingGroup.appendChild(title);
+
+  const metaParts = [
+    state.bankName,
+    `当前筛选共 ${state.currentMatches.length} 题`,
+    `客观 ${objective.length}`,
+    `主观 ${subjective.length}`,
+  ];
+  if (state.activeType !== "ALL") metaParts.push(`题型：${TYPE_LABELS[state.activeType]}`);
+  const trimmedQ = state.query.trim();
+  if (trimmedQ) metaParts.push(`关键词：「${trimmedQ}」`);
+  const meta = document.createElement("p");
+  meta.className = "answer-sheet-meta";
+  meta.textContent = metaParts.join(" · ");
+  headingGroup.appendChild(meta);
+  header.appendChild(headingGroup);
+
+  const actions = document.createElement("div");
+  actions.className = "answer-sheet-actions";
+  const printBtn = document.createElement("button");
+  printBtn.type = "button";
+  printBtn.className = "btn btn-sm";
+  printBtn.textContent = "打印答案页";
+  printBtn.addEventListener("click", () => {
+    window.print?.();
+  });
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "btn btn-sm";
+  closeBtn.textContent = "收起";
+  closeBtn.addEventListener("click", () => {
+    toggleAnswerSheet(false);
+  });
+  actions.appendChild(printBtn);
+  actions.appendChild(closeBtn);
+  header.appendChild(actions);
+  frag.appendChild(header);
+
+  if (state.currentMatches.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "answer-sheet-empty";
+    empty.textContent = "当前筛选结果暂无可汇总的题目。";
+    frag.appendChild(empty);
+  }
+
+  if (objective.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "answer-sheet-section";
+    const secTitle = document.createElement("h3");
+    secTitle.className = "answer-sheet-section-title";
+    secTitle.textContent = `客观题（${objective.length}）`;
+    sec.appendChild(secTitle);
+
+    const grid = document.createElement("div");
+    grid.className = "answer-sheet-obj-grid";
+    grid.setAttribute("role", "list");
+    for (const { item, matchIndex } of objective) {
+      const link = document.createElement("a");
+      link.className = "answer-sheet-obj-item";
+      link.setAttribute("role", "listitem");
+      link.setAttribute("href", `#${cardDomId(item.id)}`);
+      const altText = formatAltSummary(item);
+      if (altText) link.setAttribute("title", `另见答案：${altText}`);
+      const qid = document.createElement("span");
+      qid.className = "answer-sheet-qid";
+      qid.textContent = item.id;
+      const val = document.createElement("span");
+      val.className = "answer-sheet-obj-val";
+      val.textContent = formatObjectiveSheetKey(item);
+      if (altText) {
+        const altDot = document.createElement("span");
+        altDot.className = "answer-sheet-alt-dot";
+        altDot.textContent = "*";
+        val.appendChild(altDot);
+      }
+      link.appendChild(qid);
+      link.appendChild(val);
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        jumpToQuestionCard(item.id, matchIndex);
+      });
+      grid.appendChild(link);
+    }
+    sec.appendChild(grid);
+    frag.appendChild(sec);
+  }
+
+  if (subjective.length > 0) {
+    const sec = document.createElement("div");
+    sec.className = "answer-sheet-section";
+    const secTitle = document.createElement("h3");
+    secTitle.className = "answer-sheet-section-title";
+    secTitle.textContent = `主观题（${subjective.length}）`;
+    sec.appendChild(secTitle);
+
+    const list = document.createElement("div");
+    list.className = "answer-sheet-subj-list";
+    list.setAttribute("role", "list");
+    for (const { item, matchIndex } of subjective) {
+      const row = document.createElement("div");
+      row.className = "answer-sheet-subj-row";
+      row.setAttribute("role", "listitem");
+
+      const head = document.createElement("div");
+      head.className = "answer-sheet-subj-head";
+      const link = document.createElement("a");
+      link.className = "answer-sheet-qid answer-sheet-subj-link";
+      link.setAttribute("href", `#${cardDomId(item.id)}`);
+      link.textContent = item.id;
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        jumpToQuestionCard(item.id, matchIndex);
+      });
+      head.appendChild(link);
+      head.appendChild(makeBadge(TYPE_LABELS[item.type], "badge-accent"));
+      row.appendChild(head);
+
+      const body = document.createElement("div");
+      body.className = "answer-sheet-subj-body";
+      appendRichBlock(body, item.answerText, richOpts(null));
+      const altText = formatAltSummary(item);
+      if (altText) {
+        const altLine = document.createElement("div");
+        altLine.className = "answer-sheet-subj-alt";
+        const altLabel = document.createElement("span");
+        altLabel.className = "answer-label";
+        altLabel.textContent = "另见：";
+        altLine.appendChild(altLabel);
+        const altSpan = document.createElement("span");
+        appendInline(altSpan, altText, richOpts(null));
+        altLine.appendChild(altSpan);
+        body.appendChild(altLine);
+      }
+      row.appendChild(body);
+      list.appendChild(row);
+    }
+    sec.appendChild(list);
+    frag.appendChild(sec);
+  }
+
+  els.answerSheet.hidden = false;
+  els.answerSheet.replaceChildren(frag);
+}
+
+function toggleAnswerSheet(forceState) {
+  const next = typeof forceState === "boolean" ? forceState : !state.answerSheetOpen;
+  state.answerSheetOpen = next;
+  syncAnswerSheetButton();
+  renderAnswerSheet();
+  if (next && els.answerSheet && !els.answerSheet.hidden) {
+    els.answerSheet.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }
 }
 
 function makeDisclosurePanel(panelKey, summaryLabel, defaultOpen, isHit, buildBodyFn) {
@@ -1974,7 +2398,7 @@ function buildChoicesList(item, parsedQuery) {
 
     const textSpan = document.createElement("span");
     textSpan.className = "opt-body";
-    appendInline(textSpan, opt, state.mode === "all" ? parsedQuery : null);
+    appendInline(textSpan, opt, richOpts(state.mode === "all" ? parsedQuery : null));
     li.appendChild(textSpan);
     ul.appendChild(li);
   });
@@ -1998,7 +2422,7 @@ function buildAnswerDisclosure(item, parsedQuery, card) {
     }
     const ansBody = document.createElement("div");
     ansBody.className = "answer-body";
-    appendRichBlock(ansBody, item.answerText, state.mode === "question" ? null : parsedQuery);
+    appendRichBlock(ansBody, item.answerText, richOpts(state.mode === "question" ? null : parsedQuery));
     ansRow.appendChild(ansBody);
     body.appendChild(ansRow);
 
@@ -2015,7 +2439,7 @@ function buildAnswerDisclosure(item, parsedQuery, card) {
         : item.altAnswers
             .map((indices) => indices.map((i) => item.choices[i]).filter(Boolean).join(" / "))
             .join(" | ");
-      appendInline(altText, altJoined, state.mode === "question" ? null : parsedQuery);
+      appendInline(altText, altJoined, richOpts(state.mode === "question" ? null : parsedQuery));
       altLine.appendChild(altText);
       body.appendChild(altLine);
     }
@@ -2026,16 +2450,62 @@ function buildAnswerDisclosure(item, parsedQuery, card) {
   return det;
 }
 
+function emitHostEvent(name, detail) {
+  if (!rootEl || typeof rootEl.dispatchEvent !== "function" || typeof CustomEvent !== "function") {
+    return;
+  }
+  rootEl.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+}
+
+function snapshotPublicItems(items) {
+  return items.map((item) => {
+    const rec = {
+      id: item.id,
+      type: item.type,
+      question: item.question,
+      choices: Array.isArray(item.choices) ? [...item.choices] : [],
+      answer: Array.isArray(item.answer) ? [...item.answer] : item.answer,
+      category: item.category,
+    };
+    if (item.duplicates !== undefined) rec.duplicates = item.duplicates;
+    if (item.examOnly !== undefined) rec.examOnly = item.examOnly;
+    if (item.altAnswers !== undefined) rec.altAnswers = item.altAnswers;
+    if (item.hints !== undefined) rec.hints = item.hints;
+    if (item.explanation !== undefined) rec.explanation = item.explanation;
+    if (item.review !== undefined) rec.review = item.review;
+    if (item.source !== undefined) rec.source = item.source;
+    if (item.tags !== undefined) rec.tags = item.tags;
+    return rec;
+  });
+}
+
+function getCurrentBankJsonl() {
+  if (state.activeRawText) return state.activeRawText;
+  if (state.items.length === 0) return "";
+  return `${snapshotPublicItems(state.items).map((rec) => JSON.stringify(rec)).join("\n")}\n`;
+}
+
+function emitBankChange() {
+  emitHostEvent("qbank:bank-change", {
+    bankName: state.bankName,
+    isCatalog: state.isCatalog,
+    items: snapshotPublicItems(state.items),
+    getJsonl: getCurrentBankJsonl,
+  });
+}
+
 function buildCard(match, parsedQuery, index) {
   const { item } = match;
   const card = document.createElement("article");
+  card.id = cardDomId(item.id);
+  card.setAttribute("data-qid", item.id);
   const baseClass = index >= DEFER_AFTER_INDEX ? "card card-deferred" : "card";
   card.className = state.display.answer ? `${baseClass} answer-revealed` : baseClass;
   card.appendChild(buildCardMeta(match, parsedQuery));
 
   const stem = document.createElement("div");
   stem.className = "stem stem-rich";
-  appendRichBlock(stem, item.question, state.mode === "answer" ? null : parsedQuery);
+  appendRichBlock(stem, item.question, richOpts(state.mode === "answer" ? null : parsedQuery));
   card.appendChild(stem);
 
   if (item.type !== "boolean" && !isSubjectiveType(item.type)) {
@@ -2048,7 +2518,7 @@ function buildCard(match, parsedQuery, index) {
       const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(hintText, parsedQuery));
       card.appendChild(
         makeDisclosurePanel("hint", label, state.display.hint, isHit, (body) => {
-          appendRichBlock(body, hintText, state.mode === "all" ? parsedQuery : null);
+          appendRichBlock(body, hintText, richOpts(state.mode === "all" ? parsedQuery : null));
         }),
       );
     });
@@ -2060,7 +2530,7 @@ function buildCard(match, parsedQuery, index) {
     const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(item.explanation, parsedQuery));
     card.appendChild(
       makeDisclosurePanel("solution", "完整解答", state.display.solution, isHit, (body) => {
-        appendRichBlock(body, item.explanation, state.mode === "all" ? parsedQuery : null);
+        appendRichBlock(body, item.explanation, richOpts(state.mode === "all" ? parsedQuery : null));
       }),
     );
   }
@@ -2069,7 +2539,7 @@ function buildCard(match, parsedQuery, index) {
     const isHit = Boolean(parsedQuery.norm && state.mode === "all" && queryHitsRaw(item.review, parsedQuery));
     card.appendChild(
       makeDisclosurePanel("review", "复盘", state.display.review, isHit, (body) => {
-        appendRichBlock(body, item.review, state.mode === "all" ? parsedQuery : null);
+        appendRichBlock(body, item.review, richOpts(state.mode === "all" ? parsedQuery : null));
       }),
     );
   }
@@ -2085,9 +2555,9 @@ function buildCard(match, parsedQuery, index) {
 }
 
 function computeMatches(
-  rawQuery        ,
-  parsedQuery             ,
-)                                                                             {
+  rawQuery,
+  parsedQuery,
+) {
   if (rawQuery && !parsedQuery.norm) {
     return {
       matches: [],
@@ -2100,7 +2570,7 @@ function computeMatches(
       state.activeType === "ALL"
         ? state.items
         : state.items.filter((it) => it.type === state.activeType);
-    const matches                    = filtered.map((item) => ({
+    const matches = filtered.map((item) => ({
       item,
       rank: 0,
       strength: 100,
@@ -2117,16 +2587,17 @@ function computeMatches(
 
   const types = state.activeType === "ALL" ? null : [state.activeType];
   const rs = searchBank(state.items, rawQuery, { mode: state.mode, types, limit: 0 });
-  const parts           = [];
+  const parts = [];
   if (rs.counts.question > 0) parts.push(`题干 ${rs.counts.question}`);
   if (rs.counts.answerOrChoice > 0) parts.push(`答案/选项 ${rs.counts.answerOrChoice}`);
   if (rs.counts.category > 0) parts.push(`仅类别 ${rs.counts.category}`);
+  if (rs.counts.extra > 0) parts.push(`扩展字段 ${rs.counts.extra}`);
   const shownNote = rs.total > state.shownLimit ? `，显示前 ${state.shownLimit} 题` : "";
   const breakdown = parts.length > 0 ? `（${parts.join(" · ")}）` : "";
   return { matches: rs.results, summaryText: `命中 ${rs.total} 题${shownNote}${breakdown}` };
 }
 
-function runSearch()       {
+function runSearch() {
   const rawQuery = state.query.trim();
   const parsedQuery = parseQuery(rawQuery);
   const { matches, summaryText, emptyMessage } = computeMatches(rawQuery, parsedQuery);
@@ -2145,6 +2616,12 @@ function runSearch()       {
         : "当前题库暂无题目。");
     els.results.replaceChildren(empty);
     els.loadMoreBtn.hidden = true;
+    renderAnswerSheet();
+    emitHostEvent("qbank:results-rendered", {
+      bankName: state.bankName,
+      renderedCount: 0,
+      totalCount: 0,
+    });
     return;
   }
 
@@ -2160,9 +2637,15 @@ function runSearch()       {
   } else {
     els.loadMoreBtn.hidden = true;
   }
+  renderAnswerSheet();
+  emitHostEvent("qbank:results-rendered", {
+    bankName: state.bankName,
+    renderedCount: visible.length,
+    totalCount: matches.length,
+  });
 }
 
-function resetFilters()       {
+function resetFilters() {
   state.query = "";
   els.query.value = "";
   els.clearBtn.hidden = true;
@@ -2178,7 +2661,7 @@ function syncBankQueryParam(bankId) {
     const url = new URL(window.location.href);
     if (bankId) url.searchParams.set("bank", bankId);
     else url.searchParams.delete("bank");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(window.history.state ?? null, "", `${url.pathname}${url.search}${url.hash}`);
   } catch {
     // ignore in restricted environments
   }
@@ -2196,12 +2679,15 @@ function applyLoadedBank(opts) {
   state.activeBuiltinId = opts.activeBuiltinId ?? "";
   state.activeRawText = opts.rawText ?? "";
   state.activeDownloadName = opts.downloadName ?? "";
+  state.isCatalog = Boolean(opts.isCatalog);
   state.items = opts.items;
+  state.answerSheetOpen = false;
   resetFilters();
   resetDisplayPrefs();
   renderHeader();
   renderTypeChips();
   renderDisplayChips();
+  emitBankChange();
   runSearch();
 }
 
@@ -2331,6 +2817,7 @@ function loadBankText(rawText, meta) {
     activeBuiltinId: meta.activeBuiltinId ?? "",
     rawText,
     downloadName: meta.downloadName,
+    isCatalog: Boolean(meta.isCatalog),
     items,
   });
   syncBankQueryParam(meta.activeBuiltinId ?? "");
@@ -2339,8 +2826,8 @@ function loadBankText(rawText, meta) {
 
 function loadImportedFile(file) {
   if (!file) return;
-  if (!file.name.toLowerCase().endsWith(".jsonl")) {
-    showToast("仅支持导入 .jsonl 题库文件", true);
+  if (!/\.(jsonl|txt)$/i.test(file.name)) {
+    showToast("仅支持导入 UTF-8 JSONL 格式的 .jsonl / .txt（如 .jsonl.txt）题库文件", true);
     return;
   }
   if (file.size > MAX_IMPORT_BYTES) {
@@ -2353,7 +2840,7 @@ function loadImportedFile(file) {
     try {
       activeFetchToken += 1;
       const items = loadBankText(String(reader.result ?? ""), {
-        bankName: file.name.replace(/\.jsonl$/i, ""),
+        bankName: file.name.replace(/\.jsonl\.txt$/i, "").replace(/\.(jsonl|txt)$/i, ""),
         bankNote: `本地导入：${file.name}`,
         isBuiltin: false,
         activeBuiltinId: "",
@@ -2367,12 +2854,12 @@ function loadImportedFile(file) {
   reader.readAsText(file, "utf-8");
 }
 
-function hasDraggedFiles(e           )          {
+function hasDraggedFiles(e) {
   const types = e.dataTransfer?.types;
   return Boolean(types && Array.from(types).includes("Files"));
 }
 
-function isEditableTarget(el                    )          {
+function isEditableTarget(el) {
   if (!(el instanceof HTMLElement)) return false;
   return (
     el.isContentEditable ||
@@ -2383,11 +2870,11 @@ function isEditableTarget(el                    )          {
 }
 
 // Search & bank events (theme & palette are owned by shirone-reader shell)
-els.form.addEventListener("submit", (e             ) => {
+els.form.addEventListener("submit", (e) => {
   e.preventDefault();
   runSearch();
 });
-els.query.addEventListener("keydown", (e               ) => {
+els.query.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
     if (e.isComposing || e.keyCode === 229) return;
@@ -2466,7 +2953,7 @@ if (els.copyExampleBtn && els.exampleCode) {
     void copyText(`${(exampleCode.textContent ?? "").trim()}\n`, "示例 JSONL");
   });
 }
-function escapeAnkiHtml(text        )         {
+function escapeAnkiHtml(text) {
   return String(text ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -2475,15 +2962,15 @@ function escapeAnkiHtml(text        )         {
     .replace(/\r\n|\r|\n/g, "<br>");
 }
 
-function formatAnkiTag(raw        )         {
+function formatAnkiTag(raw) {
   return String(raw ?? "").trim().replace(/\s+/g, "_");
 }
 
-function formatAnkiChoiceAnswer(choices          , indices          )         {
+function formatAnkiChoiceAnswer(choices, indices) {
   return indices.map((idx) => `${choiceKey(idx)}. ${choices[idx] ?? ""}`).map(escapeAnkiHtml).join("<br>");
 }
 
-function buildAnkiTsv(items                    , bankName        )         {
+function buildAnkiTsv(items, bankName) {
   const lines = [
     "#separator:tab",
     "#html:true",
@@ -2560,14 +3047,14 @@ if (els.downloadExampleBtn && els.exampleCode) {
   });
 }
 
-function isShellOverlayOpen()          {
+function isShellOverlayOpen() {
   const searchPanel = document.getElementById("search-panel");
   if (searchPanel && !searchPanel.hidden) return true;
   const palettePopover = document.getElementById("palette-popover");
   return Boolean(palettePopover && palettePopover.classList.contains("open"));
 }
 
-function handleGlobalKeydown(e               )       {
+function handleGlobalKeydown(e) {
   if (e.isComposing || e.keyCode === 229) return;
   const plainSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey;
   if (plainSlash && !isEditableTarget(document.activeElement) && !isShellOverlayOpen()) {
@@ -2590,17 +3077,17 @@ document.addEventListener("keydown", handleGlobalKeydown);
 // Drag & drop import events (custom mode only)
 if (IS_CUSTOM_MODE && els.dropOverlay) {
   const dropOverlay = els.dropOverlay;
-  window.addEventListener("dragenter", (e           ) => {
+  window.addEventListener("dragenter", (e) => {
     if (!hasDraggedFiles(e)) return;
     e.preventDefault();
     dragDepth += 1;
     dropOverlay.classList.add("show");
   });
-  window.addEventListener("dragover", (e           ) => {
+  window.addEventListener("dragover", (e) => {
     if (!hasDraggedFiles(e)) return;
     e.preventDefault();
   });
-  window.addEventListener("dragleave", (e           ) => {
+  window.addEventListener("dragleave", (e) => {
     if (dragDepth === 0) return;
     if (e.relatedTarget === null) {
       dragDepth = 0;
@@ -2613,7 +3100,7 @@ if (IS_CUSTOM_MODE && els.dropOverlay) {
     dragDepth = 0;
     dropOverlay.classList.remove("show");
   });
-  window.addEventListener("drop", (e           ) => {
+  window.addEventListener("drop", (e) => {
     if (!hasDraggedFiles(e)) return;
     e.preventDefault();
     dragDepth = 0;
@@ -2641,15 +3128,170 @@ populateBuiltinBankSelect();
 renderHeader();
 renderTypeChips();
 renderDisplayChips();
+emitBankChange();
 runSearch();
+let initialBankHandled = false;
 if (IS_CUSTOM_MODE && BUILTIN_BANKS.length > 0 && window.location?.search) {
   try {
     const initialBank = new URLSearchParams(window.location.search).get("bank");
     if (initialBank && BUILTIN_BANKS.some((b) => b.id === initialBank)) {
+      initialBankHandled = true;
       void selectBuiltinBank(initialBank);
     }
   } catch {
     // ignore invalid search string
   }
 }
+
+/* --- Direct URL (?src=) loader: controllable via data-src-param / data-url-form / data-catalog --- */
+function isSafeBankUrl(raw) {
+  const value = String(raw ?? "").trim();
+  if (!value) return false;
+  if (/^(javascript|data|vbscript|file):/i.test(value)) return false;
+  try {
+    const resolved = new URL(value, window.location.href);
+    return resolved.protocol === "http:" || resolved.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function bankNameFromUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl, window.location.href);
+    const seg = decodeURIComponent(u.pathname.split("/").filter(Boolean).pop() || "remote-bank");
+    return seg.replace(/\.jsonl\.txt$/i, "").replace(/\.(jsonl|txt)$/i, "") || "remote-bank";
+  } catch {
+    return "remote-bank";
+  }
+}
+
+function syncSrcQueryParam(rawUrl) {
+  if (!ALLOW_SRC_PARAM) return;
+  try {
+    if (typeof window.history?.replaceState !== "function" || !window.location?.href) return;
+    const url = new URL(window.location.href);
+    if (rawUrl) url.searchParams.set("src", rawUrl);
+    else url.searchParams.delete("src");
+    window.history.replaceState(window.history.state ?? null, "", `${url.pathname}${url.search}${url.hash}`);
+  } catch {
+    // ignore in restricted environments
+  }
+}
+
+async function loadBankFromUrl(rawUrl, customTitle = "") {
+  const trimmed = String(rawUrl ?? "").trim();
+  if (!trimmed) return;
+  if (!isSafeBankUrl(trimmed)) {
+    showToast("仅支持 http(s) 或相对路径的 UTF-8 JSONL（.jsonl / .txt）链接", true);
+    return;
+  }
+  const token = ++activeFetchToken;
+  const label = customTitle || bankNameFromUrl(trimmed);
+  els.subtitle.textContent = `正在加载「${label}」…`;
+  try {
+    const resp = await globalThis.fetch(trimmed);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const rawText = await resp.text();
+    if (token !== activeFetchToken) return;
+    const isCatalog = ALLOW_CATALOG && trimmed === ACTIVE_CATALOG_URL;
+    const items = loadBankText(rawText, {
+      bankName: label,
+      bankNote: isCatalog ? `订阅目录（${itemsCountNote(rawText)}）· 点击卡片「打开此题库」切换` : `远程题库：${trimmed}`,
+      isBuiltin: false,
+      activeBuiltinId: "",
+      downloadName: `${bankNameFromUrl(trimmed)}.jsonl`,
+      isCatalog,
+    });
+    if (catalogBtn) catalogBtn.hidden = !ALLOW_CATALOG || isCatalog;
+    syncSrcQueryParam(isCatalog ? "" : trimmed);
+    if (urlInput) urlInput.value = isCatalog ? "" : trimmed;
+    showToast(`已载入「${label}」（${items.length} 条）`);
+  } catch (err) {
+    if (token !== activeFetchToken) return;
+    renderHeader();
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const hint = /failed to fetch/i.test(rawMsg)
+      ? "（可能是目标站未开启 CORS 跨域响应头或网络不可达）"
+      : "";
+    showToast(`加载链接失败: ${rawMsg}${hint}`, true);
+  }
+}
+
+function itemsCountNote(rawText) {
+  return `${String(rawText ?? "").split(/\r?\n/).filter((l) => l.trim()).length} 条`;
+}
+
+const urlForm = document.getElementById("url-load-form");
+const urlInput = document.getElementById("bank-url-input");
+const catalogBtn = document.getElementById("catalog-btn");
+const srcParamHint = document.getElementById("src-param-hint");
+const siteSearchHint = document.getElementById("site-search-hint");
+let ACTIVE_CATALOG_URL = rootEl?.dataset.catalogUrl || "./subscription.jsonl";
+
+if (srcParamHint) {
+  srcParamHint.hidden = !ALLOW_SRC_PARAM;
+}
+if (siteSearchHint) {
+  const hasHostSiteSearch = Boolean(
+    document.getElementById("search-panel") || document.getElementById("search-toggle"),
+  );
+  siteSearchHint.hidden =
+    siteSearchHintAttr === "on"
+      ? false
+      : siteSearchHintAttr === "off"
+        ? true
+        : !hasHostSiteSearch;
+}
+
+if (catalogBtn) {
+  if (ALLOW_CATALOG) {
+    catalogBtn.addEventListener("click", () => {
+      void loadBankFromUrl(ACTIVE_CATALOG_URL, "订阅目录");
+    });
+  } else {
+    catalogBtn.hidden = true;
+  }
+}
+
+if (urlForm) {
+  if (ALLOW_URL_FORM && urlInput) {
+    urlForm.hidden = false;
+    urlForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      void loadBankFromUrl(urlInput.value);
+    });
+  } else {
+    urlForm.hidden = true;
+  }
+}
+
+if (typeof window !== "undefined" && !initialBankHandled && (ALLOW_SRC_PARAM || ALLOW_CATALOG)) {
+  try {
+    const params = new URLSearchParams(window.location?.search || "");
+    const initialSrc = ALLOW_SRC_PARAM ? params.get("src") : null;
+    const initialSub = ALLOW_SRC_PARAM ? params.get("sub") : null;
+    const initialQ = ALLOW_SRC_PARAM ? params.get("q") || "" : "";
+    if (initialSub && isSafeBankUrl(initialSub)) {
+      ACTIVE_CATALOG_URL = initialSub;
+    }
+    const targetUrl = initialSrc || (ALLOW_CATALOG ? ACTIVE_CATALOG_URL : "");
+    const targetTitle = initialSrc ? "" : "订阅目录";
+    if (initialSrc && urlInput && ALLOW_URL_FORM) urlInput.value = initialSrc;
+    if (targetUrl) {
+      void loadBankFromUrl(targetUrl, targetTitle).then(() => {
+        if (initialQ) {
+          state.query = initialQ;
+          els.query.value = initialQ;
+          els.clearBtn.hidden = false;
+          runSearch();
+        }
+      });
+    }
+  } catch {
+    // ignore invalid query string
+  }
+}
+
+
 })();

@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=36899d032a" data-pages-path="assets/site-pages.json?v=6861518a16">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="纯前端零后端结构化 JSONL 题库编辑器，支持图片粘贴/WebP 压缩/SVG 编码（配图槽折叠防卡顿）、可视化表格编辑器、公式与矩阵快捷插入、实时 KaTeX 预览与严格校验。">
+  <meta name="page-ver" content="b5e8fa15eb">
+  <meta name="machine-hash" content="9b5d6b52b8dd56fc">
+  <title>题库编辑器 | S26-1_202609</title>
+  <script>
+  /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
+  (function () {
+    try {
+      var root = document.documentElement;
+      var modes = { light: "light", gray: "light", green: "light", cream: "light", dark: "dark" };
+      var m = localStorage.getItem("shirone:theme") || localStorage.getItem("theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      if (!modes[m]) m = m === "dark" ? "dark" : "light";
+      root.setAttribute("data-theme", m);
+      root.setAttribute("data-mode", modes[m]);
+      var hue = localStorage.getItem("shirone:theme-hue") || localStorage.getItem("theme-hue");
+      if (hue !== null && /^\d+$/.test(hue)) {
+        root.style.setProperty("--hue", hue);
+        root.style.setProperty("--primary-h", hue);
+      }
+      // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
+      // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
+      var fs = localStorage.getItem("shirone:font-size") || localStorage.getItem("site-font-size");
+      if (fs !== null && /^\d+$/.test(fs)) {
+        root.style.fontSize = fs + "px";
+        root.style.setProperty("--base-font-size", fs + "px");
+      }
+    } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+    document.documentElement.setAttribute("prefs-ready", "");
+  })();
+  </script>
+  <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=00e0b09417" data-opt-asset="katex-css">
+  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=d2a30eb681">
+  <link rel="stylesheet" href="../../assets/qbank-stage/qbank-stage.css?v=6554aa5e1a">
+  <link rel="stylesheet" href="../../assets/qbank-practice/qbank-practice.css?v=f87ffa0ef8">
+  <link rel="stylesheet" href="../../工具包/题库编辑器/qbank-preview.css?v=238f9c52ce">
+  <link rel="stylesheet" href="../../工具包/题库编辑器/tool.css?v=7507ed9cfb">
+  <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
+  <link rel="icon" type="image/webp" href="../../assets/favicon/favicon.webp">
+  <link rel="apple-touch-icon" href="../../assets/favicon/apple-touch-icon.webp">
+</head>
+<body data-site-path="工具包/题库编辑器/" data-slash-owner="tool">
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+  <div class="site-shell">
+    <!-- Left Column: Full-Height Sidebar (整列导航栏) -->
+    <aside class="m3-drawer" id="m3-drawer">
+      <div class="drawer-header-brand">
+        <a href="../../" class="sidebar-brand">
+          <img class="site-title-icon" src="../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
+          <span class="sidebar-brand-text">S26-1_202609</span>
+        </a>
+        <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-header-toolbar">
+        <span class="drawer-section-title">课程导航目录</span>
+        <button class="drawer-action-btn" id="toggle-all-groups-btn" title="一键收起或展开所有课程分类">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M7 15l5 5 5-5M7 9l5-5 5 5"/>
+          </svg>
+          <span id="toggle-all-text">全部收起</span>
+        </button>
+      </div>
+
+      <div class="drawer-nav-scroll-area">
+        <ul class="drawer-nav-list"><li class="drawer-nav-group  expanded" data-node-id="课程总览/">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/" data-path="课程总览/" class="drawer-nav-link"><span>课程总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 课程总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-group  collapsed" data-node-id="课程总览/工程数学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/工程数学/" data-path="课程总览/工程数学/" class="drawer-nav-link"><span>工程数学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工程数学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电力大数据与人工智能/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/电力大数据与人工智能/" data-path="课程总览/电力大数据与人工智能/" class="drawer-nav-link"><span>电力大数据与人工智能</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电力大数据与人工智能" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/形势与政策/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/形势与政策/" data-path="课程总览/形势与政策/" class="drawer-nav-link"><span>形势与政策</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 形势与政策" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电路原理/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/电路原理/" data-path="课程总览/电路原理/" class="drawer-nav-link"><span>电路原理</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电路原理" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电子技术/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/电子技术/" data-path="课程总览/电子技术/" class="drawer-nav-link"><span>电子技术</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电子技术" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电机学/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/电机学/" data-path="课程总览/电机学/" class="drawer-nav-link"><span>电机学</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电机学" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/劳动教育/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/劳动教育/" data-path="课程总览/劳动教育/" class="drawer-nav-link"><span>劳动教育</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 劳动教育" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/通用电气/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/通用电气/" data-path="课程总览/通用电气/" class="drawer-nav-link"><span>通用电气</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 通用电气" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="课程总览/电气前沿/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../课程总览/电气前沿/" data-path="课程总览/电气前沿/" class="drawer-nav-link"><span>电气前沿</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 电气前沿" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li></ul>
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  collapsed" data-node-id="符号总览/" data-nav-lazy="1">
+          <div class="nav-group-header ">
+            <a href="../../符号总览/" data-path="符号总览/" class="drawer-nav-link"><span>符号总览</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 符号总览" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              
+            </div>
+          </div>
+        </li><li class="drawer-nav-group  expanded" data-node-id="工具包/">
+          <div class="nav-group-header ">
+            <a href="../../工具包/" data-path="工具包/" class="drawer-nav-link"><span>工具包</span></a>
+            <button class="nav-collapse-btn" aria-label="折叠或展开 工具包" title="折叠/展开">
+              <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="nav-nested-wrapper">
+            <div class="nav-nested">
+              <ul class="drawer-nav-list"><li class="drawer-nav-item " data-node-id="工具包/自定义题库/">
+            <a href="../../工具包/自定义题库/" data-path="工具包/自定义题库/" class="drawer-nav-link">
+              <span>自定义题库</span>
+            </a>
+          </li><li class="drawer-nav-item active" data-node-id="工具包/题库编辑器/">
+            <a href="../../工具包/题库编辑器/" data-path="工具包/题库编辑器/" class="drawer-nav-link">
+              <span>题库编辑器</span>
+            </a>
+          </li></ul>
+            </div>
+          </div>
+        </li></ul>
+      </div>
+
+      <div class="sidebar-resizer" id="sidebar-resizer" title="按住拖拽调整侧边栏宽度，双击恢复默认宽度"></div>
+    </aside>
+
+    <!-- Right Column: Main Content Column (主内容列) -->
+    <div class="main-column">
+      <!-- Top App Bar -->
+      <header class="m3-top-app-bar">
+        <div class="top-bar-left">
+          <button class="m3-icon-btn" id="drawer-toggle" aria-label="展开/收起侧边栏" title="展开/收起侧边栏">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <a href="../../" class="top-bar-mobile-title">
+            <span>S26-1_202609</span>
+          </a>
+          <nav class="top-bar-breadcrumbs" aria-label="当前路径">
+            <a href="../../工具包/" data-path="工具包/">工具包</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><span class="current-crumb" aria-current="page">题库编辑器</span>
+          </nav>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="stale-top-indicator" id="stale-page-indicator" role="status" aria-live="polite" hidden>
+            <span class="stale-top-indicator__text">当前查看的是旧页面，点击右侧按钮刷新</span>
+            <button class="m3-icon-btn stale-top-indicator__btn" id="stale-refresh-btn" type="button" aria-label="更新页面" title="原地更新最新模块">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </button>
+          </div>
+          <span id="qbank-practice-mount" style="display:contents"></span>
+          <span id="qbank-stage-mount" style="display:contents"></span>
+          <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+          </button>
+
+          <!-- Palette Popover -->
+          <div class="palette-popover" id="palette-popover">
+            <div class="palette-header">
+              <span class="palette-title">主题强调色调色盘</span>
+              <button class="palette-reset-btn" id="palette-reset-btn" title="重置为默认色">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+            <div class="palette-current-row">
+              <span class="palette-hue-badge" id="palette-hue-badge">Hue 248°</span>
+              <div class="palette-color-dot" id="palette-color-dot"></div>
+            </div>
+            <div class="palette-mode-row">
+              <span class="palette-mode-label">明暗</span>
+              <div class="palette-mode-switch" role="group" aria-label="明暗主题">
+                <button class="palette-mode-btn" data-theme-set="light" title="浅色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                  <span>浅色</span>
+                </button>
+                <button class="palette-mode-btn" data-theme-set="dark" title="深色">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>
+                  <span>深色</span>
+                </button>
+              </div>
+            </div>
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">色相微调 (0° - 360°)</span>
+              <input type="range" min="0" max="360" value="248" class="palette-slider" id="hue-slider">
+            </div>
+            <!-- 字号（2026-10-29 站长定案）：全站缩放。站内所有尺寸都用 rem，
+                 所以改 html 的 font-size 一处即全站生效——正文、侧栏、代码块、
+                 连同公式字号一起缩放。范围与默认值参照 Octave-UI 的
+                 ThemeManager（12–20px，默认 16）。 -->
+            <div class="palette-slider-container">
+              <span class="palette-slider-label">
+                字号 <span class="palette-font-sample" id="font-sample">Aa</span>
+                <span class="palette-font-value" id="font-size-value">16px</span>
+              </span>
+              <input type="range" min="14" max="25" step="1" value="16" class="palette-slider" id="font-size-slider">
+            </div>
+            <div>
+              <div class="palette-swatches-title">预设配色</div>
+              <div class="palette-swatches-grid">
+                <button class="palette-swatch-item" data-hue="315" title="经典粉紫">
+                  <span class="palette-swatch-dot" style="background: hsl(315, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">粉紫</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="280" title="紫罗兰">
+                  <span class="palette-swatch-dot" style="background: hsl(280, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">紫罗兰</span>
+                </button>
+                <button class="palette-swatch-item active" data-hue="248" title="学术深蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(248, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">深蓝</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="205" title="天青蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(205, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">天青</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="150" title="翡翠绿">
+                  <span class="palette-swatch-dot" style="background: hsl(150, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">翡翠</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="75" title="琥珀黄">
+                  <span class="palette-swatch-dot" style="background: hsl(75, 75%, 40%);"></span>
+                  <span class="palette-swatch-name">琥珀</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="30" title="晚霞橙">
+                  <span class="palette-swatch-dot" style="background: hsl(30, 80%, 48%);"></span>
+                  <span class="palette-swatch-name">晚霞</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="355" title="绯红">
+                  <span class="palette-swatch-dot" style="background: hsl(355, 75%, 45%);"></span>
+                  <span class="palette-swatch-name">绯红</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="182" title="青碧">
+                  <span class="palette-swatch-dot" style="background: hsl(182, 75%, 42%);"></span>
+                  <span class="palette-swatch-name">青碧</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="335" title="玫瑰红">
+                  <span class="palette-swatch-dot" style="background: hsl(335, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">玫瑰</span>
+                </button>
+                <button class="palette-swatch-item" data-hue="225" title="靛蓝">
+                  <span class="palette-swatch-dot" style="background: hsl(225, 75%, 48%);"></span>
+                  <span class="palette-swatch-name">靛蓝</span>
+                </button>
+                <button class="palette-swatch-item" id="palette-random-btn" title="随机配色">
+                  <span class="palette-swatch-dot palette-swatch-mosaic"></span>
+                  <span class="palette-swatch-name">随机</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button class="m3-icon-btn" id="search-toggle" aria-label="全站搜索" title="全站搜索">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+
+        </div>
+      </header>
+
+      <!-- 全站搜索面板（点击顶栏放大镜展开；ESC 或点外部关闭） -->
+      <div class="search-panel" id="search-panel" hidden>
+        <div class="search-panel-inner" role="dialog" aria-modal="true" aria-label="全站搜索">
+          <div class="search-panel-head">
+            <svg class="search-panel-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input type="search" id="search-input" class="search-panel-input" placeholder="搜索知识点、例题、习题…" autocomplete="off" spellcheck="false">
+            <button class="m3-icon-btn" id="search-close" aria-label="关闭搜索" title="关闭（ESC）">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="search-panel-body" id="search-results">
+            <p class="search-hint">输入关键词开始搜索。中文按字面子串匹配——搜「沙路法则」只出真正连着出现这四个字的地方；结果按相关度排序，回车打开第一条。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="layout-container">
+        <!-- Content Area -->
+        <main class="content-wrapper">
+          <article class="article-container">
+            
+            
+
+            <div class="article-content">
+              <div class="shirone-tool-qeditor">
+  <div class="editor-header">
+    <div class="editor-header-main">
+      <h1>题库编辑器</h1>
+      <p class="subtitle" id="editor-status">0 题 · 纯本地编辑，不上传 · 图片支持 Ctrl+V 粘贴转 WebP</p>
+    </div>
+    <div class="editor-actions">
+      <input id="jsonl-file-input" type="file" accept=".jsonl,.txt,application/x-ndjson,text/plain" hidden />
+      <div class="action-group" role="group" aria-label="草稿操作">
+        <button type="button" class="btn" id="new-item-btn">新建题目</button>
+        <button type="button" class="btn" id="clear-draft-btn">清空草稿</button>
+      </div>
+
+      <details class="action-menu" id="import-menu">
+        <summary class="btn action-menu-trigger" aria-haspopup="menu" aria-controls="import-menu-panel">
+          <span>导入</span>
+          <span class="menu-caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="action-menu-panel" id="import-menu-panel" role="menu" aria-label="导入 JSONL">
+          <button type="button" role="menuitem" class="action-menu-item" id="import-jsonl-btn">打开 .jsonl 文件</button>
+          <button type="button" role="menuitem" class="action-menu-item" id="paste-jsonl-btn">粘贴文本导入</button>
+          <p class="action-menu-note">兼容 .jsonl / .jsonl.txt 与 <code>```qbank</code> 围栏</p>
+        </div>
+      </details>
+
+      <details class="action-menu" id="output-menu">
+        <summary class="btn btn-primary action-menu-trigger" aria-haspopup="menu" aria-controls="output-menu-panel">
+          <span>输出</span>
+          <span class="menu-caret" aria-hidden="true">▾</span>
+        </summary>
+        <div class="action-menu-panel action-menu-panel-end" id="output-menu-panel" role="menu" aria-label="输出 JSONL">
+          <div class="action-menu-group-label" role="presentation">复制</div>
+          <button type="button" role="menuitem" class="action-menu-item" id="copy-line-jsonl-btn">复制该行 JSONL</button>
+          <button type="button" role="menuitem" class="action-menu-item" id="copy-all-jsonl-btn">复制全部 JSONL</button>
+          <div class="action-menu-sep" role="separator"></div>
+          <div class="action-menu-group-label" role="presentation">下载</div>
+          <button type="button" role="menuitem" class="action-menu-item" id="export-jsonl-btn">下载 .jsonl</button>
+          <div class="action-menu-sep" role="separator"></div>
+          <button type="button" role="menuitem" class="action-menu-item action-menu-item-muted" id="copy-md-block-btn">复制为 Markdown 代码块</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <section class="item-strip-wrap" aria-label="题目列表">
+    <div class="item-strip" id="item-strip" role="tablist"></div>
+  </section>
+
+  <div class="editor-mode-bar">
+    <div class="mode-tabs" role="tablist" aria-label="编辑模式">
+      <button type="button" role="tab" class="mode-tab" id="tab-visual" aria-selected="true" tabindex="0">可视化表单</button>
+      <button type="button" role="tab" class="mode-tab" id="tab-jsonl" aria-selected="false" tabindex="-1">JSONL 源码</button>
+    </div>
+    <span class="field-hint">随时双向切换 · 自动保留配图槽、坏行与当前光标所在题</span>
+  </div>
+
+  <div class="editor-grid">
+    <section class="editor-pane" aria-label="题目编辑区">
+      <div id="panel-visual" class="mode-panel" role="tabpanel" aria-labelledby="tab-visual">
+      <div class="pane-head">
+        <div class="pane-title-row">
+          <div class="item-nav-group" role="group" aria-label="切换题目">
+            <button type="button" class="btn btn-sm" id="prev-item-btn" title="切换到上一题">‹ 上一题</button>
+            <button type="button" class="btn btn-sm" id="next-item-btn" title="切换到下一题">下一题 ›</button>
+          </div>
+          <span class="pane-title" id="active-item-label">题目编辑</span>
+          <span class="badge" id="active-item-badge">未选择</span>
+        </div>
+        <div class="pane-head-actions">
+          <button type="button" class="btn btn-sm" id="move-up-btn" title="调整题目顺序：上移一位">上移</button>
+          <button type="button" class="btn btn-sm" id="move-down-btn" title="调整题目顺序：下移一位">下移</button>
+          <button type="button" class="btn btn-sm" id="dup-item-btn" title="克隆当前题目并生成新题号">创建副本</button>
+          <button type="button" class="btn btn-sm btn-danger" id="del-item-btn">删除</button>
+        </div>
+      </div>
+
+      <div id="broken-panel" class="broken-panel" hidden>
+        <p class="broken-msg" id="broken-msg"></p>
+        <label class="field-label" for="broken-raw-input">原始 JSONL 行（修正后点击「重新解析」）</label>
+        <textarea id="broken-raw-input" class="field-textarea mono" rows="5" spellcheck="false"></textarea>
+        <div class="broken-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="reparse-broken-btn">重新解析并恢复表单</button>
+        </div>
+      </div>
+
+      <form id="editor-form" class="editor-form" autocomplete="off">
+        <div class="field-row-3">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="f-id">题号 id *</label>
+              <button type="button" class="mini-link" id="gen-id-btn">自动递增</button>
+            </div>
+            <input id="f-id" class="field-input mono" type="text" placeholder="q-0001" spellcheck="false" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="f-type">题型 type *</label>
+            <select id="f-type" class="field-select">
+              <option value="single">单选 (single)</option>
+              <option value="multi">多选 (multi)</option>
+              <option value="boolean">判断 (boolean)</option>
+              <option value="fill">填空 (fill)</option>
+              <option value="short">简答 (short)</option>
+              <option value="calc">计算 (calc)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="f-category">分类 category</label>
+            <input id="f-category" class="field-input" type="text" placeholder="如：电路原理（可空）" />
+          </div>
+        </div>
+
+        <div class="field-group" data-rich-field="question">
+          <div class="field-label-row">
+            <label class="field-label" for="f-question">题干 question *</label>
+            <span class="field-hint">原生明文多行 · 可直接 Ctrl+V 粘贴截图或拖入图片</span>
+          </div>
+          <div class="rich-toolbar" data-for="f-question"></div>
+          <textarea
+            id="f-question"
+            class="field-textarea"
+            rows="4"
+            placeholder="直接输入公式 $...$ / $$...$$、换行、引号，无需手工双转义……"
+          ></textarea>
+          <div class="fig-slot-strip" data-slots-for="f-question"></div>
+        </div>
+
+        <div class="field-group" id="choices-section">
+          <div class="field-label-row">
+            <span class="field-label">选项 choices *（勾选正确答案）</span>
+            <button type="button" class="btn btn-sm" id="add-choice-btn">+ 添加选项</button>
+          </div>
+          <p class="field-hint" id="boolean-lock-hint" hidden>判断题固定为 ["正确", "错误"]，直接点选正确答案。</p>
+          <div class="choices-editor" id="choices-editor"></div>
+        </div>
+
+        <div class="field-group" id="subj-answer-section" hidden data-rich-field="answer">
+          <div class="field-label-row">
+            <label class="field-label" for="f-answer">参考答案 answer *</label>
+            <span class="field-hint">支持公式、图片与表格</span>
+          </div>
+          <div class="rich-toolbar" data-for="f-answer"></div>
+          <textarea
+            id="f-answer"
+            class="field-textarea"
+            rows="3"
+            placeholder="输入参考答案（支持 LaTeX / 表格 / 配图）"
+          ></textarea>
+          <div class="fig-slot-strip" data-slots-for="f-answer"></div>
+        </div>
+
+        <details class="extra-fields" id="extra-fields">
+          <summary class="extra-summary">扩展字段（提示 / 解析 / 复盘 / 标签 / 来源 / 备选答案 / 考试标记）</summary>
+          <div class="extra-body">
+            <div class="field-group">
+              <div class="field-label-row">
+                <span class="field-label">提示 hints</span>
+                <button type="button" class="btn btn-sm" id="add-hint-btn">+ 添加提示</button>
+              </div>
+              <div class="hints-editor" id="hints-editor"></div>
+            </div>
+
+            <div class="field-group" data-rich-field="explanation">
+              <label class="field-label" for="f-explanation">完整解答 explanation</label>
+              <div class="rich-toolbar" data-for="f-explanation"></div>
+              <textarea
+                id="f-explanation"
+                class="field-textarea"
+                rows="4"
+                placeholder="输入解题步骤（支持 $$...$$、表格、电路图）"
+              ></textarea>
+              <div class="fig-slot-strip" data-slots-for="f-explanation"></div>
+            </div>
+
+            <div class="field-group" data-rich-field="review">
+              <label class="field-label" for="f-review">复盘 review</label>
+              <div class="rich-toolbar" data-for="f-review"></div>
+              <textarea id="f-review" class="field-textarea" rows="2" placeholder="易错点 / 方法总结"></textarea>
+              <div class="fig-slot-strip" data-slots-for="f-review"></div>
+            </div>
+
+            <div class="field-group" id="alt-answers-group">
+              <div class="field-label-row">
+                <label class="field-label" for="f-alt-answers" id="alt-answers-label">备选答案 altAnswers</label>
+                <span class="field-hint" id="alt-answers-hint">每行一个备选答案</span>
+              </div>
+              <textarea
+                id="f-alt-answers"
+                class="field-textarea mono"
+                rows="2"
+                placeholder="每行一项（客观题填如 A 或 A,C；主观题填等价文本）"
+                spellcheck="false"
+              ></textarea>
+            </div>
+
+            <div class="field-row-3">
+              <div class="field-group">
+                <label class="field-label" for="f-tags">标签 tags（逗号分隔）</label>
+                <input id="f-tags" class="field-input" type="text" placeholder="矩阵, 可逆, KVL" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="f-source">出处 source</label>
+                <input id="f-source" class="field-input mono" type="text" placeholder="ch02/example-1" />
+              </div>
+              <div class="field-group field-inline-checks">
+                <label class="field-label" for="f-duplicates">合并计数 duplicates</label>
+                <input id="f-duplicates" class="field-input mono" type="number" min="1" step="1" placeholder="可选" />
+              </div>
+            </div>
+
+            <label class="check-line">
+              <input id="f-exam-only" type="checkbox" />
+              <span>仅考试·待核（examOnly: true）</span>
+            </label>
+          </div>
+        </details>
+      </form>
+      </div>
+
+      <div id="panel-jsonl" class="mode-panel" role="tabpanel" aria-labelledby="tab-jsonl" hidden>
+        <div class="pane-head">
+          <div class="pane-title-row">
+            <span class="pane-title">JSONL 源码编辑（每行一题）</span>
+            <span class="badge" id="jsonl-mode-badge">0 行</span>
+          </div>
+          <div class="pane-head-actions">
+            <label class="check-line">
+              <input id="jsonl-fold-figs" type="checkbox" checked />
+              <span>折叠配图 (fig:N)</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="jsonl-locate-btn">定位当前题</button>
+          </div>
+        </div>
+        <div class="jsonl-editor-shell">
+          <div class="jsonl-gutter" id="jsonl-gutter" aria-hidden="true"></div>
+          <label for="jsonl-editor-textarea" class="visually-hidden">JSONL 源码编辑器</label>
+          <textarea
+            id="jsonl-editor-textarea"
+            class="jsonl-editor-textarea mono"
+            rows="22"
+            spellcheck="false"
+            wrap="off"
+            placeholder='每行一个 JSON 对象：{"id":"q-0001","type":"single","question":"...","choices":["A","B"],"answer":[0],"category":""}'
+          ></textarea>
+        </div>
+        <p class="field-hint jsonl-editor-hint">
+          移动光标到任意行，右侧立即预览对应题目与校验结果；切回「可视化表单」自动选中光标所在题。坏行不会丢失。
+        </p>
+        <ul class="jsonl-error-list" id="jsonl-error-list" hidden></ul>
+      </div>
+    </section>
+
+    <aside class="preview-pane" aria-label="实时预览与校验">
+      <div class="pane-head">
+        <span class="pane-title">实时预览（与 qbank-search 1:1）</span>
+        <span class="badge" id="validation-badge">待校验</span>
+      </div>
+      <div class="preview-toggles" id="preview-toggles">
+        <label><input type="checkbox" id="pv-hint" checked />提示</label>
+        <label><input type="checkbox" id="pv-answer" checked />答案</label>
+        <label><input type="checkbox" id="pv-solution" checked />解答</label>
+        <label><input type="checkbox" id="pv-review" checked />复盘</label>
+      </div>
+      <div class="validation-box" id="validation-box" hidden></div>
+      <div class="katex-missing-banner" id="katex-missing-banner" hidden>
+        ⚠ KaTeX 渲染脚本未加载（<code>./assets/katex/katex.min.js</code>），当前公式仅以原文显示。请刷新页面或确认通过本地 HTTP 服务打开 <code>dist/qbank-editor/</code>。
+      </div>
+      <p class="field-hint preview-click-hint">点击预览中的题干 / 选项 / 表格 / 配图 / 解析，可直接跳转左侧编辑</p>
+      <div class="shirone-tool-qsearch preview-card-host" id="preview-host"></div>
+
+      <details class="raw-jsonl-details" id="raw-jsonl-details">
+        <summary class="raw-jsonl-summary">
+          <span>单行 JSONL 输出（已自动转义并展开配图）</span>
+          <span class="badge" id="raw-bytes-badge">0 B</span>
+        </summary>
+        <pre class="raw-jsonl-pre"><code id="raw-jsonl-code"></code></pre>
+      </details>
+    </aside>
+  </div>
+
+  <!-- Image insert / edit dialog -->
+  <dialog class="editor-dialog" id="image-dialog" aria-labelledby="image-dialog-title">
+    <div class="dialog-head">
+      <h2 id="image-dialog-title">添加 / 编辑图片</h2>
+      <button type="button" class="btn btn-sm" id="image-dialog-cancel">关闭</button>
+    </div>
+    <div class="dialog-body">
+      <div class="img-mode-tabs" role="tablist">
+        <button type="button" class="chip" id="img-tab-local" aria-pressed="true">本地图片 / 粘贴截图</button>
+        <button type="button" class="chip" id="img-tab-url" aria-pressed="false">外链 / 相对路径</button>
+      </div>
+
+      <div id="img-panel-local">
+        <div class="img-dropzone" id="img-dropzone" tabindex="0">
+          <input id="img-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg" hidden />
+          <p class="img-drop-title">拖入图片、点击选择，或直接按 Ctrl+V 粘贴截图</p>
+          <p class="img-drop-sub">支持 PNG / JPG / WebP / GIF / SVG（SVG 自动保留矢量并转义括号）</p>
+        </div>
+        <div class="img-compress-bar" id="img-compress-bar">
+          <label class="check-line">
+            <input id="img-webp-toggle" type="checkbox" checked />
+            <span>栅格图压缩为 WebP</span>
+          </label>
+          <label class="img-opt-label">
+            最大宽度
+            <select id="img-max-width" class="field-select field-select-sm">
+              <option value="640">640 px</option>
+              <option value="960" selected>960 px</option>
+              <option value="1280">1280 px</option>
+              <option value="1600">1600 px</option>
+              <option value="0">不缩放</option>
+            </select>
+          </label>
+          <label class="img-opt-label img-quality-label">
+            WebP 质量 <strong id="img-quality-val">82%</strong>
+            <input id="img-quality" type="range" min="30" max="98" step="1" value="82" />
+          </label>
+        </div>
+      </div>
+
+      <div id="img-panel-url" hidden>
+        <label class="field-label" for="img-url-input">图片地址（相对路径或 https://）</label>
+        <input id="img-url-input" class="field-input mono" type="text" placeholder="./assets/circuit-01.webp 或 https://..." spellcheck="false" />
+      </div>
+
+      <div class="img-preview-box" id="img-preview-box" hidden>
+        <img id="img-preview-el" alt="" />
+        <p class="img-size-meta" id="img-size-meta"></p>
+      </div>
+
+      <div class="field-row-2">
+        <div class="field-group">
+          <label class="field-label" for="img-alt-input">图注 / Alt 文本（强烈建议填写）</label>
+          <input id="img-alt-input" class="field-input" type="text" placeholder="如：串联回路 US=12V，R1=2Ω，R2=4Ω" />
+          <span class="field-hint">同时作为图注显示，也是 qbank-search 唯一检索的图片关键词。</span>
+        </div>
+        <div class="field-group">
+          <span class="field-label">排版形态</span>
+          <div class="img-layout-radios">
+            <label class="check-line"><input type="radio" name="img-layout" value="block" checked /><span>独立居中（带图注）</span></label>
+            <label class="check-line"><input type="radio" name="img-layout" value="inline" /><span>行内小图</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-danger" id="img-delete-btn" hidden>从文本删除</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" id="img-apply-btn" disabled>插入图片</button>
+    </div>
+  </dialog>
+
+  <!-- Visual table editor dialog -->
+  <dialog class="editor-dialog editor-dialog-wide" id="table-dialog" aria-labelledby="table-dialog-title">
+    <div class="dialog-head">
+      <h2 id="table-dialog-title">可视化表格编辑器</h2>
+      <button type="button" class="btn btn-sm" id="table-dialog-cancel">关闭</button>
+    </div>
+    <div class="dialog-body">
+      <div class="table-tool-bar">
+        <button type="button" class="btn btn-sm" id="tbl-add-row-btn">+ 行</button>
+        <button type="button" class="btn btn-sm" id="tbl-add-col-btn">+ 列</button>
+        <button type="button" class="btn btn-sm" id="tbl-transpose-btn">转置</button>
+        <button type="button" class="btn btn-sm" id="tbl-paste-toggle-btn">粘贴 Excel / 飞书表</button>
+        <span class="toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="btn btn-sm" id="tbl-tpl-params-btn">参数对照表</button>
+        <button type="button" class="btn btn-sm" id="tbl-tpl-truth-btn">真值表</button>
+        <button type="button" class="btn btn-sm" id="tbl-tpl-blank-btn">2×2 空白</button>
+      </div>
+
+      <div class="tbl-paste-box" id="tbl-paste-box" hidden>
+        <label class="field-label" for="tbl-paste-input">直接在此按 Ctrl+V 粘贴 Excel / 飞书 / Word / Markdown 表格：</label>
+        <textarea id="tbl-paste-input" class="field-textarea mono" rows="3" placeholder="列1&#9;列2&#9;列3&#10;值1&#9;$x^2$&#9;值3"></textarea>
+        <div class="tbl-paste-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="tbl-paste-apply-btn">解析并填入网格</button>
+          <button type="button" class="btn btn-sm" id="tbl-paste-cancel-btn">收起</button>
+        </div>
+      </div>
+
+      <div class="tbl-grid-scroll" id="tbl-grid-host"></div>
+
+      <div class="tbl-preview-wrap">
+        <span class="field-label">实时表格预览（支持 $...$ 公式、**加粗**、行内代码、\|）</span>
+        <div class="shirone-tool-qsearch tbl-preview-host" id="tbl-preview-host"></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="tbl-copy-md-btn">仅复制 Markdown</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" id="tbl-apply-btn">插入表格</button>
+    </div>
+  </dialog>
+
+  <!-- Matrix generator dialog -->
+  <dialog class="editor-dialog" id="matrix-dialog" aria-labelledby="matrix-dialog-title">
+    <div class="dialog-head">
+      <h2 id="matrix-dialog-title">插入 LaTeX 矩阵</h2>
+      <button type="button" class="btn btn-sm" id="matrix-dialog-cancel">关闭</button>
+    </div>
+    <div class="dialog-body">
+      <div class="field-row-3">
+        <label class="field-group">
+          <span class="field-label">行数</span>
+          <input id="mat-rows" class="field-input mono" type="number" min="1" max="8" value="2" />
+        </label>
+        <label class="field-group">
+          <span class="field-label">列数</span>
+          <input id="mat-cols" class="field-input mono" type="number" min="1" max="8" value="2" />
+        </label>
+        <label class="field-group">
+          <span class="field-label">括号类型</span>
+          <select id="mat-env" class="field-select">
+            <option value="pmatrix">( ) pmatrix</option>
+            <option value="bmatrix">[ ] bmatrix</option>
+            <option value="vmatrix">| | vmatrix (行列式)</option>
+            <option value="Bmatrix">{ } Bmatrix</option>
+            <option value="matrix">无括号 matrix</option>
+          </select>
+        </label>
+      </div>
+      <div class="tbl-grid-scroll" id="mat-grid-host"></div>
+      <div class="tbl-preview-wrap">
+        <span class="field-label">预览</span>
+        <div class="shirone-tool-qsearch tbl-preview-host" id="mat-preview-host"></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-primary" id="mat-apply-btn">插入矩阵</button>
+    </div>
+  </dialog>
+
+  <!-- Paste JSONL dialog (also accepts ```qbank fences) -->
+  <dialog class="editor-dialog" id="paste-dialog" aria-labelledby="paste-dialog-title">
+    <div class="dialog-head">
+      <h2 id="paste-dialog-title">粘贴 JSONL 导入</h2>
+      <button type="button" class="btn btn-sm" id="paste-dialog-cancel">关闭</button>
+    </div>
+    <div class="dialog-body">
+      <p class="field-hint">支持直接粘贴标准 UTF-8 JSONL 行、课程站下载的错题 .jsonl；向下兼容 <code>```qbank</code> 围栏代码块。损坏行会保留原文并标红供原地修复。</p>
+      <textarea id="paste-jsonl-input" class="field-textarea mono" rows="10" spellcheck="false" placeholder='{"id":"demo-1","type":"single","question":"...","choices":["A","B"],"answer":[0],"category":""}'></textarea>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="paste-append-btn">追加到当前题库</button>
+      <button type="button" class="btn btn-primary" id="paste-replace-btn">替换当前题库</button>
+    </div>
+  </dialog>
+
+  <div class="drop-overlay" id="global-drop-overlay" aria-hidden="true">
+    <div class="drop-box">松开以容错导入 UTF-8 JSONL（.jsonl / .jsonl.txt）</div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+            </div>
+
+            
+
+            <footer class="site-footer">
+              <p class="site-footer__legal">
+                © 2026 ArchivalEra ·
+                内容 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a> ·
+                主站代码 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="license noopener">AGPL-3.0</a> / 工具 <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="license noopener">MPL-2.0</a> ·
+                <a href="https://isui.ren/repo/S26-1_202609/licenses.json" target="_blank" rel="noopener">许可清单</a> ·
+                <a href="https://github.com/ArchivalEra/S26-1_202609" target="_blank" rel="noopener">GitHub</a>
+              </p>
+              <p class="site-footer__disclaimer">
+                本站仅作个人学习整理，原题与教材版权归原权属方所有；工具均为纯本地离线运行，导入文件不会离开浏览器。
+              </p>
+            </footer>
+          </article>
+        </main>
+
+        <!-- Table of Contents -->
+        
+      </div>
+    </div>
+  </div>
+
+  <script>window.SHIRONE_READER_CONFIG={lang:"zh",staleCheck:{toolPathPattern:"(?:^|\\/)(?:工具包|%E5%B7%A5%E5%85%B7%E5%8C%85)\\/(?!index\\.html?$)[^/]+(?:\\/|$)"}};</script>
+  <script src="../../assets/app.js?v=47b339a4c8" defer></script>
+  <script src="../../assets/qbank-stage/qbank-stage.iife.js?v=19b2c9ee1c" data-qbank-stage-auto data-site-root="/repo/S26-1_202609/" data-header-mount="#qbank-stage-mount" data-editor-url="/repo/S26-1_202609/工具包/题库编辑器/" data-search-url="/repo/S26-1_202609/工具包/自定义题库/" defer></script>
+  <script src="../../assets/qbank-practice/qbank-practice.iife.js?v=31f2bc0540" data-qbank-practice-auto data-site-root="/repo/S26-1_202609/" data-header-mount="#qbank-practice-mount" defer></script>
+  <script src="../../assets/katex/katex.min.js?v=fa140498b8" defer></script>
+  <script src="../../工具包/题库编辑器/tool.js?v=1b780c69d5" defer></script>
+  
+  <script>(function(){
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=488adcbe62",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var loaded={};
+    function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
+    function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
+    function addJs(rel){if(loaded[rel])return loaded[rel];loaded[rel]=new Promise(function(res){var s=document.createElement("script");s.defer=true;s.src=urlOf(rel);s.onload=res;s.onerror=res;document.body.appendChild(s);});return loaded[rel];}
+    function bootSearch(open){
+      if(window.__siteSearchLoaded){if(open&&window.__siteSearch&&window.__siteSearch.open)window.__siteSearch.open();return;}
+      window.__siteSearchWantOpen=window.__siteSearchWantOpen||!!open;
+      addCss(CFG.sc,"sc");addJs(CFG.sj);
+    }
+    var st=document.getElementById("search-toggle"),si=document.getElementById("search-input");
+    if(st)st.addEventListener("click",function(){if(!window.__siteSearchLoaded)bootSearch(true);});
+    if(si)si.addEventListener("focus",function(){if(!window.__siteSearchLoaded)bootSearch(false);});
+    document.addEventListener("keydown",function(e){
+      if(window.__siteSearchLoaded)return;
+      var ae=document.activeElement,typing=/^(INPUT|TEXTAREA|SELECT)$/.test((ae&&ae.tagName)||"");
+      var slashToSite=e.key==="/"&&!typing&&document.body.getAttribute("data-slash-owner")!=="tool";
+      if(slashToSite||((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k")){e.preventDefault();bootSearch(true);}
+    });
+    function bootSpa(){if(!window.__spaRouter)addJs(CFG.sp);}
+    var onHover=function(e){if(e.target&&e.target.closest&&e.target.closest("a")){document.removeEventListener("pointerover",onHover);document.removeEventListener("touchstart",onHover);bootSpa();}};
+    document.addEventListener("pointerover",onHover,{passive:true});
+    document.addEventListener("touchstart",onHover,{passive:true});
+    if(typeof requestIdleCallback==="function")requestIdleCallback(bootSpa,{timeout:2000});
+    else setTimeout(bootSpa,1500);
+    if((location.search||"").indexOf("helpers=1")>=0){try{if(new URLSearchParams(location.search).get("helpers")==="1")addJs(CFG.hp);}catch(_e){}}
+  })();</script>
+</body>
+</html>

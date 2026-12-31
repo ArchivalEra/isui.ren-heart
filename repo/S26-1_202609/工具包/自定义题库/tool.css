@@ -47,7 +47,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .shirone-tool-qsearch {
+  :root:not([data-mode="light"]):not([data-theme="light"]):not([data-theme="gray"]):not([data-theme="green"]):not([data-theme="cream"]) .shirone-tool-qsearch {
     --q-ok: #86efac;
     --q-ok-container: #0f291c;
     --q-ok-outline: #256343;
@@ -967,6 +967,8 @@
 }
 
 .shirone-tool-qsearch .qbank-lightbox {
+  margin: auto;
+  inset: 0;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 16px;
   padding: 0.875rem;
@@ -1016,4 +1018,349 @@
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+/* Direct URL (UTF-8 JSONL .jsonl / .txt) loader bar inside the search panel */
+.shirone-tool-qsearch .url-load-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--md-sys-color-outline-variant);
+}
+
+.shirone-tool-qsearch .url-load-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.shirone-tool-qsearch .url-load-input:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.shirone-tool-qsearch .btn-primary {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.shirone-tool-qsearch .btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.shirone-tool-qsearch .qsearch-foot,
+.article-container:has(.shirone-tool-qsearch) .qsearch-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qsearch .qsearch-foot a,
+.article-container:has(.shirone-tool-qsearch) .qsearch-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shirone-tool-qsearch .qsearch-foot a:hover,
+.article-container:has(.shirone-tool-qsearch) .qsearch-foot a:hover {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+}
+
+/* --- In-memory Answer Summary Sheet & jump-back highlight --- */
+
+.shirone-tool-qsearch .chip-action {
+  border-style: dashed;
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.shirone-tool-qsearch .chip-action[aria-pressed="true"] {
+  border-style: solid;
+  border-color: transparent;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.shirone-tool-qsearch .card.card-jump-highlight {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+  box-shadow: var(--shadow-2);
+}
+
+.shirone-tool-qsearch .answer-sheet {
+  margin-block-start: 1.5rem;
+  padding: 1rem 1.125rem;
+  border-radius: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--shadow-1);
+}
+
+.shirone-tool-qsearch .answer-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.article-content .shirone-tool-qsearch .answer-sheet-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.article-content .shirone-tool-qsearch .answer-sheet-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qsearch .answer-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.article-content .shirone-tool-qsearch .answer-sheet-empty {
+  margin: 0.875rem 0 0;
+  font-size: 0.875rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qsearch .answer-sheet-section {
+  margin-block-start: 1rem;
+}
+
+.article-content .shirone-tool-qsearch .answer-sheet-section-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.shirone-tool-qsearch .answer-sheet-obj-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.375rem;
+}
+
+.shirone-tool-qsearch .answer-sheet-obj-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: border-color 0.12s, background-color 0.12s, color 0.12s;
+}
+
+.shirone-tool-qsearch .answer-sheet-obj-item:hover {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.shirone-tool-qsearch .answer-sheet-qid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shirone-tool-qsearch .answer-sheet-obj-val {
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--q-ok);
+}
+
+.shirone-tool-qsearch .answer-sheet-alt-dot {
+  margin-inline-start: 0.125rem;
+  color: var(--q-warn);
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.375rem;
+  padding: 0.625rem 0;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-row:last-child {
+  border-block-end: 0;
+}
+
+@media (min-width: 640px) {
+  .shirone-tool-qsearch .answer-sheet-subj-row {
+    grid-template-columns: minmax(8rem, auto) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.875rem;
+  }
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-link {
+  color: var(--md-sys-color-primary);
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-link:hover {
+  text-decoration: underline;
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-body {
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.shirone-tool-qsearch .answer-sheet-subj-alt {
+  margin-block-start: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--q-warn);
+}
+
+@media print {
+  .shirone-tool-qsearch .bank-actions,
+  .shirone-tool-qsearch .panel,
+  .shirone-tool-qsearch .url-load-form,
+  .shirone-tool-qsearch .load-more,
+  .shirone-tool-qsearch .card-actions,
+  .shirone-tool-qsearch .drop-overlay,
+  .shirone-tool-qsearch .toast,
+  .shirone-tool-qsearch .answer-sheet-actions {
+    display: none !important;
+  }
+
+  .shirone-tool-qsearch .card-deferred {
+    content-visibility: visible;
+  }
+
+  /* When the answer sheet is open, print ONLY the answer sheet (no questions, no shell chrome). */
+  :root:has(.shirone-tool-qsearch .answer-sheet:not([hidden])),
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) #m3-drawer,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) #drawer-backdrop,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .m3-top-app-bar,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .site-footer,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) > :not(:has(.answer-sheet:not([hidden]))),
+  .shirone-tool-qsearch:has(.answer-sheet:not([hidden])) > :not(.answer-sheet) {
+    display: none !important;
+  }
+
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])),
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .site-shell,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .main-column,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .layout-container,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .content-wrapper,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .article-container,
+  body:has(.shirone-tool-qsearch .answer-sheet:not([hidden])) .article-content,
+  .shirone-tool-qsearch:has(.answer-sheet:not([hidden])) {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .shirone-tool-qsearch .answer-sheet:not([hidden]) {
+    margin: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #000;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-header {
+    border-block-end-color: #999;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-title,
+  .shirone-tool-qsearch .answer-sheet-meta {
+    color: #000;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-section-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-obj-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.25rem;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-obj-item {
+    background: #fff;
+    border-color: #999;
+    border-radius: 4px;
+    color: #000;
+    text-decoration: none;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-qid,
+  .shirone-tool-qsearch .answer-sheet-obj-val,
+  .shirone-tool-qsearch .answer-sheet-subj-link {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .shirone-tool-qsearch .answer-sheet-subj-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border-block-end-color: #bbb;
+  }
 }

@@ -1,0 +1,1320 @@
+/* Scoped stylesheet for qbank-editor running inside the S26 shirone-reader shell.
+ * Preview cards wrap `.shirone-tool-qsearch` and reuse `qbank-preview.css` (from qbank-search)
+ * so KaTeX, figures, tables, disclosures, and badges render 1:1 with qbank-search.
+ */
+
+.shirone-tool-qeditor {
+  --qe-ok: #14532d;
+  --qe-ok-bg: #e8f5ec;
+  --qe-ok-bd: #86c99b;
+  --qe-err: #991b1b;
+  --qe-err-bg: #fee2e2;
+  --qe-err-bd: #fca5a5;
+  --qe-warn: #78350f;
+  --qe-warn-bg: #fef3c7;
+  --qe-warn-bd: #eab308;
+
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+[data-theme="dark"] .shirone-tool-qeditor {
+  --qe-ok: #86efac;
+  --qe-ok-bg: #0f291c;
+  --qe-ok-bd: #256343;
+  --qe-err: #fca5a5;
+  --qe-err-bg: #3b1212;
+  --qe-err-bd: #7f1d1d;
+  --qe-warn: #fcd34d;
+  --qe-warn-bg: #2e2208;
+  --qe-warn-bd: #7c5812;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode="light"]):not([data-theme="light"]):not([data-theme="gray"]):not([data-theme="green"]):not([data-theme="cream"]) .shirone-tool-qeditor {
+    --qe-ok: #86efac;
+    --qe-ok-bg: #0f291c;
+    --qe-ok-bd: #256343;
+    --qe-err: #fca5a5;
+    --qe-err-bg: #3b1212;
+    --qe-err-bd: #7f1d1d;
+    --qe-warn: #fcd34d;
+    --qe-warn-bg: #2e2208;
+    --qe-warn-bd: #7c5812;
+  }
+}
+
+.shirone-tool-qeditor [hidden] {
+  display: none !important;
+}
+
+.shirone-tool-qeditor :is(button, input, select, textarea) {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.shirone-tool-qeditor .mono {
+  font-family: var(--font-mono);
+}
+
+.shirone-tool-qeditor .editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.875rem;
+}
+
+.article-content .shirone-tool-qeditor h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.article-content .shirone-tool-qeditor .subtitle {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.shirone-tool-qeditor .action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shirone-tool-qeditor .action-menu {
+  position: relative;
+}
+
+.shirone-tool-qeditor .action-menu-trigger {
+  list-style: none;
+  gap: 0.3rem;
+  user-select: none;
+}
+
+.shirone-tool-qeditor .action-menu-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.shirone-tool-qeditor .menu-caret {
+  font-size: 0.7rem;
+  line-height: 1;
+  opacity: 0.85;
+  transition: transform 0.14s;
+}
+
+.shirone-tool-qeditor .action-menu[open] .menu-caret {
+  transform: rotate(180deg);
+}
+
+.shirone-tool-qeditor .action-menu-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline-start: 0;
+  z-index: 30;
+  min-width: 12.75rem;
+  padding: 0.35rem;
+  border-radius: 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.shirone-tool-qeditor .action-menu-panel-end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+
+.shirone-tool-qeditor .action-menu-group-label {
+  padding: 0.25rem 0.55rem 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .action-menu-item {
+  appearance: none;
+  width: 100%;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  border-radius: 9px;
+  padding: 0.42rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.shirone-tool-qeditor .action-menu-item:hover:not(:disabled),
+.shirone-tool-qeditor .action-menu-item:focus-visible:not(:disabled) {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  outline: none;
+}
+
+.shirone-tool-qeditor .action-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shirone-tool-qeditor .action-menu-item-muted {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .action-menu-sep {
+  height: 1px;
+  margin: 0.25rem 0.35rem;
+  background: var(--md-sys-color-outline-variant);
+}
+
+.shirone-tool-qeditor .action-menu-note {
+  margin: 0.2rem 0 0;
+  padding: 0.3rem 0.55rem 0.2rem;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 0.69rem;
+  line-height: 1.4;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .action-menu-note code {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+
+.shirone-tool-qeditor .btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.15rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 9999px;
+  border: 1px solid var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s, background-color 0.14s, color 0.14s;
+}
+
+.shirone-tool-qeditor .btn:hover:not(:disabled) {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.shirone-tool-qeditor .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shirone-tool-qeditor .btn-sm {
+  min-block-size: 1.7rem;
+  padding: 0.16rem 0.58rem;
+  font-size: 0.74rem;
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+.shirone-tool-qeditor .btn-primary {
+  background: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.shirone-tool-qeditor .btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.shirone-tool-qeditor .btn-danger {
+  color: var(--qe-err);
+  border-color: var(--qe-err-bd);
+}
+
+.shirone-tool-qeditor .btn-danger:hover:not(:disabled) {
+  background: var(--qe-err-bg);
+  color: var(--qe-err);
+  border-color: var(--qe-err);
+}
+
+.shirone-tool-qeditor .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+}
+
+.shirone-tool-qeditor .badge-ok {
+  background: var(--qe-ok-bg);
+  color: var(--qe-ok);
+  border: 1px solid var(--qe-ok-bd);
+}
+
+.shirone-tool-qeditor .badge-err {
+  background: var(--qe-err-bg);
+  color: var(--qe-err);
+  border: 1px solid var(--qe-err-bd);
+}
+
+.shirone-tool-qeditor .badge-warn {
+  background: var(--qe-warn-bg);
+  color: var(--qe-warn);
+  border: 1px solid var(--qe-warn-bd);
+}
+
+.shirone-tool-qeditor .chip {
+  appearance: none;
+  min-block-size: 1.8rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface-variant);
+  border-radius: 8px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 700;
+}
+
+/* Item strip */
+.shirone-tool-qeditor .item-strip-wrap {
+  margin-block-end: 0.875rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.shirone-tool-qeditor .item-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding-block-end: 0.125rem;
+}
+
+.shirone-tool-qeditor .strip-item {
+  flex: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.625rem;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .strip-item.active {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-weight: 700;
+}
+
+.shirone-tool-qeditor .strip-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--qe-ok-bd);
+}
+
+.shirone-tool-qeditor .strip-dot.err {
+  background: var(--qe-err);
+}
+
+.shirone-tool-qeditor .strip-dot.warn {
+  background: var(--qe-warn);
+}
+
+/* Mode tabs (Visual ⇄ JSONL source) */
+.shirone-tool-qeditor .editor-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-block-end: 0.75rem;
+}
+
+.shirone-tool-qeditor .item-nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.shirone-tool-qeditor .katex-missing-banner {
+  margin-block-end: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--qe-warn-bd);
+  background: var(--qe-warn-bg);
+  color: var(--qe-warn);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.shirone-tool-qeditor .preview-click-hint {
+  margin-block-end: 0.45rem;
+}
+
+.shirone-tool-qeditor .preview-card-host [data-edit-target] {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: outline-color 0.12s, background-color 0.12s;
+}
+
+.shirone-tool-qeditor .preview-card-host [data-edit-target]:hover {
+  outline: 1.5px dashed var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.shirone-tool-qeditor .mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+  gap: 0.25rem;
+  overflow-x: auto;
+}
+
+.shirone-tool-qeditor .mode-tab {
+  position: relative;
+  flex: none;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 0.48rem 0.9rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.14s;
+}
+
+.shirone-tool-qeditor .mode-tab:hover {
+  color: var(--md-sys-color-on-surface);
+}
+
+.shirone-tool-qeditor .mode-tab:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.shirone-tool-qeditor .mode-tab[aria-selected="true"] {
+  color: var(--md-sys-color-primary);
+}
+
+/* Shape indicator (underline border, visible in forced-colors mode; zero layout shift) */
+.shirone-tool-qeditor .mode-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--md-sys-color-primary);
+}
+
+.shirone-tool-qeditor .mode-panel {
+  min-width: 0;
+}
+
+.shirone-tool-qeditor .visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* JSONL source editor */
+.shirone-tool-qeditor .jsonl-editor-shell {
+  display: grid;
+  grid-template-columns: 3.1rem minmax(0, 1fr);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-low);
+  min-height: 28rem;
+  max-height: 70vh;
+}
+
+.shirone-tool-qeditor .jsonl-editor-shell:focus-within {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+.shirone-tool-qeditor .jsonl-gutter {
+  overflow: hidden;
+  padding-block: 0.65rem;
+  padding-inline: 0.35rem;
+  background: var(--md-sys-color-surface-container);
+  border-inline-end: 1px solid var(--md-sys-color-outline-variant);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  text-align: end;
+  color: var(--md-sys-color-on-surface-variant);
+  user-select: none;
+}
+
+.shirone-tool-qeditor .jsonl-gutter-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  height: 1.65em;
+}
+
+.shirone-tool-qeditor .jsonl-gutter-line.is-active {
+  color: var(--md-sys-color-primary);
+  font-weight: 700;
+}
+
+.shirone-tool-qeditor .jsonl-gutter-line.is-error {
+  color: var(--qe-err);
+  font-weight: 700;
+}
+
+.shirone-tool-qeditor .jsonl-editor-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 28rem;
+  max-height: 70vh;
+  margin: 0;
+  border: 0;
+  padding: 0.65rem 0.75rem;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  resize: vertical;
+  overflow: auto;
+  tab-size: 2;
+}
+
+.shirone-tool-qeditor .jsonl-editor-textarea:focus-visible {
+  outline: none;
+}
+
+.shirone-tool-qeditor .jsonl-editor-hint {
+  margin-block-start: 0.5rem;
+}
+
+.shirone-tool-qeditor .jsonl-error-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.shirone-tool-qeditor .jsonl-error-item {
+  width: 100%;
+  text-align: start;
+  appearance: none;
+  border: 1px solid var(--qe-err-bd);
+  background: var(--qe-err-bg);
+  color: var(--qe-err);
+  border-radius: 8px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .jsonl-error-item:hover {
+  filter: brightness(0.97);
+}
+
+.shirone-tool-qeditor .editor-pane {
+  view-transition-name: qeditor-mode-stage;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Main 2-column grid */
+.shirone-tool-qeditor .editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1120px) {
+  .shirone-tool-qeditor .editor-grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+  .shirone-tool-qeditor .preview-pane {
+    position: sticky;
+    inset-block-start: calc(var(--header-height, 60px) + 0.75rem);
+  }
+}
+
+.shirone-tool-qeditor .editor-pane,
+.shirone-tool-qeditor .preview-pane {
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  padding: 0.875rem 1rem;
+  box-shadow: var(--shadow-1);
+  min-width: 0;
+}
+
+.shirone-tool-qeditor .pane-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block-end: 0.625rem;
+  margin-block-end: 0.75rem;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.shirone-tool-qeditor .pane-title-row,
+.shirone-tool-qeditor .pane-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .pane-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* Form fields */
+.shirone-tool-qeditor .editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.shirone-tool-qeditor .field-row-2,
+.shirone-tool-qeditor .field-row-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.625rem;
+}
+
+@media (min-width: 640px) {
+  .shirone-tool-qeditor .field-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shirone-tool-qeditor .field-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.shirone-tool-qeditor .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.shirone-tool-qeditor .field-label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .field-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .mini-link {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .mini-link:hover {
+  text-decoration: underline;
+}
+
+.shirone-tool-qeditor .field-input,
+.shirone-tool-qeditor .field-select,
+.shirone-tool-qeditor .field-textarea {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.shirone-tool-qeditor .field-select-sm {
+  width: auto;
+  min-width: 5.5rem;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.78rem;
+}
+
+.shirone-tool-qeditor .field-textarea {
+  resize: vertical;
+  min-height: 3.6rem;
+}
+
+.shirone-tool-qeditor .field-textarea.drop-active {
+  border-color: var(--md-sys-color-primary);
+  background: color-mix(in oklab, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-low));
+}
+
+.shirone-tool-qeditor :is(.field-input, .field-select, .field-textarea):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 0;
+  border-color: transparent;
+  background: var(--md-sys-color-surface-container-lowest);
+}
+
+/* Rich toolbar */
+.shirone-tool-qeditor .rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.shirone-tool-qeditor .tb-btn {
+  appearance: none;
+  padding: 0.18rem 0.5rem;
+  border-radius: 7px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .tb-btn:hover {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.shirone-tool-qeditor .tb-btn-highlight {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+/* Figure slot thumbnail strip */
+.shirone-tool-qeditor .fig-slot-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.shirone-tool-qeditor .fig-slot-strip:empty {
+  display: none;
+}
+
+.shirone-tool-qeditor .fig-slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  font-size: 0.72rem;
+  max-width: 100%;
+}
+
+.shirone-tool-qeditor .fig-slot-thumb {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  flex: none;
+}
+
+.shirone-tool-qeditor .fig-slot-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 12rem;
+}
+
+.shirone-tool-qeditor .fig-slot-alt {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shirone-tool-qeditor .fig-slot-meta {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Choices & hints editors */
+.shirone-tool-qeditor .choices-editor,
+.shirone-tool-qeditor .hints-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.shirone-tool-qeditor .choice-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.shirone-tool-qeditor .choice-row.is-correct {
+  border-color: var(--qe-ok-bd);
+  background: var(--qe-ok-bg);
+}
+
+.shirone-tool-qeditor .choice-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .choice-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.shirone-tool-qeditor .hint-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem;
+  align-items: start;
+}
+
+/* Extra fields disclosure */
+.shirone-tool-qeditor .extra-fields {
+  border: 1px dashed var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.shirone-tool-qeditor .extra-summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .extra-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-block-start: 0.7rem;
+}
+
+.shirone-tool-qeditor .check-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Broken raw line panel */
+.shirone-tool-qeditor .broken-panel {
+  border: 1px solid var(--qe-err-bd);
+  background: var(--qe-err-bg);
+  border-radius: 12px;
+  padding: 0.75rem;
+  margin-block-end: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shirone-tool-qeditor .broken-msg {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--qe-err);
+}
+
+/* Preview pane */
+.shirone-tool-qeditor .preview-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-end: 0.625rem;
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .preview-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .validation-box {
+  margin-block-end: 0.625rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--qe-err-bd);
+  background: var(--qe-err-bg);
+  color: var(--qe-err);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.shirone-tool-qeditor .preview-card-host {
+  min-width: 0;
+}
+
+.shirone-tool-qeditor .preview-card-host img {
+  cursor: pointer;
+}
+
+.shirone-tool-qeditor .preview-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.85rem;
+}
+
+.shirone-tool-qeditor .raw-jsonl-details {
+  margin-block-start: 0.75rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.shirone-tool-qeditor .raw-jsonl-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.shirone-tool-qeditor .raw-jsonl-pre {
+  margin: 0.45rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  background: var(--md-sys-color-surface-container-highest);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  max-height: 11rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Native dialogs */
+.shirone-tool-qeditor .editor-dialog {
+  width: min(94vw, 680px);
+  max-height: 90vh;
+  margin: auto;
+  inset: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 18px;
+  padding: 0;
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: var(--shadow-3);
+}
+
+.shirone-tool-qeditor .editor-dialog-wide {
+  width: min(96vw, 920px);
+}
+
+.shirone-tool-qeditor .editor-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.shirone-tool-qeditor .dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  border-block-end: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.article-content .shirone-tool-qeditor .dialog-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.shirone-tool-qeditor .dialog-body {
+  padding: 0.95rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(90vh - 8.5rem);
+  overflow-y: auto;
+}
+
+.shirone-tool-qeditor .dialog-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.125rem;
+  border-block-start: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.shirone-tool-qeditor .spacer {
+  flex: 1 1 auto;
+}
+
+/* Image dialog */
+.shirone-tool-qeditor .img-mode-tabs {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .img-dropzone {
+  border: 2px dashed var(--md-sys-color-outline);
+  border-radius: 14px;
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--md-sys-color-surface-container-low);
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.shirone-tool-qeditor .img-dropzone:hover,
+.shirone-tool-qeditor .img-dropzone.drag-over {
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-primary-container);
+}
+
+.shirone-tool-qeditor .img-drop-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.shirone-tool-qeditor .img-drop-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .img-compress-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-low);
+  font-size: 0.78rem;
+}
+
+.shirone-tool-qeditor .img-opt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .img-quality-label input[type="range"] {
+  width: 7.5rem;
+  accent-color: var(--md-sys-color-primary);
+}
+
+.shirone-tool-qeditor .img-preview-box {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 0.625rem;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .img-preview-box img {
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+}
+
+.shirone-tool-qeditor .img-size-meta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: #334155;
+}
+
+.shirone-tool-qeditor .img-layout-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding-block-start: 0.25rem;
+}
+
+/* Visual table & matrix grid */
+.shirone-tool-qeditor .table-tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .toolbar-sep {
+  width: 1px;
+  height: 1.2rem;
+  background: var(--md-sys-color-outline-variant);
+  margin-inline: 0.125rem;
+}
+
+.shirone-tool-qeditor .tbl-paste-box {
+  padding: 0.625rem;
+  border-radius: 12px;
+  border: 1px dashed var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.shirone-tool-qeditor .tbl-paste-actions {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.shirone-tool-qeditor .tbl-grid-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 0.4rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.shirone-tool-qeditor .tbl-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.shirone-tool-qeditor .tbl-grid :is(th, td) {
+  padding: 0.28rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  vertical-align: middle;
+}
+
+.shirone-tool-qeditor .tbl-col-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-block-end: 0.22rem;
+}
+
+.shirone-tool-qeditor .tbl-cell-input {
+  width: 100%;
+  min-width: 6.25rem;
+  padding: 0.28rem 0.42rem;
+  border-radius: 6px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.8rem;
+}
+
+.shirone-tool-qeditor .tbl-cell-input:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  border-color: transparent;
+}
+
+.shirone-tool-qeditor .tbl-row-ctrl {
+  white-space: nowrap;
+  display: flex;
+  gap: 0.2rem;
+}
+
+.shirone-tool-qeditor .tbl-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.shirone-tool-qeditor .tbl-preview-host {
+  padding: 0.625rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  overflow-x: auto;
+}
+
+/* Global drop overlay & toast */
+.shirone-tool-qeditor .drop-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in oklab, var(--md-sys-color-primary) 16%, transparent);
+  backdrop-filter: blur(2px);
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.shirone-tool-qeditor .drop-overlay.show {
+  display: flex;
+}
+
+.shirone-tool-qeditor .drop-box {
+  pointer-events: none;
+  text-align: center;
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 2px dashed var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 16px;
+  padding: 1.5rem 2.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-3);
+}
+
+.shirone-tool-qeditor .toast {
+  position: fixed;
+  inset-inline-start: 50%;
+  inset-block-end: 1.5rem;
+  max-width: calc(100vw - 2rem);
+  transform: translateX(-50%) translateY(12px);
+  background: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow-2);
+  transition: opacity 0.16s, transform 0.16s;
+  z-index: 80;
+}
+
+.shirone-tool-qeditor .toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.shirone-tool-qeditor .toast.error {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+  border: 1px solid var(--md-sys-color-error);
+}
+
+.shirone-tool-qeditor .qeditor-foot,
+.article-container:has(.shirone-tool-qeditor) .qeditor-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.shirone-tool-qeditor .qeditor-foot a,
+.article-container:has(.shirone-tool-qeditor) .qeditor-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shirone-tool-qeditor .qeditor-foot a:hover,
+.article-container:has(.shirone-tool-qeditor) .qeditor-foot a:hover {
+  color: var(--md-sys-color-primary);
+  text-decoration: underline;
+}

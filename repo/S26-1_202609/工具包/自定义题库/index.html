@@ -1,39 +1,45 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=4ed9d7c0f4" data-pages-path="assets/site-pages.json?v=6861518a16">
+<html lang="zh-CN" data-depth="2" data-root="../../" data-canonical-root="/repo/S26-1_202609/" data-nav-path="assets/nav-structure.json?v=36899d032a" data-pages-path="assets/site-pages.json?v=6861518a16">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="S26-1 本地 JSONL 自定义题库检索工具，支持按需加载内置题库（EdgeOne br/gzip 压缩）或选择/拖入本地 .jsonl 文件，内置离线 KaTeX 与电路图渲染。">
-  <meta name="page-ver" content="a1afdd71ee">
-  <meta name="machine-hash" content="9213c97390ae63ca">
-  <title>自定义题库 | S26-1 课程知识库</title>
+  <meta name="page-ver" content="7af3809c39">
+  <meta name="machine-hash" content="9b5d6b52b8dd56fc">
+  <title>自定义题库 | S26-1_202609</title>
   <script>
   /* 首帧前应用已保存的主题色与明暗，避免先用默认色渲染再变色（闪光弹 + 二次全量重绘） */
   (function () {
     try {
       var root = document.documentElement;
-      var m = localStorage.getItem("theme") ||
+      var modes = { light: "light", gray: "light", green: "light", cream: "light", dark: "dark" };
+      var m = localStorage.getItem("shirone:theme") || localStorage.getItem("theme") ||
         (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      root.setAttribute("data-theme", m === "dark" ? "dark" : "light");
-      var hue = localStorage.getItem("theme-hue");
+      if (!modes[m]) m = m === "dark" ? "dark" : "light";
+      root.setAttribute("data-theme", m);
+      root.setAttribute("data-mode", modes[m]);
+      var hue = localStorage.getItem("shirone:theme-hue") || localStorage.getItem("theme-hue");
       if (hue !== null && /^\d+$/.test(hue)) {
         root.style.setProperty("--hue", hue);
         root.style.setProperty("--primary-h", hue);
       }
       // 字号也必须在**首帧**恢复，否则会先按 16px 排一次版、脚本跑完再跳一下
       // （主题闪光弹的同款问题，2026-10-13 已为明暗修过，字号同理）。
-      var fs = localStorage.getItem("site-font-size");
+      var fs = localStorage.getItem("shirone:font-size") || localStorage.getItem("site-font-size");
       if (fs !== null && /^\d+$/.test(fs)) {
         root.style.fontSize = fs + "px";
         root.style.setProperty("--base-font-size", fs + "px");
       }
     } catch (e) { /* 隐私模式下 localStorage 可能抛错，忽略 */ }
+    document.documentElement.setAttribute("prefs-ready", "");
   })();
   </script>
   <!-- 按页条件加载数学/图元样式，基础页零额外 CSS 阻塞。 -->
   <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=00e0b09417" data-opt-asset="katex-css">
-  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=782e683bdf">
-  <link rel="stylesheet" href="../../工具包/自定义题库/tool.css?v=6b026cf1dd">
+  <link rel="stylesheet" href="../../assets/theme/shirone-reader.css?v=d2a30eb681">
+  <link rel="stylesheet" href="../../assets/qbank-stage/qbank-stage.css?v=6554aa5e1a">
+  <link rel="stylesheet" href="../../assets/qbank-practice/qbank-practice.css?v=f87ffa0ef8">
+  <link rel="stylesheet" href="../../工具包/自定义题库/tool.css?v=238f9c52ce">
   <!-- 站点图标统一使用轻量静态 WebP（较 GIF 体积减重 >90%） -->
   <link rel="icon" type="image/webp" href="../../assets/favicon/favicon.webp">
   <link rel="apple-touch-icon" href="../../assets/favicon/apple-touch-icon.webp">
@@ -47,7 +53,7 @@
       <div class="drawer-header-brand">
         <a href="../../" class="sidebar-brand">
           <img class="site-title-icon" src="../../assets/favicon/brand.webp" alt="" width="48" height="48" aria-hidden="true">
-          <span class="sidebar-brand-text">S26-1 课程知识库</span>
+          <span class="sidebar-brand-text">S26-1_202609</span>
         </a>
         <button class="m3-icon-btn drawer-collapse-btn" id="drawer-collapse-btn" aria-label="收起侧边栏" title="收起侧边栏">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -212,6 +218,10 @@
             <a href="../../工具包/自定义题库/" data-path="工具包/自定义题库/" class="drawer-nav-link">
               <span>自定义题库</span>
             </a>
+          </li><li class="drawer-nav-item " data-node-id="工具包/题库编辑器/">
+            <a href="../../工具包/题库编辑器/" data-path="工具包/题库编辑器/" class="drawer-nav-link">
+              <span>题库编辑器</span>
+            </a>
           </li></ul>
             </div>
           </div>
@@ -230,7 +240,7 @@
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
           </button>
           <a href="../../" class="top-bar-mobile-title">
-            <span>S26-1 课程知识库</span>
+            <span>S26-1_202609</span>
           </a>
           <nav class="top-bar-breadcrumbs" aria-label="当前路径">
             <a href="../../工具包/" data-path="工具包/">工具包</a><span class="m3-breadcrumb-sep" aria-hidden="true">/</span><span class="current-crumb" aria-current="page">自定义题库</span>
@@ -247,6 +257,8 @@
               </svg>
             </button>
           </div>
+          <span id="qbank-practice-mount" style="display:contents"></span>
+          <span id="qbank-stage-mount" style="display:contents"></span>
           <button class="m3-icon-btn" id="palette-toggle" aria-label="调色盘" title="主题与调色盘" aria-expanded="false">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
@@ -383,7 +395,7 @@
             
 
             <div class="article-content">
-              <div class="shirone-tool-qsearch" data-bank-mode="custom">
+              <div class="shirone-tool-qsearch" data-bank-mode="custom" data-src-param="off" data-url-form="off" data-catalog="off" data-site-search-hint="on">
   <a href="#results-heading" class="skip-link visually-hidden">跳到题目列表</a>
 
   <div class="page-header">
@@ -398,7 +410,7 @@
           <option value="">选择内置题库…</option>
         </select>
       </label>
-      <input id="file-input" type="file" accept=".jsonl,application/x-ndjson" hidden />
+      <input id="file-input" type="file" accept=".jsonl,.txt,application/x-ndjson,text/plain" hidden />
       <button type="button" class="btn" id="download-bank-btn" hidden>下载题库 (.jsonl)</button>
       <button type="button" class="btn" id="export-anki-btn" hidden>导出 Anki (.txt)</button>
       <button type="button" class="btn" id="import-btn">导入题库 (.jsonl)</button>
@@ -491,6 +503,8 @@
     <button type="button" class="btn" id="load-more-btn" hidden>显示更多</button>
   </div>
 
+  <section class="answer-sheet" id="answer-sheet" aria-labelledby="answer-sheet-title" hidden></section>
+
   <dialog class="qbank-lightbox" id="fig-lightbox" closedby="any" aria-labelledby="fig-lightbox-caption">
     <form method="dialog" class="qbank-lightbox-bar">
       <span class="qbank-lightbox-caption" id="fig-lightbox-caption"></span>
@@ -502,7 +516,7 @@
   </dialog>
 
   <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
-    <div class="drop-box">松开以在本地载入题库（.jsonl）</div>
+    <div class="drop-box">松开以在本地载入 UTF-8 JSONL 题库（.jsonl / .jsonl.txt）</div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
@@ -533,13 +547,15 @@
   </div>
 
   <script>window.SHIRONE_READER_CONFIG={lang:"zh",staleCheck:{toolPathPattern:"(?:^|\\/)(?:工具包|%E5%B7%A5%E5%85%B7%E5%8C%85)\\/(?!index\\.html?$)[^/]+(?:\\/|$)"}};</script>
-  <script src="../../assets/app.js?v=68dba04070" defer></script>
+  <script src="../../assets/app.js?v=47b339a4c8" defer></script>
+  <script src="../../assets/qbank-stage/qbank-stage.iife.js?v=19b2c9ee1c" data-qbank-stage-auto data-site-root="/repo/S26-1_202609/" data-header-mount="#qbank-stage-mount" data-editor-url="/repo/S26-1_202609/工具包/题库编辑器/" data-search-url="/repo/S26-1_202609/工具包/自定义题库/" defer></script>
+  <script src="../../assets/qbank-practice/qbank-practice.iife.js?v=31f2bc0540" data-qbank-practice-auto data-site-root="/repo/S26-1_202609/" data-header-mount="#qbank-practice-mount" defer></script>
   <script id="builtin-banks" type="application/json">[{"id":"engineering-math","label":"工程数学（备考）","url":"../../machine/banks/engineering-math.jsonl.txt?v=eee29c8ccb","downloadName":"engineering-math.jsonl","count":213,"bytes":281271,"note":"按备考.md裁剪：复习题 + 练习卷 + 作业 1–7 + PPT 课件例题（213 题，已剔除 15 道不考题）"},{"id":"engineering-math-full","label":"工程数学（完整）","url":"../../machine/banks/engineering-math-full.jsonl.txt?v=ad30a5f50d","downloadName":"engineering-math-full.jsonl","count":228,"bytes":302211,"note":"全量收录：含二阶偏导、极坐标、2.6 曲线切线等全部作业/复习题/练习卷/笔记/PPT 例题（228 题）"},{"id":"circuit-theory","label":"电路原理（备考）","url":"../../machine/banks/circuit-theory.jsonl.txt?v=80e5822990","downloadName":"circuit-theory.jsonl","count":265,"bytes":1537555,"note":"按备考.md裁剪：习题册 8 章 + 课堂笔记（265 题，165 张 WebP 内嵌；已剔除网孔大题/5.7–5.8 谐振等 16 题）"},{"id":"circuit-theory-full","label":"电路原理（完整）","url":"../../machine/banks/circuit-theory-full.jsonl.txt?v=21bdfd6434","downloadName":"circuit-theory-full.jsonl","count":281,"bytes":1577029,"note":"全量收录：含网孔大题、谐振、第 6 章扩展与实验指导书预习思考题（281 题，169 张 WebP 内嵌）"},{"id":"electronics","label":"电子技术（备考）","url":"../../machine/banks/electronics.jsonl.txt?v=2bc2bd6a88","downloadName":"electronics.jsonl","count":169,"bytes":3041948,"note":"按备考.md裁剪：作业 + 小测验 Q1–31 + 实验一–六 + 笔记 + 课件 DOCX/PPT（169 题，91 图内嵌）"},{"id":"electronics-full","label":"电子技术（完整）","url":"../../machine/banks/electronics-full.jsonl.txt?v=8f2198166e","downloadName":"electronics-full.jsonl","count":178,"bytes":3068538,"note":"全量收录：另含晶闸管 5.1–5.4、附录场效应管、小测验第 32 题（178 题，92 图内嵌）"},{"id":"electric-machinery","label":"电机学（备考）","url":"../../machine/banks/electric-machinery.jsonl.txt?v=4e0a57da42","downloadName":"electric-machinery.jsonl","count":315,"bytes":495848,"note":"按备考.md裁剪：主/客观题 + 主观题2026.2 + 名词解释 + 56 题 + 期中 + 实验 + 教材解析 + 20 份 PPTX（315 题，已去重合并，1 WebP 内嵌）"},{"id":"electric-machinery-full","label":"电机学（完整）","url":"../../machine/banks/electric-machinery-full.jsonl.txt?v=15491bde0d","downloadName":"electric-machinery-full.jsonl","count":318,"bytes":501018,"note":"全量收录：另含三相参数大题、例 1-1 计算、同步电抗/凸极公式记忆（318 题，3 SVG + 1 WebP 内嵌）"},{"id":"power-bigdata-ai","label":"电力大数据与人工智能（备考）","url":"../../machine/banks/power-bigdata-ai.jsonl.txt?v=2424bdb2a7","downloadName":"power-bigdata-ai.jsonl","count":95,"bytes":88133,"note":"按备考.md裁剪：真实作业 + 课堂考点与三处现状整理（95 题，已剔除 4 道不考题）"},{"id":"power-bigdata-ai-full","label":"电力大数据与人工智能（完整）","url":"../../machine/banks/power-bigdata-ai-full.jsonl.txt?v=64f841817a","downloadName":"power-bigdata-ai-full.jsonl","count":99,"bytes":92463,"note":"全量收录：另含 AI 三阶段、GAN、一次调频指标计算演练（99 题）"},{"id":"labor","label":"劳动教育题库","url":"../../machine/banks/labor.jsonl.txt?v=8c33196805","downloadName":"labor.jsonl","count":170,"bytes":44430,"note":"内置离线题库（170 题，按需加载）"}]</script>
   <script src="../../assets/katex/katex.min.js?v=fa140498b8" defer></script>
-  <script src="../../工具包/自定义题库/tool.js?v=e64fb9f39c" defer></script>
+  <script src="../../工具包/自定义题库/tool.js?v=cbe903f5e4" defer></script>
   
   <script>(function(){
-    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=b28944c206",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
+    var CFG={sc:"assets/plugins/site-search.css?v=45716eda6c",sj:"assets/plugins/site-search.js?v=aef9897ad1",sp:"assets/plugins/spa-router.js?v=488adcbe62",hp:"assets/plugins/site-helpers.js?v=280c783f29"};
     var loaded={};
     function urlOf(rel){var r=document.documentElement.getAttribute("data-root")||"./";return new URL(r+rel,location.href).href;}
     function addCss(rel,key){if(loaded[key])return;loaded[key]=1;var l=document.createElement("link");l.rel="stylesheet";l.href=urlOf(rel);document.head.appendChild(l);}
