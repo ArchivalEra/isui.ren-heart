@@ -1,76 +1,76 @@
 {
-  "facts": {
-    "middleware_lines": {
-      "value": 1053,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "print(sum(1 for _ in open('site-root/middleware.js', encoding='utf-8', errors='replace')))"
-          ]
-        }
-      ]
-    },
-    "middleware_routes": {
-      "value": 9,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "import re; print(sum(1 for ln in open('site-root/middleware.js', encoding='utf-8') if re.search(r'url\\.pathname\\s*===?\\s*\"', ln)))"
-          ]
-        }
-      ]
-    },
-    "site_root_files": {
-      "value": 5,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "import os; print(sum(1 for n in os.listdir('site-root') if not n.startswith('.') and os.path.isfile(os.path.join('site-root', n))))"
-          ]
-        }
-      ]
-    },
-    "edge_functions": {
-      "value": 3,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "import os; print(sum(1 for _,ds,fs in os.walk('site-root/edge-functions') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith('.js')))"
-          ]
-        }
-      ]
-    },
-    "rust_sources": {
-      "value": 11,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "import os; print(sum(1 for _,ds,fs in os.walk('web-rust/src') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith('.rs')))"
-          ]
-        }
-      ]
-    },
-    "webui_sources": {
-      "value": 13,
-      "steps": [
-        {
-          "argv": [
-            "python3",
-            "-c",
-            "import os; print(sum(1 for _,ds,fs in os.walk('web-ui/src') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith(('.ts','.tsx','.css'))))"
-          ]
-        }
-      ]
+ "facts": {
+  "middleware_lines": {
+   "value": 965,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "print(sum(1 for _ in open('site-root/middleware.js', encoding='utf-8', errors='replace')))"
+     ]
     }
+   ]
+  },
+  "middleware_routes": {
+   "value": 7,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "import re; print(sum(1 for ln in open('site-root/middleware.js', encoding='utf-8') if re.search(r'url\\.pathname\\s*===?\\s*\"', ln)))"
+     ]
+    }
+   ]
+  },
+  "site_root_files": {
+   "value": 5,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "import os; print(sum(1 for n in os.listdir('site-root') if not n.startswith('.') and os.path.isfile(os.path.join('site-root', n))))"
+     ]
+    }
+   ]
+  },
+  "edge_functions": {
+   "value": 1,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "import os; print(sum(1 for _,ds,fs in os.walk('site-root/edge-functions') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith('.js')))"
+     ]
+    }
+   ]
+  },
+  "rust_sources": {
+   "value": 11,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "import os; print(sum(1 for _,ds,fs in os.walk('web-rust/src') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith('.rs')))"
+     ]
+    }
+   ]
+  },
+  "webui_sources": {
+   "value": 13,
+   "steps": [
+    {
+     "argv": [
+      "python3",
+      "-c",
+      "import os; print(sum(1 for _,ds,fs in os.walk('web-ui/src') if not ds.__setitem__(slice(None),[d for d in ds if d not in ('target','node_modules','dist','.git','__pycache__')]) for f in fs if not f.startswith('.') and f.endswith(('.ts','.tsx','.css'))))"
+     ]
+    }
+   ]
   }
+ }
 }

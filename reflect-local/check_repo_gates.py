@@ -57,7 +57,6 @@ _SNIPPET_CHECKS = (
             "Cross-Origin-Opener-Policy",
             "Cross-Origin-Embedder-Policy",
             '"/api/mp-ticket"',
-            '"/api/activity"',
             '"/api/geo"',
             '"/Bahnhof/:path*"',
             '"/MangoMesa/:path*"',

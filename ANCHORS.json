@@ -2,7 +2,7 @@
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
   "knobs_sha256": "28a1bcd53e011a8a4c35c1470d07a8c3eaf9f7735474f250820747af4875d8bc",
   "local_scripts": {
-    "reflect-local/check_repo_gates.py": "169e6bd3fca0bf3ed465eac5ff744da1646a12e277cf17ece41c0903f4ca51c4",
+    "reflect-local/check_repo_gates.py": "3c1d37642212222e018d4966dfb99298dcaa668c461ff57f40d8a2094542e2d9",
     "reflect-local/hook.py": "4d32a1c412dcea2fcecd328cf89753d8fed43025118dd377678370296424ecf3",
     "reflect-local/measure_deploy.py": "05057b25dcd9b51f168f06af2047700ecad66795e52df2189be99e25248ebceb",
     "reflect-local/principles.json": "19046de1749ec2287039a9dc7332a75e392406ba522a958bafd77d3051791204"

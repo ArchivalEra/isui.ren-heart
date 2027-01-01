@@ -118,8 +118,8 @@ jobs:
           # 切到 deploy 后，工作区是分支内容；再清一次，确保只剩分支自己的文件
           git clean -fdx -e .git >/dev/null 2>&1 || true
 
-          # 只清自己拥有的：heart/ 目录 + 站点根文件，并回收已退役的 MangoMesa/Blog/Bahnhof
-          rm -rf heart MangoMesa Blog Bahnhof
+          # 只清自己拥有的：heart/ 与 edge-functions/ 目录 + 站点根文件，并回收已退役的 MangoMesa/Blog/Bahnhof
+          rm -rf heart edge-functions MangoMesa Blog Bahnhof
           for f in edgeone.json 404.html logo.png logo.svg middleware.js rewrite-for-prefix.mjs; do
             rm -f "$f"
           done
